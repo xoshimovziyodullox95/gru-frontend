@@ -23,7 +23,7 @@ import { isChatMuted, setChatMuted } from '../services/chatSound';
 import { useAuth } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
 import { supabase } from '../lib/supabase';
-import { IS_IOS_APP } from '../utils/platform';
+import { IS_IOS_APP, PREMIUM_ENABLED } from '../utils/platform';
 import { safeGoBack } from '../utils/navigation.js';
 import { getImageUrl } from '../utils/imageUrl';
 import { openZumoGuide } from '../common/zumoGuideEvents.js';
@@ -345,7 +345,7 @@ export default function SettingsPage() {
         <Group title={t('settingsPage.group.account', 'Hisob')}>
           <Row icon={Pencil} label={t('settingsPage.editProfile', 'Profilni tahrirlash')} hint={t('settingsPage.editProfileHint', 'Ism, telefon, rasm, bio')} onClick={() => navigate('/profile?edit=1')} />
           <Row icon={QrCode} label={t('settingsPage.myQr', 'Mening QR kodim')} hint={t('settingsPage.myQrHint', 'Profilingizni tez ulashish')} onClick={() => profileUrl && setSheet('qr')} />
-          {!IS_IOS_APP && <Row icon={Crown} label={t('settingsPage.premium', 'Premium')} value={premiumValue} onClick={() => navigate('/premium')} />}
+          {PREMIUM_ENABLED && <Row icon={Crown} label={t('settingsPage.premium', 'Premium')} value={premiumValue} onClick={() => navigate('/premium')} />}
           <Row
             icon={Copy}
             label={t('settingsPage.accountId', 'Hisob ID')}

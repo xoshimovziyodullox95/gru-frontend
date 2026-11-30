@@ -392,3 +392,6 @@ html:not(.dark) .uc-btn, html:not(.dark) .uc-btn--ghost { background: #1E2F52 !i
 html:not(.dark) .dp-btn, html:not(.dark) .dp-phone-btn { background: #1E2F52 !important; }
 .dp-chip-btn { color: var(--cyan) !important; border-color: rgba(var(--cyan-rgb), 0.35) !important; background: rgba(var(--cyan-rgb), 0.08) !important; }
 .dp-badge { background: rgba(var(--cyan-rgb), 0.12) !important; color: var(--cyan) !important; }
+
+/* Pullik obuna hozircha yopiq (PREMIUM_ENABLED=false) — unga olib boradigan tugmalar ko'rinmaydi */
+.pf-premium, .premium-hint, .premium-link, .sub-premium-link, .premium-offer-btn, .premium-modal-btn { display: none !important; }

@@ -5,6 +5,7 @@ import {
   Routes,
   Route,
   useLocation,
+  Navigate,
 } from 'react-router-dom';
 import { ToastContainer } from 'react-toastify';
 // 15 ta sahifa (login, sharhlar, ...) react-hot-toast ishlatadi — uning Toaster'i ham kerak
@@ -23,6 +24,7 @@ import Footer from './components/layout/Footer';
 
 import AIChat from './components/common/AIChat';
 import SafetySheet from './components/common/SafetySheet';
+import { PREMIUM_ENABLED } from './components/utils/platform';
 import ActiveOrderBar from './components/common/ActiveOrderBar';
 import NotificationListener from './components/common/NotificationListener';
 import ZumoGuide from './components/common/ZumoGuide.jsx';
@@ -342,7 +344,7 @@ function MainRoutes() {
       <Route path="/ai-assistant" element={<AIAssistantPage />} />
 
       {/* ===== PROTECTED ===== */}
-      <Route path="/premium" element={marketplaceBrowse(<PremiumPage />)} />
+      <Route path="/premium" element={!PREMIUM_ENABLED ? <Navigate to="/marketplace" replace /> : marketplaceBrowse(<PremiumPage />)} />
       <Route path="/dashboard" element={priv(<BusinessDashboard />)} />
       <Route path="/profile" element={priv(<ProfilePage />)} />
       {/* Sozlamalar mehmonlarga ham ochiq (mavzu, til) — hisob qismlari faqat kirganlarga */}
