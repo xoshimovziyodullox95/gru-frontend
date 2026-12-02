@@ -1,0 +1,37 @@
+/* Xizmatlar sahifasi: 3D ikonkali kartalar */
+.svc-search { display: flex; align-items: center; gap: .6rem; margin: .9rem 0 1.2rem; padding: .75rem 1rem; border-radius: 1rem; background: var(--card); border: 1px solid var(--border); color: var(--textMuted); }
+.svc-search input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text); font-size: 1rem; }
+.svc-h { margin: 1.4rem 0 .7rem; font-size: 1.1rem; font-weight: 800; color: var(--text); }
+
+.svc-pop { display: grid; grid-template-columns: repeat(2, 1fr); gap: .7rem; }
+.svc-card, .svc-urgent { position: relative; overflow: hidden; text-align: left; cursor: pointer; border: 1px solid var(--border); border-radius: 1.25rem; background: var(--card); color: var(--text); transition: transform .2s, box-shadow .2s; }
+.svc-card { min-height: 104px; padding: .9rem; display: flex; flex-direction: column; justify-content: space-between; }
+.svc-card span { font-weight: 700; font-size: .95rem; line-height: 1.2; max-width: 70%; }
+.svc-card img { position: absolute; right: -4px; bottom: -4px; width: 66px; height: 66px; object-fit: contain; }
+.svc-card:active, .svc-urgent:active { transform: scale(.97); }
+
+.svc-urgent { grid-row: span 2; padding: 1rem 1rem 6.5rem; display: flex; flex-direction: column; gap: .35rem; color: #fff; border: 0; background: linear-gradient(160deg, #1B8FEF, #1F3A66); }
+.svc-urgent b { font-size: 1.05rem; line-height: 1.2; }
+.svc-urgent small { opacity: .85; font-size: .8rem; }
+.svc-urgent img { position: absolute; right: 8px; bottom: 2px; width: 100px; height: 100px; object-fit: contain; }
+
+.svc-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: .5rem; }
+.svc-row { display: flex; align-items: center; gap: .75rem; padding: .65rem .85rem; border-radius: 1rem; border: 1px solid var(--border); background: var(--card); color: var(--text); cursor: pointer; text-align: left; font-weight: 600; font-size: .92rem; }
+.svc-row img { width: 34px; height: 34px; object-fit: contain; flex-shrink: 0; }
+.svc-row svg { color: var(--cyan); flex-shrink: 0; }
+
+@media (min-width: 900px) {
+  .svc-pop { grid-template-columns: repeat(4, 1fr); }
+  .svc-card img { width: 80px; height: 80px; }
+}
+
+/* Bosh sahifa: tezkor xizmatlar qatori */
+.svc-strip { padding: 1.2rem 1rem 0; max-width: 1200px; margin: 0 auto; }
+.svc-strip header { display: flex; align-items: center; justify-content: space-between; margin-bottom: .6rem; }
+.svc-strip h2 { margin: 0; text-shadow: none; font-size: 1.15rem; font-weight: 800; color: var(--text); }
+.svc-strip header button { display: inline-flex; align-items: center; gap: .25rem; border: 0; background: transparent; color: var(--cyan); font-weight: 700; cursor: pointer; }
+.svc-strip__row { display: flex; gap: .6rem; overflow-x: auto; padding-bottom: .4rem; scrollbar-width: none; }
+.svc-strip__row::-webkit-scrollbar { display: none; }
+.svc-strip__row button { flex: 0 0 92px; display: flex; flex-direction: column; align-items: center; gap: .35rem; padding: .7rem .3rem .6rem; border-radius: 1.1rem; border: 1px solid var(--border); background: var(--card); color: var(--text); cursor: pointer; }
+.svc-strip__row img { width: 56px; height: 56px; object-fit: contain; }
+.svc-strip__row span { font-size: .72rem; font-weight: 600; line-height: 1.15; text-align: center; }

@@ -1684,5 +1684,9 @@
   "O‘zbekcha matn": "Uzbek text",
   "...": "...",
   "{{count}} ta taklif": "{{count}} offers",
-  "Narxi *": "Price *"
+  "Narxi *": "Price *",
+  "Xizmat yoki ustani qidiring...": "Search a service or specialist...",
+  "Sizga qanday xizmat kerak?": "What service do you need?",
+  "Zudlik bilan usta kerakmi?": "Need a specialist fast?",
+  "Bir soat ichida usta chaqiring": "Call a specialist within an hour"
 }
