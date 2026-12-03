@@ -17,6 +17,7 @@ import { createServiceRequest } from '../services/serviceRequests';
 import { getUserProfile } from '../services/user';
 import { getServiceTaxonomyLabel } from '../utils/serviceTaxonomyLabels';
 import { serviceStyle, DIRECTION_STYLE } from '../utils/serviceIcons';
+import RequestServiceGrid from './RequestServiceGrid';
 
 import '../../styles/request.css';
 
@@ -380,6 +381,8 @@ export default function RequestPage({ defaultCategory = '' }) {
                     </button>
                   )}
                 </div>
+
+                {!search && activeDir === 'all' && <RequestServiceGrid flat={flat} category={category} onPick={setCategory} />}
 
                 {!search && (
                   <div className="rq-tabs" role="tablist">

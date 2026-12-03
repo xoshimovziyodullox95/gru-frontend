@@ -1,0 +1,14 @@
+.ht-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: .7rem; width: 100%; margin-top: .9rem; }
+.ht-tile { position: relative; overflow: hidden; text-align: left; min-height: 112px; padding: .95rem; border: 0; border-radius: 1.4rem; cursor: pointer; display: flex; flex-direction: column; gap: .15rem; background: color-mix(in srgb, var(--tint) 70%, #fff); color: #0f172a; box-shadow: 0 8px 20px rgba(0, 0, 0, .18); transition: transform .15s; }
+.ht-tile:active { transform: scale(.97); }
+.ht-tile strong { font-size: 1.05rem; font-weight: 800; line-height: 1.15; color: #0f172a; }
+.ht-tile small { font-size: .78rem; color: #475569; }
+.ht-tile--wide { grid-column: span 2; min-height: 120px; }
+.ht-tile img { position: absolute; right: 6px; bottom: 2px; width: 104px; height: 104px; object-fit: contain; filter: drop-shadow(0 6px 8px rgba(31, 58, 102, .25)); }
+.ht-ico { position: absolute; right: 10px; bottom: 10px; width: 56px; height: 56px; display: grid; place-items: center; border-radius: 1.1rem; background: #1B8FEF; color: #fff; box-shadow: 0 6px 12px rgba(27, 143, 239, .35); }
+@media (min-width: 700px) { .ht-grid { max-width: 520px; margin-left: auto; margin-right: auto; } }
+.ht-tile { min-height: 104px; }
+.ht-tile strong, .ht-tile small { max-width: 62%; }
+.ht-tile--wide strong, .ht-tile--wide small { max-width: 55%; }
+.ht-ico { width: 48px; height: 48px; border-radius: 1rem; right: 12px; bottom: 12px; }
+.ht-ico svg { width: 28px; height: 28px; }

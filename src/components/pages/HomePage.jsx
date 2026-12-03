@@ -26,6 +26,7 @@ import { RoleCarousel } from '../marketplace/MarketplaceHome.jsx';
 import '../../styles/marketplaceLayout.css';
 import UniversalBankLogo from '../common/UniversalBankLogo.jsx';
 import HomeListingCarousel from '../home/HomeListingCarousel.jsx';
+import HomeTiles from '../home/HomeTiles.jsx';
 import { REEL_SOURCES, buildReels } from '../utils/reelBuilder';
 import MarketplaceTabbar from '../marketplace/MarketplaceTabbar.jsx';
 import { useFavorites } from '../hooks/useFavorites';
@@ -466,63 +467,7 @@ export default function HomePage() {
             <button type="submit">{T('Qidirish')}</button>
           </form>
 
-          <div className="hero-cta-grid">
-            <button
-              type="button"
-              className="hero-cta-btn cta-request"
-              onClick={() => navigate('/request')}
-            >
-              <span className="hero-cta-btn__icon">
-                <Wrench size={20} strokeWidth={2} />
-              </span>
-              <span className="hero-cta-btn__text">
-                <strong>{t('home.ctaRequest', 'Mutaxassis kerakmi?')}</strong>
-                <small>{t('home.ctaRequestSub', 'Xizmat so‘rovi yuborish')}</small>
-              </span>
-            </button>
-
-            <button
-              type="button"
-              className="hero-cta-btn cta-marketplace"
-              onClick={goMarketplace}
-            >
-              <span className="hero-cta-btn__icon">
-                <ShoppingBag size={20} strokeWidth={2} />
-              </span>
-              <span className="hero-cta-btn__text">
-                <strong>{t('home.ctaMarketplace', 'Bozor')}</strong>
-                <small>{t('home.ctaMarketplaceSub', 'Tovar va joylar')}</small>
-              </span>
-            </button>
-
-            <button
-              type="button"
-              className="hero-cta-btn cta-digitalize"
-              onClick={() => navigate('/business-directions')}
-            >
-              <span className="hero-cta-btn__icon">
-                <Zap size={20} strokeWidth={2} />
-              </span>
-              <span className="hero-cta-btn__text">
-                <strong>{T('150+ biznes yo‘nalishi')}</strong>
-                <small>{T('Tez kunda')}</small>
-              </span>
-            </button>
-
-            <button
-              type="button"
-              className="hero-cta-btn cta-bank"
-              onClick={() => navigate('/bank-services')}
-            >
-              <span className="hero-cta-btn__icon">
-                <UniversalBankLogo size={26} />
-              </span>
-              <span className="hero-cta-btn__text">
-                <strong>{T('Bank mahsulotlari')}</strong>
-                <small>{T('Tez kunda')}</small>
-              </span>
-            </button>
-          </div>
+          <HomeTiles />
 
           {isPremium && (
             <div className="hero-premium-badge">

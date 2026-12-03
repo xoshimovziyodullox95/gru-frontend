@@ -1684,5 +1684,16 @@
   "O‘zbekcha matn": "Uzbek text",
   "...": "...",
   "{{count}} ta taklif": "{{count}} offers",
-  "Narxi *": "Price *"
+  "Narxi *": "Price *",
+  "Sizga qanday xizmat kerak?": "What service do you need?",
+  "Zudlik bilan usta kerakmi?": "Need a specialist fast?",
+  "Bir soat ichida usta chaqiring": "Call a specialist within an hour",
+  "Barcha xizmatlar": "All services",
+  "Usta chaqirish": "Call a specialist",
+  "Marketplace": "Marketplace",
+  "Do‘kon, ofis, ombor": "Shop, office, warehouse",
+  "Zumik AI": "Zumik AI",
+  "Yordamchi": "Assistant",
+  "Holat va tarix": "Status and history",
+  "Bepul joylash": "Free to post"
 }

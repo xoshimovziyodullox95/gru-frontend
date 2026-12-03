@@ -1687,5 +1687,16 @@
   "O‘zbekcha matn": "Текст на узбекском",
   "...": "...",
   "{{count}} ta taklif": "{{count}} предложений",
-  "Narxi *": "Цена *"
+  "Narxi *": "Цена *",
+  "Sizga qanday xizmat kerak?": "Какая услуга вам нужна?",
+  "Zudlik bilan usta kerakmi?": "Срочно нужен мастер?",
+  "Bir soat ichida usta chaqiring": "Вызовите мастера в течение часа",
+  "Barcha xizmatlar": "Все услуги",
+  "Usta chaqirish": "Вызвать мастера",
+  "Marketplace": "Маркетплейс",
+  "Do‘kon, ofis, ombor": "Магазин, офис, склад",
+  "Zumik AI": "Зумик AI",
+  "Yordamchi": "Помощник",
+  "Holat va tarix": "Статус и история",
+  "Bepul joylash": "Бесплатно"
 }
