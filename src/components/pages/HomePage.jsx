@@ -26,7 +26,6 @@ import { RoleCarousel } from '../marketplace/MarketplaceHome.jsx';
 import '../../styles/marketplaceLayout.css';
 import UniversalBankLogo from '../common/UniversalBankLogo.jsx';
 import HomeListingCarousel from '../home/HomeListingCarousel.jsx';
-import HomeServiceStrip from '../home/HomeServiceStrip.jsx';
 import { REEL_SOURCES, buildReels } from '../utils/reelBuilder';
 import MarketplaceTabbar from '../marketplace/MarketplaceTabbar.jsx';
 import { useFavorites } from '../hooks/useFavorites';
@@ -533,8 +532,6 @@ export default function HomePage() {
           )}
         </div>
       </section>
-
-      <HomeServiceStrip />
 
       {/* ================= KATEGORIYALAR ================= */}
 
