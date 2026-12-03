@@ -395,14 +395,3 @@ html:not(.dark) .dp-btn, html:not(.dark) .dp-phone-btn { background: #1E2F52 !im
 
 /* Pullik obuna hozircha yopiq (PREMIUM_ENABLED=false) — unga olib boradigan tugmalar ko'rinmaydi */
 .pf-premium, .premium-hint, .premium-link, .sub-premium-link, .premium-offer-btn, .premium-modal-btn { display: none !important; }
-
-/* Bosh sahifa hero: to'q "kosmos" o'rniga toza brend gradienti */
-.hero-section { min-height: 0 !important; background: linear-gradient(165deg, #1B8FEF 0%, #1F3A66 100%) !important; border-radius: 0 0 1.75rem 1.75rem; padding: 1.2rem 0 1.6rem; }
-.hero-bg-video, .hero-overlay { display: none !important; }
-.hero-title { background: none !important; -webkit-text-fill-color: #fff !important; color: #fff !important; text-shadow: none !important; font-size: 1.6rem !important; }
-.hero-search { background: #fff !important; border-color: transparent !important; }
-.hero-search input { color: #0f172a !important; }
-.hero-search input::placeholder { color: #64748b !important; }
-.hero-search svg { color: #64748b; }
-.hero-title-wrapper { min-height: 0 !important; margin: 0 0 .7rem !important; }
-.hero-content { padding-top: .3rem !important; }
