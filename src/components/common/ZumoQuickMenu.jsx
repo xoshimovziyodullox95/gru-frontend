@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { pollEvery } from '../utils/pollEvery';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -43,7 +44,7 @@ export default function ZumoQuickMenu({ isOpen, onToggle }) {
     if (!user) return undefined;
     const refresh = () => getNotifUnreadCount().then((res) => setNotifUnread(res.data.count || 0)).catch(() => {});
     refresh();
-    const interval = setInterval(refresh, 30000);
+    const interval = pollEvery(refresh, 60000);
     window.addEventListener('focus', refresh);
     return () => { clearInterval(interval); window.removeEventListener('focus', refresh); };
   }, [user]);

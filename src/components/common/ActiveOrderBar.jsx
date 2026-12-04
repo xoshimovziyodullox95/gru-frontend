@@ -5,6 +5,7 @@
    ============================================================ */
 
 import { useEffect, useState } from 'react';
+import { pollEvery } from '../utils/pollEvery';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -113,7 +114,7 @@ export default function ActiveOrderBar({ floating = false }) {
     fetchActive();
 
     /* Har 30 sekundda yangilash (zaxira) */
-    const interval = setInterval(fetchActive, 30000);
+    const interval = pollEvery(fetchActive, 45000);
 
     return () => clearInterval(interval);
     // eslint-disable-next-line react-hooks/exhaustive-deps

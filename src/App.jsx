@@ -336,9 +336,9 @@ function MainRoutes() {
 
       <Route
         path="/bank-services"
-        element={browse(COMING_SOON.bank ? bankSoon : <BankServicesListPage />)}
+        element={mkt(COMING_SOON.bank ? bankSoon : <BankServicesListPage />)}
       />
-      <Route path="/bank-service/:id" element={browse(COMING_SOON.bank ? bankSoon : <BankServiceDetail />)} />
+      <Route path="/bank-service/:id" element={mkt(COMING_SOON.bank ? bankSoon : <BankServiceDetail />)} />
 
       {/* ===== AI ===== */}
       <Route path="/ai-assistant" element={<AIAssistantPage />} />
@@ -353,7 +353,7 @@ function MainRoutes() {
       <Route path="/notifications" element={priv(<NotificationsPage />)} />
 
       {/* ===== REQUEST ===== */}
-      <Route path="/request" element={full(<RequestPage />)} />
+      <Route path="/request" element={mktPriv(<RequestPage />)} />
       <Route path="/my-requests" element={mktPriv(<MyServiceRequestsPage />)} />
       <Route path="/requests/:id" element={full(<RequestDetailPage />)} />
       <Route path="/requests/:id/done" element={full(<RequestDonePage />)} />
@@ -400,7 +400,7 @@ function MainRoutes() {
       {/* ===== 150+ BIZNES YO'NALISH — tanlash sahifasi ===== */}
       <Route
         path="/business-directions"
-        element={COMING_SOON.businessDirections ? open(directionsSoon) : <BusinessDirectionsPage />}
+        element={COMING_SOON.businessDirections ? mkt(directionsSoon) : <BusinessDirectionsPage />}
       />
 
       {/* ===== BIZNES ===== */}

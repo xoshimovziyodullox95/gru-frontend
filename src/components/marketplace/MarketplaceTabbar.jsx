@@ -4,6 +4,7 @@
    ============================================================ */
 
 import { useEffect, useState } from 'react';
+import { pollEvery } from '../utils/pollEvery';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { ShoppingCart, PlusCircle, MessageCircle, User, Clapperboard } from 'lucide-react';
@@ -53,7 +54,7 @@ export default function MarketplaceTabbar({ homePath = '/marketplace', floating 
     };
     refresh();
     window.addEventListener('chatRead', refresh);
-    const interval = setInterval(refresh, 30000);
+    const interval = pollEvery(refresh, 60000);
     return () => {
       window.removeEventListener('chatRead', refresh);
       clearInterval(interval);

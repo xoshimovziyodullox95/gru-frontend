@@ -5,6 +5,7 @@
    ============================================================ */
 
 import { useState, useEffect, useMemo } from 'react';
+import { pollEvery } from '../utils/pollEvery';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -124,7 +125,7 @@ export default function RequestTrackerModal({ isOpen, request: initialRequest, o
       }
     };
 
-    const id = setInterval(refresh, POLL_MS);
+    const id = pollEvery(refresh, POLL_MS);
     return () => {
       cancelled = true;
       clearInterval(id);
@@ -254,6 +255,9 @@ export default function RequestTrackerModal({ isOpen, request: initialRequest, o
 
           <div className="rt-content">
             {/* ========== 1. KUTISH ========== */}
+            {phase === 'searching' && (
+              <div className="rt-radar" aria-hidden="true"><i /><i /><i /><span /></div>
+            )}
             {phase === 'searching' && (
               <ul className="rt-facts">
                 <li>

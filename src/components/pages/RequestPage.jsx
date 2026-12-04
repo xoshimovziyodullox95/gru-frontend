@@ -18,6 +18,7 @@ import { getUserProfile } from '../services/user';
 import { getServiceTaxonomyLabel } from '../utils/serviceTaxonomyLabels';
 import { serviceStyle, DIRECTION_STYLE } from '../utils/serviceIcons';
 import RequestServiceGrid from './RequestServiceGrid';
+import { SERVICE_ICONS } from '../utils/serviceImages';
 
 import '../../styles/request.css';
 
@@ -188,6 +189,20 @@ export default function RequestPage({ defaultCategory = '' }) {
     else safeGoBack(navigate);
   };
 
+  const [lastReq] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('zumo_last_request') || 'null'); } catch { return null; }
+  });
+  const repeatLast = () => {
+    if (!lastReq?.category) return;
+    setCategory(lastReq.category);
+    setDescription(lastReq.description || '');
+    setWhen('now');
+    setManualAddress(lastReq.address || '');
+    if (lastReq.lat != null && lastReq.lng != null) setLocation({ lat: lastReq.lat, lng: lastReq.lng, address: lastReq.address || '' });
+    setSearch('');
+    setStep(3);
+  };
+
   const goNext = () => {
     setError('');
     if (step === 1 && category) {
@@ -250,6 +265,12 @@ export default function RequestPage({ defaultCategory = '' }) {
       });
 
       try { localStorage.setItem('zumo_contact_phone', phone.trim()); } catch { /* xotira yopiq */ }
+      try {
+        localStorage.setItem('zumo_last_request', JSON.stringify({
+          category, label: selected?.label || '', description: description.trim(), when,
+          address: finalAddress, lat: location?.lat ?? null, lng: location?.lng ?? null,
+        }));
+      } catch { /* xotira yopiq */ }
 
       toast.success(
         targetProvider
@@ -290,7 +311,7 @@ export default function RequestPage({ defaultCategory = '' }) {
      ============================================================ */
 
   return (
-    <div className="rq">
+    <div className={`rq rq--s${step} ${category ? '' : 'rq--nosel'}`}>
       {/* ============ HEADER ============ */}
 
       <header className="rq-top">
@@ -382,7 +403,25 @@ export default function RequestPage({ defaultCategory = '' }) {
                   )}
                 </div>
 
-                {!search && activeDir === 'all' && <RequestServiceGrid flat={flat} category={category} onPick={setCategory} />}
+                {!search && activeDir === 'all' && lastReq?.category && flat.some((c) => c.slug === lastReq.category) && (
+                  <button type="button" className="rq-repeat" onClick={repeatLast}>
+                    {SERVICE_ICONS[lastReq.category] && <img src={SERVICE_ICONS[lastReq.category]} alt="" />}
+                    <span>
+                      <small>{T('Oxirgi buyurtma')}</small>
+                      <b>{flat.find((c) => c.slug === lastReq.category)?.label}</b>
+                      {lastReq.address && <em>{lastReq.address}</em>}
+                    </span>
+                    <i>{T('Qayta chaqirish')}</i>
+                  </button>
+                )}
+                {!search && activeDir === 'all' && (
+                  <ul className="rq-trust">
+                    <li><b>1</b>{T('Tavsif yozing')}</li>
+                    <li><b>2</b>{T('Ustalar narx aytadi')}</li>
+                    <li><b>3</b>{T('Siz tanlaysiz')}</li>
+                  </ul>
+                )}
+                {!search && activeDir === 'all' && <RequestServiceGrid flat={flat} onGo={(slug, text) => { setCategory(slug); if (text) setDescription(text); setSearch(''); setStep(2); }} />}
 
                 {!search && (
                   <div className="rq-tabs" role="tablist">
@@ -473,6 +512,7 @@ export default function RequestPage({ defaultCategory = '' }) {
           <section className="rq-step-content" key="step-2">
             {selected && !targetProvider && (
               <p className="rq-chosen">
+                {SERVICE_ICONS[selected.slug] && <img src={SERVICE_ICONS[selected.slug]} alt="" className="rq-chosen__img" />}
                 <span>
                   {selected.directionLabel} · <strong>{selected.label}</strong>
                 </span>
@@ -582,6 +622,7 @@ export default function RequestPage({ defaultCategory = '' }) {
             {selected && (
               <div className="rq-summary">
                 <div>
+                  {SERVICE_ICONS[selected.slug] && <img src={SERVICE_ICONS[selected.slug]} alt="" className="rq-summary__img" />}
                   <strong>{selected.label}</strong>
                   {whenText && <em>{whenText}</em>}
                 </div>

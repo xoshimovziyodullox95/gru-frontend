@@ -1,5 +1,6 @@
 // src/components/Navbar.jsx
 import { useState, useEffect, useRef } from 'react';
+import { pollEvery } from '../utils/pollEvery';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import i18n from 'i18next';
@@ -247,7 +248,7 @@ export default function Navbar() {
     window.addEventListener('chatRead', refreshUnread);
 
     refreshUnread();
-    const interval = setInterval(refreshUnread, 30000);
+    const interval = pollEvery(refreshUnread, 60000);
 
     return () => {
       s.off('unread_count', onUnread);
@@ -267,7 +268,7 @@ export default function Navbar() {
         .catch(() => {});
     };
     fetchNotif();
-    const interval = setInterval(fetchNotif, 10000);
+    const interval = pollEvery(fetchNotif, 60000);
     return () => clearInterval(interval);
   }, [user]);
 

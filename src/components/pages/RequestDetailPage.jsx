@@ -4,6 +4,7 @@
    ============================================================ */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { pollEvery } from '../utils/pollEvery';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -172,7 +173,7 @@ export default function RequestDetailPage() {
 
   useEffect(() => {
     const first = setTimeout(load, 0);
-    const timer = setInterval(load, POLL_MS);
+    const timer = pollEvery(load, POLL_MS);
     return () => {
       clearTimeout(first);
       clearInterval(timer);

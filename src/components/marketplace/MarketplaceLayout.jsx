@@ -5,6 +5,7 @@
    ============================================================ */
 
 import { useEffect, useState } from 'react';
+import { pollEvery } from '../utils/pollEvery';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { X, Bell, Wallet } from 'lucide-react';
@@ -54,7 +55,7 @@ export default function MarketplaceLayout({ children, mode = 'shell', homePath =
         .catch(() => {});
     };
     refresh();
-    const interval = setInterval(refresh, 10000);
+    const interval = pollEvery(refresh, 60000);
     return () => clearInterval(interval);
   }, [user]);
 
