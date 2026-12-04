@@ -8,6 +8,8 @@ import {
 } from 'lucide-react';
 
 import { createVideoPost } from '../services/videos';
+import VideoEditor from '../video/VideoEditor';
+import { DEFAULT_EDIT, MAX_EXTRA_CLIPS, hasEdit, serializeEdit, makeSeg, segLen } from '../utils/videoEdit';
 import { safeGoBack } from '../utils/navigation.js';
 import { T } from '../utils/T';
 import '../../styles/addVideoSteps.css';
@@ -18,9 +20,26 @@ const MAX_VIDEO_SECONDS = 90;
 const MAX_TITLE = 80;
 const MAX_DESCRIPTION = 500;
 const FRAME_COUNT = 8;
+const MAX_AUDIO_SIZE = 15 * 1024 * 1024;
+const MAX_TOTAL_SIZE = 130 * 1024 * 1024; // serverdagi umumiy chegara bilan bir xil
+
+// Fayl davomiyligini (soniya) aniqlaydi; aniqlab bo'lmasa 0
+function readDuration(url, tag) {
+  return new Promise((resolve) => {
+    const el = document.createElement(tag);
+    const done = (d) => { clearTimeout(timer); el.removeAttribute('src'); el.load(); resolve(Number.isFinite(d) ? d : 0); };
+    const timer = setTimeout(() => done(0), 8000);
+    el.preload = 'metadata';
+    el.muted = true;
+    el.addEventListener('loadedmetadata', () => done(el.duration), { once: true });
+    el.addEventListener('error', () => done(0), { once: true });
+    el.src = url;
+  });
+}
 
 const STEPS = [
   { id: 'video', label: () => T('Video') },
+  { id: 'edit', label: () => T('Montaj') },
   { id: 'cover', label: () => T('Muqova') },
   { id: 'details', label: () => T('Ma’lumot') },
   { id: 'publish', label: () => T('Joylash') },
@@ -61,10 +80,16 @@ export default function AddVideoPostForm() {
   const [error, setError] = useState('');
   const [frames, setFrames] = useState([]);
   const [coverT, setCoverT] = useState(null);
+  const [edit, setEdit] = useState(DEFAULT_EDIT);
+  const [clips, setClips] = useState([]); // qo'shimcha klip(lar): { id, file, url, duration }
+  const [music, setMusic] = useState(null); // { file, url, duration }
   const [framesLoading, setFramesLoading] = useState(false);
 
   const previewUrl = useMemo(() => (file ? URL.createObjectURL(file) : ''), [file]);
   useEffect(() => () => { if (previewUrl) URL.revokeObjectURL(previewUrl); }, [previewUrl]);
+  const extraUrlsRef = useRef([]);
+  useEffect(() => { extraUrlsRef.current = [...clips.map((c) => c.url), music?.url].filter(Boolean); }, [clips, music]);
+  useEffect(() => () => { extraUrlsRef.current.forEach((u) => URL.revokeObjectURL(u)); }, []);
 
   // Telefonning "orqaga" tugmasi: oldingi qadamga; yuklanayotganda sahifadan chiqarmaydi
   useEffect(() => {
@@ -77,12 +102,20 @@ export default function AddVideoPostForm() {
     return () => document.removeEventListener('keydown', onKey);
   }, [uploading, done, step]);
 
-  const tooLong = meta.duration > MAX_VIDEO_SECONDS + 0.5;
+  // Kesilgan uzunlik (montajdan keyingi) cheklovdan oshmasligi kerak
+  const viewEdit = useMemo(() => (edit.segs.length ? edit : { ...edit, segs: [makeSeg(0)] }), [edit]);
+  const srcDur = (k) => (k === 0 ? meta.duration : clips[k - 1]?.duration || 0);
+  const effLen = viewEdit.segs.reduce((sum, g) => sum + segLen(g, srcDur(g.src)), 0);
+  const mainSeg = viewEdit.segs.find((g) => g.src === 0) || viewEdit.segs[0];
+  const mainFrom = mainSeg.src === 0 ? mainSeg.s || 0 : 0;
+  const mainTo = mainSeg.src === 0 && mainSeg.e > 0 ? mainSeg.e : meta.duration;
+  const tooLong = meta.duration > 0 && effLen > MAX_VIDEO_SECONDS + 0.5;
   const isPortrait = meta.height > meta.width;
   // iPhone davomiylik/kadrni video o'ynatilmaguncha bermasligi mumkin — bu holda ham davom etish mumkin
   // (server hajm va formatni o'zi tekshiradi; muqova ixtiyoriy)
   const canNext = [
-    Boolean(file) && !tooLong,
+    Boolean(file),
+    !tooLong,
     !framesLoading || Boolean(cover),
     true,
     true,
@@ -101,19 +134,70 @@ export default function AddVideoPostForm() {
     setCover('');
     setCoverT(null);
     setFrames([]);
+    clearExtras();
+    setEdit(DEFAULT_EDIT);
     setFile(f);
+  };
+
+  const clearExtras = () => {
+    clips.forEach((c) => URL.revokeObjectURL(c.url));
+    if (music) URL.revokeObjectURL(music.url);
+    setClips([]);
+    setMusic(null);
+  };
+
+  const totalBytes = (file?.size || 0) + clips.reduce((n, c) => n + c.file.size, 0) + (music?.file.size || 0);
+
+  const addClip = async (f) => {
+    if (!f.type?.startsWith('video/')) return setError(T('Faqat video fayl yuklash mumkin'));
+    if (f.size > MAX_VIDEO_SIZE) return setError(T('Video hajmi 50 MB dan oshmasligi kerak'));
+    if (clips.length >= MAX_EXTRA_CLIPS) return setError(T('Eng ko‘pi bilan {{n}} ta klip qo‘shish mumkin', { n: MAX_EXTRA_CLIPS + 1 }));
+    if (totalBytes + f.size > MAX_TOTAL_SIZE) return setError(T('Fayllar hajmi juda katta. Kichikroq klip tanlang.'));
+    setError('');
+    const url = URL.createObjectURL(f);
+    const duration = await readDuration(url, 'video');
+    if (!duration) { URL.revokeObjectURL(url); return setError(T('Klipni o‘qib bo‘lmadi. Boshqa video tanlang.')); }
+    setClips((prev) => [...prev, { id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, file: f, url, duration }]);
+    setEdit((e) => ({ ...e, segs: [...(e.segs.length ? e.segs : [makeSeg(0)]), makeSeg(clips.length + 1)] }));
+  };
+  const removeClip = (id) => {
+    const i = clips.findIndex((c) => c.id === id);
+    if (i < 0) return;
+    URL.revokeObjectURL(clips[i].url);
+    setClips((prev) => prev.filter((c) => c.id !== id));
+    const k = i + 1;
+    setEdit((e) => {
+      const rest = e.segs.filter((g) => g.src !== k).map((g) => (g.src > k ? { ...g, src: g.src - 1 } : g));
+      return { ...e, segs: rest.length ? rest : [makeSeg(0)] };
+    });
+  };
+  const pickMusic = async (f) => {
+    if (!f.type?.startsWith('audio/')) return setError(T('Faqat audio fayl (MP3, M4A, WAV) tanlang'));
+    if (f.size > MAX_AUDIO_SIZE) return setError(T('Musiqa hajmi 15 MB dan oshmasligi kerak'));
+    if (totalBytes - (music?.file.size || 0) + f.size > MAX_TOTAL_SIZE) return setError(T('Fayllar hajmi juda katta.'));
+    setError('');
+    const url = URL.createObjectURL(f);
+    const duration = await readDuration(url, 'audio');
+    if (!duration) { URL.revokeObjectURL(url); return setError(T('Musiqani o‘qib bo‘lmadi. Boshqa fayl tanlang.')); }
+    if (music) URL.revokeObjectURL(music.url);
+    setMusic({ file: f, url, duration });
+    setEdit((e) => ({ ...e, music: { volume: e.music?.volume ?? 0.8, start: 0, name: f.name.replace(/\.[^.]+$/, '').slice(0, 60) } }));
+  };
+  const removeMusic = () => {
+    if (music) URL.revokeObjectURL(music.url);
+    setMusic(null);
+    setEdit((e) => ({ ...e, music: null }));
   };
 
   const onMeta = (e) => {
     const v = e.currentTarget;
     setMeta({ duration: v.duration || 0, width: v.videoWidth || 0, height: v.videoHeight || 0 });
-    if (v.duration > MAX_VIDEO_SECONDS + 0.5) setError(T('Video {{max}} soniyadan oshmasligi kerak', { max: MAX_VIDEO_SECONDS }));
   };
 
   // Muqova bosqichi (Instagram kabi): yashirin videodan bir nechta kadr olinadi, foydalanuvchi bittasini tanlaydi.
   // Ko'rinib turgan <video>ni surish Android WebView'da seek'da osilib qolardi — yashirin element barqaror ishlaydi.
   useEffect(() => {
-    if (step !== 1 || !previewUrl || frames.length >= FRAME_COUNT) return undefined;
+    if (step !== 2 || !previewUrl || frames.length >= FRAME_COUNT) return undefined;
     let cancelled = false;
     const v = document.createElement('video');
     Object.assign(v, { muted: true, playsInline: true, preload: 'auto', src: previewUrl });
@@ -135,7 +219,9 @@ export default function AddVideoPostForm() {
       if (!meta.duration) setMeta({ duration: dur, width: v.videoWidth || 0, height: v.videoHeight || 0 });
       const out = [];
       for (let i = 0; i < FRAME_COUNT && !cancelled; i += 1) {
-        const t = Math.min(dur - 0.05, ((i + 0.5) / FRAME_COUNT) * dur);
+        const from = mainFrom;
+        const to = mainTo > 0 ? mainTo : dur;
+        const t = Math.min(dur - 0.05, from + ((i + 0.5) / FRAME_COUNT) * (to - from));
         v.currentTime = t;
         if (!(await once('seeked'))) break;
         // seeked'dan keyin kadr ekranga chizilishini kutamiz — aks holda oldingi kadr qayta olinadi
@@ -175,6 +261,11 @@ export default function AddVideoPostForm() {
       fd.append('description', description.trim());
       if (cover) fd.append('thumbnail', cover);
       fd.append('video', file);
+      if (hasEdit(viewEdit)) {
+        fd.append('edit', serializeEdit(viewEdit, clips.length));
+        clips.forEach((c) => fd.append('clips', c.file));
+        if (music && edit.music) fd.append('music', music.file);
+      }
       await createVideoPost(fd, (ev) => {
         if (ev.total) setProgress(Math.min(99, Math.round((ev.loaded * 100) / ev.total)));
       });
@@ -193,6 +284,8 @@ export default function AddVideoPostForm() {
     setCover('');
     setTitle('');
     setDescription('');
+    clearExtras();
+    setEdit(DEFAULT_EDIT);
     setProgress(0);
     setDone(false);
     setStep(0);
@@ -206,7 +299,7 @@ export default function AddVideoPostForm() {
           {step === 0 || done ? <X size={22} /> : <ArrowLeft size={22} />}
         </button>
         <strong>{done ? T('Tayyor') : T('Yangi video')}</strong>
-        {!done && step < 3 ? (
+        {!done && step < 4 ? (
           <button type="button" className="avs-next" onClick={goNext} disabled={!canNext}>{T('Keyingi')}</button>
         ) : <span className="avs-head__spacer" />}
       </header>
@@ -255,8 +348,32 @@ export default function AddVideoPostForm() {
           )
         )}
 
+        {/* ---------- 2. Montaj ---------- */}
+        {step === 1 && !done && file && (
+          <VideoEditor
+            src={previewUrl}
+            duration={meta.duration}
+            edit={viewEdit}
+            maxSeconds={MAX_VIDEO_SECONDS}
+            clips={clips}
+            music={music}
+            canAddClip={Boolean(meta.duration)}
+            onAddClip={addClip}
+            onRemoveClip={removeClip}
+            onPickMusic={pickMusic}
+            onRemoveMusic={removeMusic}
+            onChange={(next) => {
+              if (JSON.stringify(next.segs) !== JSON.stringify(viewEdit.segs)) {
+                // Kesish o'zgardi: muqova kadrlari yangidan olinadi
+                setFrames([]); setCover(''); setCoverT(null);
+              }
+              setEdit(next);
+            }}
+          />
+        )}
+
         {/* ---------- 2. Muqova ---------- */}
-        {step === 1 && !done && (
+        {step === 2 && !done && (
           <>
             <p className="avs-lead">{T('Lentada va profilingizda ko‘rinadigan kadrni tanlang.')}</p>
             <div className="avs-player avs-player--cover">
@@ -287,7 +404,7 @@ export default function AddVideoPostForm() {
         )}
 
         {/* ---------- 3. Ma'lumot ---------- */}
-        {step === 2 && !done && (
+        {step === 3 && !done && (
           <>
             <div className="avs-details-head">
               {cover ? <img src={cover} alt="" /> : <span className="avs-details-head__ph"><ImageIcon size={22} /></span>}
@@ -305,11 +422,11 @@ export default function AddVideoPostForm() {
         )}
 
         {/* ---------- 4. Ko'rib chiqish va joylash ---------- */}
-        {step === 3 && !done && (
+        {step === 4 && !done && (
           <>
             <div className="avs-review">
               <div className="avs-review__cover">
-                {cover ? <img src={cover} alt="" /> : <video src={`${previewUrl}#t=0.5`} muted playsInline />}
+                {cover ? <img src={cover} alt="" /> : <video src={`${previewUrl}#t=${mainFrom + 0.5}`} muted playsInline />}
                 <span className="avs-review__badge"><Play size={11} fill="currentColor" /> {formatTime(meta.duration)}</span>
               </div>
               <div className="avs-review__info">

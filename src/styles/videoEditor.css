@@ -1,0 +1,293 @@
+/* Video montaj oynasi va lentadagi matnlar */
+.ve-texts { position: absolute; inset: 0; pointer-events: none; overflow: hidden; container-type: inline-size; z-index: 3; }
+.ve-text { position: absolute; transform: translate(-50%, -50%); width: max-content; max-width: 90%; text-align: center; font-weight: 800; line-height: 1.15; font-size: calc(var(--s, 7) * .35vw); font-size: calc(var(--s, 7) * 1cqw); text-shadow: 0 1px 4px rgba(0, 0, 0, .55); word-break: break-word; white-space: pre-wrap; }
+.ve-text--bg { background: rgba(0, 0, 0, .55); padding: .12em .45em; border-radius: .35em; text-shadow: none; }
+.ve-text--edit { pointer-events: auto; touch-action: none; cursor: grab; }
+.ve-text.is-selected { outline: 2px dashed #fff; outline-offset: 3px; }
+
+.ve { display: flex; flex-direction: column; gap: .8rem; }
+.ve-stage { position: relative; width: 100%; max-width: 360px; margin: 0 auto; aspect-ratio: 9 / 14; max-height: 42vh; border-radius: 1.2rem; overflow: hidden; background: #000; touch-action: none; }
+.ve-stage video { width: 100%; height: 100%; object-fit: contain; display: block; }
+.ve-play { position: absolute; right: .6rem; bottom: .6rem; width: 38px; height: 38px; border-radius: 50%; border: 0; background: rgba(0, 0, 0, .55); color: #fff; display: grid; place-items: center; z-index: 4; }
+
+.ve-tabs { display: flex; gap: .35rem; overflow-x: auto; scrollbar-width: none; padding-bottom: .1rem; }
+.ve-tabs::-webkit-scrollbar { display: none; }
+.ve-tabs button { flex: 1 0 58px; display: flex; flex-direction: column; align-items: center; gap: .2rem; padding: .55rem .2rem; border: 1px solid var(--border); border-radius: .9rem; background: var(--card); color: var(--text); font-size: .7rem; font-weight: 700; cursor: pointer; }
+.ve-tabs button.is-active { background: var(--cyan); color: var(--on-accent); border-color: transparent; }
+
+.ve-panel { padding: .9rem; border-radius: 1.1rem; background: var(--card); border: 1px solid var(--border); display: flex; flex-direction: column; gap: .6rem; color: var(--text); min-height: 120px; }
+.ve-panel input[type="range"] { width: 100%; accent-color: var(--cyan); }
+.ve-trim__row { display: flex; justify-content: space-between; font-size: .85rem; }
+.ve-len { display: flex; align-items: center; gap: .35rem; margin: .2rem 0 0; font-size: .85rem; color: var(--textMuted); }
+.ve-len.is-bad { color: var(--danger); font-weight: 700; }
+.ve-hint { margin: 0; font-size: .85rem; color: var(--textMuted); }
+
+.ve-chips { display: flex; gap: .5rem; overflow-x: auto; padding-bottom: .2rem; scrollbar-width: none; }
+.ve-chips::-webkit-scrollbar { display: none; }
+.ve-filter { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; gap: .3rem; background: none; border: 0; color: var(--text); font-size: .72rem; font-weight: 700; cursor: pointer; }
+.ve-filter i { width: 56px; height: 56px; border-radius: .9rem; background: linear-gradient(135deg, #ff9a56, var(--cyan) 55%, #2ecc71); border: 2px solid transparent; }
+.ve-filter.is-active i { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(var(--cyan-rgb), .25); }
+.ve-chips--row { justify-content: center; }
+.ve-pill { padding: .6rem 1.1rem; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--text); font-weight: 800; cursor: pointer; }
+.ve-pill.is-active { background: var(--cyan); color: var(--on-accent); border-color: transparent; }
+
+.ve-add, .ve-del { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; padding: .65rem .9rem; border-radius: .9rem; border: 1px dashed var(--cyan); background: transparent; color: var(--cyan); font-weight: 800; cursor: pointer; }
+.ve-add:disabled { opacity: .45; }
+.ve-del { border-color: var(--danger); color: var(--danger); align-self: flex-start; }
+.ve-text-edit { display: flex; flex-direction: column; gap: .55rem; }
+.ve-text-edit input[type="text"], .ve-text-edit input:not([type]) { padding: .7rem .9rem; border-radius: .9rem; border: 1px solid var(--border); background: var(--bg, #fff); color: var(--text); font-size: 1rem; }
+.ve-colors { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+.ve-colors button { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--border); cursor: pointer; }
+.ve-colors button.is-active { border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(var(--cyan-rgb), .3); }
+.ve-colors .ve-bgtoggle { width: auto; height: 30px; padding: 0 .8rem; border-radius: 999px; background: var(--card); color: var(--text); font-weight: 700; font-size: .8rem; }
+.ve-colors .ve-bgtoggle.is-active { background: var(--cyan); color: var(--on-accent); }
+.ve-switch { display: flex; align-items: center; gap: .7rem; padding: .85rem 1rem; border-radius: 1rem; border: 1px solid var(--border); background: var(--bg, #fff); color: var(--text); font-weight: 700; cursor: pointer; }
+.ve-switch.is-on { background: color-mix(in srgb, var(--danger) 10%, var(--card)); border-color: var(--danger); }
+
+/* ---- Klip lentasi ---- */
+.ve-clips { display: flex; gap: .45rem; overflow-x: auto; scrollbar-width: none; padding: .1rem 0; }
+.ve-clips::-webkit-scrollbar { display: none; }
+.ve-clip { position: relative; flex: 0 0 auto; display: flex; border-radius: .9rem; border: 1.5px solid var(--border); background: var(--card); color: var(--text); }
+.ve-clip > button { display: flex; align-items: center; gap: .35rem; padding: .5rem .75rem; border: 0; background: none; color: inherit; font-weight: 700; font-size: .85rem; cursor: pointer; }
+.ve-clip small { color: var(--textMuted); font-weight: 600; }
+.ve-clip.is-active { border-color: var(--cyan); background: rgba(var(--cyan-rgb), .1); }
+.ve-clip .ve-clip__x { padding: .5rem .55rem .5rem 0; color: var(--danger); }
+.ve-clip--add { border-style: dashed; border-color: var(--cyan); color: var(--cyan); padding: .5rem .8rem; gap: .3rem; align-items: center; font-weight: 800; font-size: .85rem; cursor: pointer; background: transparent; }
+.ve-len--total { margin: 0; }
+.ve-len--total.is-bad { color: var(--danger); font-weight: 700; }
+
+/* ---- Kesish lentasi ---- */
+.ve-tl { position: relative; height: 56px; border-radius: .8rem; touch-action: none; user-select: none; margin: .25rem 14px; }
+.ve-tl__strip { position: absolute; inset: 0; display: flex; border-radius: .8rem; overflow: hidden; background: #0f172a; }
+.ve-tl__strip img, .ve-tl__strip i { flex: 1 1 0; min-width: 0; height: 100%; object-fit: cover; background: #1e293b; }
+.ve-tl__strip i:nth-child(even) { background: #263449; }
+.ve-tl__dim { position: absolute; top: 0; bottom: 0; background: rgba(15, 23, 42, .62); pointer-events: none; }
+.ve-tl__dim:first-of-type { border-radius: .8rem 0 0 .8rem; }
+.ve-tl__sel { position: absolute; top: 0; bottom: 0; border-top: 3px solid var(--cyan); border-bottom: 3px solid var(--cyan); pointer-events: none; box-sizing: border-box; }
+.ve-tl__head { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 4px rgba(0, 0, 0, .6); pointer-events: none; }
+.ve-tl__handle { position: absolute; top: -3px; bottom: -3px; width: 16px; margin-left: -8px; padding: 0; border: 0; border-radius: .45rem; background: var(--cyan); cursor: ew-resize; touch-action: none; }
+.ve-tl__handle::after { content: ''; position: absolute; left: 50%; top: 50%; width: 3px; height: 18px; margin: -9px 0 0 -1.5px; border-radius: 2px; background: #fff; }
+.ve-tl__handle:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
+
+/* ---- Aniq sozlash ---- */
+.ve-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+.ve-step { display: flex; flex-direction: column; align-items: center; gap: .3rem; padding: .55rem .3rem; border-radius: .9rem; background: rgba(var(--cyan-rgb), .07); font-size: .72rem; color: var(--textMuted); font-weight: 700; text-align: center; }
+.ve-step > div { display: flex; align-items: center; gap: .35rem; }
+.ve-step strong { color: var(--text); font-size: .95rem; font-variant-numeric: tabular-nums; min-width: 3.1rem; }
+.ve-step button { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 0; background: var(--cyan); color: var(--on-accent); cursor: pointer; }
+
+/* ---- Sozlash ---- */
+.ve-adjust { display: flex; flex-direction: column; gap: .7rem; }
+.ve-adjust__row { display: flex; flex-direction: column; gap: .2rem; font-size: .85rem; font-weight: 700; }
+.ve-adjust__row span { display: flex; justify-content: space-between; }
+.ve-adjust__row b { color: var(--cyan); font-variant-numeric: tabular-nums; }
+.ve-reset { align-self: flex-start; display: inline-flex; align-items: center; gap: .35rem; padding: .45rem .8rem; border-radius: 999px; border: 1px solid var(--border); background: none; color: var(--text); font-weight: 700; font-size: .8rem; cursor: pointer; }
+.ve-reset:disabled { opacity: .4; cursor: default; }
+
+/* ---- Stikerlar ---- */
+.ve-stickers { display: grid; grid-template-columns: repeat(6, 1fr); gap: .35rem; }
+.ve-stickers button { aspect-ratio: 1; border: 1px solid var(--border); border-radius: .8rem; background: var(--card); font-size: 1.35rem; cursor: pointer; }
+.ve-stickers button:disabled { opacity: .4; }
+
+/* ---- Musiqa ---- */
+.ve-music { display: flex; flex-direction: column; gap: .55rem; }
+.ve-music__file { display: flex; align-items: center; gap: .6rem; padding: .6rem; border-radius: 1rem; background: rgba(var(--cyan-rgb), .08); }
+.ve-music__icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: .8rem; background: var(--cyan); color: var(--on-accent); flex: none; }
+.ve-music__name { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.ve-music__name strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: .9rem; }
+.ve-music__name small { color: var(--textMuted); }
+.ve-icon-btn { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--border); background: var(--card); color: var(--text); cursor: pointer; }
+.ve-icon-btn--red { color: var(--danger); }
+.ve-switch:disabled { opacity: .75; cursor: default; }
+
+/* ---- Matn animatsiyalari (CapCut uslubi) ---- */
+.ve-text { animation-fill-mode: both; }
+@keyframes vePop { 0% { transform: translate(-50%, -50%) scale(0); } 70% { transform: translate(-50%, -50%) scale(1.18); } 100% { transform: translate(-50%, -50%) scale(1); } }
+@keyframes veFade { 0%, 100% { opacity: 0; } 20%, 80% { opacity: 1; } }
+@keyframes veSlide { 0% { transform: translate(-150%, -50%); opacity: 0; } 25%, 100% { transform: translate(-50%, -50%); opacity: 1; } }
+@keyframes veBounce { 0%, 100% { transform: translate(-50%, -50%); } 30% { transform: translate(-50%, -85%); } 50% { transform: translate(-50%, -50%); } 65% { transform: translate(-50%, -66%); } }
+@keyframes vePulse { 0%, 100% { transform: translate(-50%, -50%) scale(1); } 50% { transform: translate(-50%, -50%) scale(1.18); } }
+@keyframes veShake { 0%, 100% { transform: translate(-50%, -50%) rotate(0); } 20% { transform: translate(-54%, -50%) rotate(-4deg); } 40% { transform: translate(-46%, -50%) rotate(4deg); } 60% { transform: translate(-54%, -50%) rotate(-3deg); } 80% { transform: translate(-46%, -50%) rotate(3deg); } }
+@keyframes veFloat { 0%, 100% { transform: translate(-50%, -42%); } 50% { transform: translate(-50%, -62%); } }
+@keyframes veSpin { 0% { transform: translate(-50%, -50%) rotate(-360deg) scale(0); } 60%, 100% { transform: translate(-50%, -50%) rotate(0) scale(1); } }
+@keyframes veGlow { 0%, 100% { text-shadow: 0 0 2px currentColor; } 50% { text-shadow: 0 0 14px currentColor, 0 0 26px currentColor; } }
+.ve-a--pop { animation: vePop .7s ease-out 1; }
+.ve-a--fade { animation: veFade 3s ease-in-out infinite; }
+.ve-a--slide { animation: veSlide 3s ease-out infinite; }
+.ve-a--bounce { animation: veBounce 1.4s ease-in-out infinite; }
+.ve-a--pulse { animation: vePulse 1.1s ease-in-out infinite; }
+.ve-a--shake { animation: veShake .8s ease-in-out infinite; }
+.ve-a--float { animation: veFloat 2.6s ease-in-out infinite; }
+.ve-a--spin { animation: veSpin 3s ease-out infinite; }
+.ve-a--glow { animation: veGlow 1.4s ease-in-out infinite; }
+
+/* ---- Qo'shimcha animatsiyalar ---- */
+@keyframes veDrop { 0% { transform: translate(-50%, -50%) translateY(-300%); opacity: 0; } 35% { transform: translate(-50%, -50%) translateY(0); opacity: 1; } 50% { transform: translate(-50%, -50%) translateY(-18%); } 65%, 100% { transform: translate(-50%, -50%) translateY(0); opacity: 1; } }
+@keyframes veRise { 0% { transform: translate(-50%, -50%) translateY(300%); opacity: 0; } 35%, 100% { transform: translate(-50%, -50%) translateY(0); opacity: 1; } }
+@keyframes veZoom { 0% { transform: translate(-50%, -50%) scale(4); opacity: 0; } 30%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; } }
+@keyframes veFlip { 0% { transform: translate(-50%, -50%) rotateY(90deg); opacity: 0; } 30%, 100% { transform: translate(-50%, -50%) rotateY(0); opacity: 1; } }
+@keyframes veSwing { 0%, 100% { transform: translate(-50%, -50%) rotate(0); } 25% { transform: translate(-50%, -50%) rotate(14deg); } 75% { transform: translate(-50%, -50%) rotate(-14deg); } }
+@keyframes veWobble { 0%, 100% { transform: translate(-50%, -50%) rotate(0); } 25% { transform: translate(-62%, -50%) rotate(-6deg); } 50% { transform: translate(-40%, -50%) rotate(4deg); } 75% { transform: translate(-54%, -50%) rotate(-2deg); } }
+@keyframes veRubber { 0%, 100% { transform: translate(-50%, -50%) scale(1, 1); } 30% { transform: translate(-50%, -50%) scale(1.3, .75); } 40% { transform: translate(-50%, -50%) scale(.75, 1.25); } 60% { transform: translate(-50%, -50%) scale(1.15, .9); } }
+@keyframes veHeart { 0%, 40%, 100% { transform: translate(-50%, -50%) scale(1); } 15% { transform: translate(-50%, -50%) scale(1.28); } 30% { transform: translate(-50%, -50%) scale(1.05); } 50% { transform: translate(-50%, -50%) scale(1.2); } }
+@keyframes veTada { 0%, 100% { transform: translate(-50%, -50%) scale(1) rotate(0); } 10%, 20% { transform: translate(-50%, -50%) scale(.9) rotate(-4deg); } 30%, 50%, 70% { transform: translate(-50%, -50%) scale(1.15) rotate(4deg); } 40%, 60% { transform: translate(-50%, -50%) scale(1.15) rotate(-4deg); } }
+@keyframes veBlink { 0%, 49%, 100% { opacity: 1; } 50%, 99% { opacity: 0; } }
+@keyframes veFlicker { 0%, 19%, 22%, 62%, 64%, 100% { opacity: 1; text-shadow: 0 0 10px currentColor, 0 0 22px currentColor; } 20%, 21%, 63% { opacity: .35; text-shadow: none; } }
+@keyframes veRainbow { 0% { color: #ff4d4d; } 20% { color: #ffd400; } 40% { color: #2ecc71; } 60% { color: var(--cyan); } 80% { color: #b66cff; } 100% { color: #ff4d4d; } }
+@keyframes veWave { 0%, 100% { transform: translate(-50%, -50%) translateY(0) skewX(0); } 25% { transform: translate(-50%, -50%) translateY(-12%) skewX(-6deg); } 75% { transform: translate(-50%, -50%) translateY(12%) skewX(6deg); } }
+@keyframes veJelly { 0%, 100% { transform: translate(-50%, -50%) scale(1, 1); } 25% { transform: translate(-50%, -50%) scale(.9, 1.1); } 50% { transform: translate(-50%, -50%) scale(1.1, .9); } 75% { transform: translate(-50%, -50%) scale(.95, 1.05); } }
+@keyframes veStretch { 0% { transform: translate(-50%, -50%) scaleX(0); opacity: 0; } 35%, 100% { transform: translate(-50%, -50%) scaleX(1); opacity: 1; } }
+@keyframes veBlur { 0% { filter: blur(12px); opacity: 0; } 35%, 100% { filter: blur(0); opacity: 1; } }
+.ve-a--drop { animation: veDrop 3s ease-out infinite; }
+.ve-a--rise { animation: veRise 3s ease-out infinite; }
+.ve-a--zoom { animation: veZoom 3s ease-out infinite; }
+.ve-a--flip { animation: veFlip 3s ease-out infinite; }
+.ve-a--swing { animation: veSwing 1.6s ease-in-out infinite; }
+.ve-a--wobble { animation: veWobble 1.4s ease-in-out infinite; }
+.ve-a--rubber { animation: veRubber 1.6s ease-in-out infinite; }
+.ve-a--heart { animation: veHeart 1.3s ease-in-out infinite; }
+.ve-a--tada { animation: veTada 1.8s ease-in-out infinite; }
+.ve-a--blink { animation: veBlink 1s steps(1) infinite; }
+.ve-a--flicker { animation: veFlicker 2s linear infinite; }
+.ve-a--rainbow { animation: veRainbow 3s linear infinite; }
+.ve-a--wave { animation: veWave 1.8s ease-in-out infinite; }
+.ve-a--jelly { animation: veJelly 1.4s ease-in-out infinite; }
+.ve-a--stretch { animation: veStretch 3s ease-out infinite; }
+.ve-a--blur { animation: veBlur 3s ease-out infinite; }
+@media (prefers-reduced-motion: reduce) { .ve-text[class*="ve-a--"] { animation: none; } }
+
+/* ---- Effektlar (video ustida) ---- */
+.ve-fx { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
+.ve-fx--vignette { background: radial-gradient(ellipse at center, transparent 45%, rgba(0, 0, 0, .65) 100%); }
+.ve-fx--glow { background: radial-gradient(ellipse at 30% 20%, rgba(255, 220, 150, .35), transparent 60%), radial-gradient(ellipse at 80% 90%, rgba(255, 120, 200, .25), transparent 55%); mix-blend-mode: screen; }
+.ve-fx--cinema { background: linear-gradient(#000 0 11%, transparent 11% 89%, #000 89% 100%); }
+.ve-fx--grain { opacity: .22; mix-blend-mode: overlay; background-image: repeating-radial-gradient(circle at 17% 32%, #fff 0 1px, transparent 1px 3px), repeating-radial-gradient(circle at 83% 68%, #000 0 1px, transparent 1px 4px); animation: veGrain .5s steps(3) infinite; }
+@keyframes veGrain { 0% { background-position: 0 0, 0 0; } 33% { background-position: 7px 4px, -5px 6px; } 66% { background-position: -6px 8px, 8px -4px; } }
+.ve-fx--flash { background: #fff; animation: veFlash 2.4s ease-out infinite; }
+@keyframes veFlash { 0%, 6% { opacity: .85; } 22%, 100% { opacity: 0; } }
+.ve-fx--pulse { background: radial-gradient(circle, transparent 55%, rgba(var(--cyan-rgb), .5)); animation: veBeat 1.2s ease-in-out infinite; }
+@keyframes veBeat { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
+
+/* ---- To'liq ekran ko'rish ---- */
+.ve-full { position: absolute; left: .6rem; bottom: .6rem; width: 38px; height: 38px; border-radius: 50%; border: 0; background: rgba(0, 0, 0, .55); color: #fff; display: grid; place-items: center; z-index: 4; cursor: pointer; }
+.ve-stage.is-full { position: fixed; inset: 0; z-index: 10000; max-width: none; max-height: none; width: 100vw; height: 100dvh; aspect-ratio: auto; border-radius: 0; margin: 0; background: #000; }
+.ve-stage.is-full .ve-full, .ve-stage.is-full .ve-play { bottom: max(1rem, env(safe-area-inset-bottom)); }
+.ve-stage.is-full .ve-full { left: 1rem; }
+.ve-stage.is-full .ve-play { right: 1rem; }
+.ve-stage.is-full .ve-full--close { top: max(1rem, env(safe-area-inset-top)); bottom: auto; left: auto; right: 1rem; }
+.ve-hflex { display: flex; gap: .4rem; flex-wrap: wrap; }
+
+/* filtr ro'yxati: ko'p filtr — ikki qator, siljitiladi */
+.ve-filters-grid { display: grid; grid-auto-flow: column; grid-template-rows: repeat(2, auto); gap: .6rem .5rem; overflow-x: auto; padding-bottom: .3rem; scrollbar-width: thin; }
+.ve-stickers--big { grid-template-columns: repeat(8, 1fr); max-height: 168px; overflow-y: auto; }
+.ve-stickers--big button { font-size: 1.25rem; }
+.ve-anims { display: flex; gap: .4rem; overflow-x: auto; scrollbar-width: none; padding-bottom: .2rem; }
+.ve-anims::-webkit-scrollbar { display: none; }
+
+/* ---- Matn tutqichlari (CapCut uslubi) ---- */
+.ve-text__in { position: relative; display: inline-block; }
+.ve-text.is-selected .ve-text__in { outline: 1.5px solid #fff; outline-offset: 5px; border-radius: 4px; }
+.ve-text.is-dim { opacity: .45; }
+.ve-h { position: absolute; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: #0f172a; box-shadow: 0 1px 5px rgba(0, 0, 0, .5); font-size: 0; pointer-events: auto; cursor: pointer; text-shadow: none; touch-action: none; }
+.ve-h--del { left: -16px; top: -16px; }
+.ve-h--dup { left: -16px; bottom: -16px; }
+.ve-h--rot { right: -16px; bottom: -16px; cursor: nwse-resize; background: var(--cyan); color: var(--on-accent); }
+.ve-stage { touch-action: none; }
+.ve-seek { display: flex; align-items: center; gap: .55rem; padding: 0 .2rem; font-size: .78rem; color: var(--textMuted); font-variant-numeric: tabular-nums; }
+.ve-seek input { flex: 1; accent-color: var(--cyan); }
+.ve-seek button { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--cyan); color: var(--on-accent); display: grid; place-items: center; flex: none; cursor: pointer; }
+.ve-clip__mv { padding: .5rem .25rem; border: 0; background: none; color: var(--textMuted); cursor: pointer; display: grid; place-items: center; }
+.ve-clip__mv:disabled { opacity: .25; cursor: default; }
+.ve-range { display: flex; flex-direction: column; gap: .25rem; }
+.ve-tabs button { min-height: 56px; }
+
+/* ======== CapCut uslubidagi timeline ======== */
+.ve-tl2 { position: relative; overflow-x: auto; overflow-y: hidden; border-radius: 1rem; background: #0f172a; padding: 0 0 .5rem; scrollbar-width: none; touch-action: pan-x; }
+.ve-tl2::-webkit-scrollbar { display: none; }
+.ve-tl2__inner { position: relative; min-width: 100%; }
+.ve-ruler { position: relative; height: 24px; cursor: col-resize; touch-action: none; border-bottom: 1px solid rgba(255, 255, 255, .08); }
+.ve-ruler span { position: absolute; top: 14px; width: 1px; height: 8px; background: rgba(255, 255, 255, .25); font-size: 0; }
+.ve-ruler span.is-major { top: 8px; height: 14px; background: rgba(255, 255, 255, .5); font-size: .62rem; color: #cbd5e1; padding-left: 3px; line-height: 1; white-space: nowrap; }
+.ve-segs { display: flex; gap: 2px; padding: 8px 0 6px; }
+.ve-seg { position: relative; flex: none; height: 58px; border-radius: .55rem; overflow: visible; border: 2px solid transparent; box-sizing: border-box; cursor: pointer; user-select: none; touch-action: pan-x; }
+.ve-seg__frames { position: absolute; inset: 0; display: flex; border-radius: .45rem; overflow: hidden; background: #1e293b; }
+.ve-seg__frames img, .ve-seg__frames i { flex: 1 1 0; min-width: 0; height: 100%; object-fit: cover; background: #263449; }
+.ve-seg.is-selected { border-color: #fff; z-index: 3; }
+.ve-seg__badge { position: absolute; left: 4px; bottom: 3px; padding: 1px 6px; border-radius: 999px; background: rgba(0, 0, 0, .65); color: #fff; font-size: .62rem; font-weight: 800; pointer-events: none; }
+.ve-seg__badge--v { left: auto; right: 4px; }
+.ve-seg__h { position: absolute; top: -2px; bottom: -2px; width: 16px; padding: 0; border: 0; background: #fff; cursor: ew-resize; touch-action: none; z-index: 4; }
+.ve-seg__h::after { content: ''; position: absolute; left: 50%; top: 50%; width: 3px; height: 20px; margin: -10px 0 0 -1.5px; border-radius: 2px; background: #64748b; }
+.ve-seg__h--l { left: -14px; border-radius: .5rem 0 0 .5rem; }
+.ve-seg__h--r { right: -14px; border-radius: 0 .5rem .5rem 0; }
+.ve-tracks { position: relative; margin: 2px 0; }
+.ve-tbar { position: absolute; height: 22px; padding: 0 8px; border: 0; border-radius: .4rem; background: var(--cyan); color: var(--on-accent); font-size: .7rem; font-weight: 700; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.ve-tbar.is-selected { outline: 2px solid #fff; }
+.ve-tracks--music { height: 24px; }
+.ve-mbar { position: absolute; top: 0; height: 22px; padding: 0 8px; display: flex; align-items: center; gap: 4px; border-radius: .4rem; background: var(--textSoft); color: var(--bg); font-size: .7rem; font-weight: 700; white-space: nowrap; overflow: hidden; }
+.ve-playhead { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: #fff; box-shadow: 0 0 5px rgba(0, 0, 0, .7); pointer-events: none; z-index: 6; }
+.ve-playhead::before { content: ''; position: absolute; top: 0; left: -4px; width: 10px; height: 10px; border-radius: 50%; background: #fff; }
+
+.ve-toolbar { display: flex; gap: .15rem; overflow-x: auto; scrollbar-width: none; padding: .3rem .1rem .1rem; margin: 0 -.2rem; }
+.ve-toolbar::-webkit-scrollbar { display: none; }
+.ve-tool { flex: 0 0 auto; width: 64px; display: flex; flex-direction: column; align-items: center; gap: .25rem; padding: .5rem .1rem .4rem; border: 0; border-radius: .9rem; background: none; color: var(--text); font-size: .68rem; font-weight: 700; cursor: pointer; }
+.ve-tool.is-seg { color: var(--cyan); }
+.ve-tool.is-danger { color: var(--danger); }
+.ve-tool.is-active { background: rgba(var(--cyan-rgb), .14); }
+.ve-tool:disabled { opacity: .3; cursor: default; }
+.ve-sources { display: flex; gap: .4rem; flex-wrap: wrap; }
+.ve-source { display: inline-flex; align-items: center; gap: .3rem; padding: .25rem .3rem .25rem .6rem; border-radius: 999px; background: rgba(var(--cyan-rgb), .1); color: var(--text); font-size: .75rem; font-weight: 700; }
+.ve-source button { display: grid; place-items: center; width: 20px; height: 20px; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .12); color: inherit; cursor: pointer; }
+.ve-seek .is-bad { color: var(--danger); font-weight: 800; }
+
+/* ---- Kirish / chiqish animatsiyalari ---- */
+.ve-text__io { display: inline-block; animation-fill-mode: both; animation-duration: .7s; animation-timing-function: cubic-bezier(.2,.8,.2,1); }
+@keyframes veIn_fade{0%{opacity:0}100%{opacity:1}}
+.ve-in--fade{animation-name:veIn_fade}
+@keyframes veIn_left{0%{transform:translateX(-160%);opacity:0}100%{transform:none;opacity:1}}
+.ve-in--left{animation-name:veIn_left}
+@keyframes veIn_right{0%{transform:translateX(160%);opacity:0}100%{transform:none;opacity:1}}
+.ve-in--right{animation-name:veIn_right}
+@keyframes veIn_up{0%{transform:translateY(160%);opacity:0}100%{transform:none;opacity:1}}
+.ve-in--up{animation-name:veIn_up}
+@keyframes veIn_down{0%{transform:translateY(-160%);opacity:0}100%{transform:none;opacity:1}}
+.ve-in--down{animation-name:veIn_down}
+@keyframes veIn_zoom{0%{transform:scale(3);opacity:0}100%{transform:none;opacity:1}}
+.ve-in--zoom{animation-name:veIn_zoom}
+@keyframes veIn_pop{0%{transform:scale(0)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+.ve-in--pop{animation-name:veIn_pop}
+@keyframes veIn_spin{0%{transform:rotate(-270deg) scale(0);opacity:0}100%{transform:none;opacity:1}}
+.ve-in--spin{animation-name:veIn_spin}
+@keyframes veIn_flip{0%{transform:rotateX(90deg);opacity:0}100%{transform:none;opacity:1}}
+.ve-in--flip{animation-name:veIn_flip}
+@keyframes veIn_blur{0%{filter:blur(12px);opacity:0}100%{filter:blur(0);opacity:1}}
+.ve-in--blur{animation-name:veIn_blur}
+@keyframes veIn_wipe{0%{clip-path:inset(0 100% 0 0)}100%{clip-path:inset(0 0 0 0)}}
+.ve-in--wipe{animation-name:veIn_wipe}
+@keyframes veIn_drop{0%{transform:translateY(-250%);opacity:0}55%{transform:translateY(0);opacity:1}72%{transform:translateY(-14%)}100%{transform:none}}
+.ve-in--drop{animation-name:veIn_drop}
+@keyframes veOut_fade{0%{opacity:1}100%{opacity:0}}
+.ve-out--fade{animation-name:veOut_fade}
+@keyframes veOut_left{0%{transform:none;opacity:1}100%{transform:translateX(-160%);opacity:0}}
+.ve-out--left{animation-name:veOut_left}
+@keyframes veOut_right{0%{transform:none;opacity:1}100%{transform:translateX(160%);opacity:0}}
+.ve-out--right{animation-name:veOut_right}
+@keyframes veOut_up{0%{transform:none;opacity:1}100%{transform:translateY(-160%);opacity:0}}
+.ve-out--up{animation-name:veOut_up}
+@keyframes veOut_down{0%{transform:none;opacity:1}100%{transform:translateY(160%);opacity:0}}
+.ve-out--down{animation-name:veOut_down}
+@keyframes veOut_zoom{0%{transform:none;opacity:1}100%{transform:scale(3);opacity:0}}
+.ve-out--zoom{animation-name:veOut_zoom}
+@keyframes veOut_shrink{0%{transform:none;opacity:1}100%{transform:scale(0);opacity:0}}
+.ve-out--shrink{animation-name:veOut_shrink}
+@keyframes veOut_spin{0%{transform:none;opacity:1}100%{transform:rotate(270deg) scale(0);opacity:0}}
+.ve-out--spin{animation-name:veOut_spin}
+@keyframes veOut_blur{0%{filter:blur(0);opacity:1}100%{filter:blur(12px);opacity:0}}
+.ve-out--blur{animation-name:veOut_blur}
+@keyframes veOut_wipe{0%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 0 0 100%)}}
+.ve-out--wipe{animation-name:veOut_wipe}
+@keyframes veOut_fall{0%{transform:none;opacity:1}100%{transform:translateY(250%) rotate(12deg);opacity:0}}
+.ve-out--fall{animation-name:veOut_fall}
+@media (prefers-reduced-motion: reduce) { .ve-text__io { animation: none !important; } }
+.ve-animtabs { display: flex; gap: .3rem; padding: .2rem; border-radius: 999px; background: rgba(var(--cyan-rgb), .1); }
+.ve-animtabs button { flex: 1; padding: .45rem .3rem; border: 0; border-radius: 999px; background: none; color: var(--text,#0f172a); font-weight: 800; font-size: .8rem; cursor: pointer; }
+.ve-animtabs button.is-active { background: var(--cyan); color: var(--on-accent); }

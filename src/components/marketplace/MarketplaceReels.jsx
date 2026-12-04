@@ -12,6 +12,8 @@ import {
 } from 'react';
 
 import { createPortal } from 'react-dom';
+import useVideoEdit from '../hooks/useVideoEdit';
+import VideoTexts from '../video/VideoTexts';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
@@ -140,6 +142,7 @@ function getCommentId(comment, index) {
 function ReelThumb({ reel, onOpen, isPriority, t }) {
   const cardRef = useRef(null);
   const videoRef = useRef(null);
+  useVideoEdit(videoRef, reel?.edit, reel?.id);
   const [isVisible, setIsVisible] = useState(false);
   const [isPreviewing, setIsPreviewing] = useState(false);
   const [mediaError, setMediaError] = useState(false);
@@ -222,6 +225,7 @@ function ReelThumb({ reel, onOpen, isPriority, t }) {
           onError={() => setMediaError(true)}
         />
       ) : showLocalVideo ? (
+        <>
         <video
           ref={videoRef}
           // Muqova bo'lmasa — birinchi (ko'pincha qora) kadr emas, 0.5-soniyadagi kadr ko'rinsin
@@ -237,6 +241,8 @@ function ReelThumb({ reel, onOpen, isPriority, t }) {
           preload={isPreviewing || !reel?.thumbnailUrl ? 'auto' : 'metadata'}
           onError={() => setMediaError(true)}
         />
+        <VideoTexts edit={reel?.edit} />
+        </>
       ) : (
         <div className="reel-card__media reel-card__placeholder">
           <Clapperboard size={30} strokeWidth={1.7} aria-hidden="true" />
@@ -282,6 +288,9 @@ function ReelThumb({ reel, onOpen, isPriority, t }) {
 
 function LocalReelPlayer({ reel, slideDirection, isMuted, onToggleMute }) {
   const videoRef = useRef(null);
+  const [tl, setTl] = useState(0);
+  const ranged = (reel?.edit?.texts || []).some((t) => t.from > 0 || t.to > 0);
+  useVideoEdit(videoRef, reel?.edit, reel?.id, { full: true, soundOn: !isMuted, onTime: ranged ? setTl : undefined });
   const feedbackTimerRef = useRef(null);
   const [isPlaying, setIsPlaying] = useState(true);
   const [videoFailed, setVideoFailed] = useState(false);
@@ -417,6 +426,7 @@ function LocalReelPlayer({ reel, slideDirection, isMuted, onToggleMute }) {
         onError={() => setVideoFailed(true)}
         onClick={togglePlayback}
       />
+      <VideoTexts edit={reel?.edit} time={ranged ? tl : undefined} />
       {videoFailed && (
         <div className="reel-video-failed">
           <span>{T('Video ochilmadi')}</span>

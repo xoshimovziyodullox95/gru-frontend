@@ -5,6 +5,8 @@
    ============================================================ */
 
 import { useEffect, useState, useRef } from 'react';
+import useVideoEdit from '../hooks/useVideoEdit';
+import VideoTexts from '../video/VideoTexts';
 import { useParams, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft, Heart, ThumbsDown, MessageCircle, Share2,
@@ -59,10 +61,13 @@ function formatDate(date) {
    VIDEO PLAYER
    ============================================================ */
 
-function VideoPlayer({ src, poster }) {
+function VideoPlayer({ src, poster, edit }) {
   const videoRef = useRef(null);
   const [isPlaying, setIsPlaying] = useState(true);
   const [isMuted, setIsMuted] = useState(true);
+  const [tl, setTl] = useState(0);
+  const ranged = (edit?.texts || []).some((t) => t.from > 0 || t.to > 0);
+  useVideoEdit(videoRef, edit, src, { full: true, soundOn: !isMuted, onTime: ranged ? setTl : undefined });
 
   const togglePlay = () => {
     const v = videoRef.current;
@@ -97,6 +102,7 @@ function VideoPlayer({ src, poster }) {
         playsInline
         onClick={togglePlay}
       />
+      <VideoTexts edit={edit} time={ranged ? tl : undefined} />
 
       <button
         type="button"
@@ -440,6 +446,7 @@ export default function PostDetailPage() {
     itemType: 'post',
     thumbnailUrl: thumbnail,
     videoUrl: videoSrc,
+    edit: post.edit || null,
     userId: ownerId,
     userName: ownerName,
     avatarUrl: ownerAvatar,
@@ -486,7 +493,7 @@ export default function PostDetailPage() {
       {/* Video */}
       <div className="pd-video-wrap">
         {videoSrc ? (
-          <VideoPlayer src={videoSrc} poster={thumbnail} />
+          <VideoPlayer src={videoSrc} poster={thumbnail} edit={post.edit} />
         ) : (
           <div className="pd-video-placeholder">
             <Play size={48} />

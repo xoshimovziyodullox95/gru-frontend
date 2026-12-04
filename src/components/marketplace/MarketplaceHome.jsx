@@ -178,6 +178,7 @@ function buildReels(items, source, currentUserId) {
       id: `${source.itemType}-${itemId}-${index}`,
       originalId: itemId,
       videoUrl,
+      edit: item.edit && videoUrl === item.videoUrl ? item.edit : null,
       thumbnailUrl:
         item.thumbnailUrl || item.thumbnail || item.coverImage || null,
       title: item.title || item.name || typeLabel,

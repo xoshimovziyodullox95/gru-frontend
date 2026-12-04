@@ -21,12 +21,15 @@ import { getImageUrl } from '../utils/imageUrl';
 import ShareSheet from './ShareSheet';
 
 import { T } from '../utils/T';
+import useVideoEdit from '../hooks/useVideoEdit';
+import VideoTexts from '../video/VideoTexts';
 /* ============================================================
    REEL THUMB
    ============================================================ */
 
 function ReelThumb({ reel, onOpen }) {
   const videoRef = useRef(null);
+  useVideoEdit(videoRef, reel.edit, reel.id);
 
   const handleEnter = () => {
     videoRef.current?.play().catch(() => {});
@@ -54,6 +57,7 @@ function ReelThumb({ reel, onOpen }) {
         playsInline
         preload="metadata"
       />
+      <VideoTexts edit={reel.edit} />
       <div className="reel-fade-bottom" />
       <div className="reel-play-icon">
         <Play size={20} fill="#fff" color="#fff" />
@@ -93,6 +97,10 @@ function ReelViewer({
   onAddReply,
   onShare,
 }) {
+  const modalVideoRef = useRef(null);
+  const [tl, setTl] = useState(0);
+  const ranged = (reel.edit?.texts || []).some((t) => t.from > 0 || t.to > 0);
+  useVideoEdit(modalVideoRef, reel.edit, reel.id, { full: true, soundOn: true, onTime: ranged ? setTl : undefined });
   const navigate = useNavigate();
   const reel = reels[index];
   const [commentText, setCommentText] = useState('');
@@ -222,6 +230,7 @@ function ReelViewer({
         onClick={(e) => e.stopPropagation()}
       >
         <video
+          ref={modalVideoRef}
           key={reel.id}
           src={getImageUrl(reel.videoUrl)}
           className="reel-modal-video"
@@ -229,6 +238,7 @@ function ReelViewer({
           controls
           playsInline
         />
+        <VideoTexts edit={reel.edit} time={ranged ? tl : undefined} />
         <div className="reel-modal-fade-top" />
         <div className="reel-modal-fade-bottom" />
 
