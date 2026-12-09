@@ -28,7 +28,7 @@ export default function LessonsPage() {
 
   const handleVideoClick = (lesson) => {
     if (lesson.comingSoon) {
-      toast.info(T('📚 Bu darslik tez orada qo‘shiladi!'), { duration: 3000 });
+      toast.info(T('Bu darslik tez orada qo‘shiladi!'), { duration: 3000 });
       return;
     }
     if (isPremium) {

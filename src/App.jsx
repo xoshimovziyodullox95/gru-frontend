@@ -515,7 +515,7 @@ function App() {
               <GlobalAIChat />
             </BrowserRouter>
 
-            <Toaster position="top-center" toastOptions={{ duration: 3500, style: { borderRadius: 14, fontWeight: 600 } }} containerStyle={{ top: 'calc(12px + env(safe-area-inset-top))' }} />
+            <Toaster position="top-center" toastOptions={{ duration: 3500, className: 'gru-hot-toast', style: { borderRadius: 16, fontWeight: 600, fontSize: 14, padding: '12px 16px', background: 'var(--card, #141c30)', color: 'var(--text, #fff)', border: '1px solid rgba(128,150,190,0.25)', boxShadow: '0 14px 34px rgba(0,0,0,0.28)' }, success: { iconTheme: { primary: '#22c55e', secondary: '#fff' } }, error: { iconTheme: { primary: '#ef4444', secondary: '#fff' } } }} containerStyle={{ top: 'calc(12px + env(safe-area-inset-top))' }} />
             <ToastContainer
               position="top-right"
               autoClose={3500}

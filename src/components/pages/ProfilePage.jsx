@@ -265,7 +265,7 @@ export default function ProfilePage() {
       const res = await getUserProfile();
       setProfile(res.data || { ...profile, role: 'business' });
       setBizOpen(false);
-      toast.success(T('Biznes akkaunt yoqildi ✅'));
+      toast.success(T('Biznes akkaunt yoqildi '));
     } catch (e) {
       setBizErr(e?.message || T('Nomaʼlum xatolik yuz berdi'));
     } finally {

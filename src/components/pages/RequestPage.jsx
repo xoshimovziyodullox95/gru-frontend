@@ -373,7 +373,7 @@ export default function RequestPage({ defaultCategory = '' }) {
                 role="radio"
                 aria-checked="false"
                 className="rq-who__opt rq-who__opt--soon"
-                onClick={() => toast(T('Yuridik shaxslar uchun buyurtma (shartnoma va hisob-faktura bilan) tez kunda!'), { icon: '🏢', id: 'legal-soon' })}
+                onClick={() => toast(T('Yuridik shaxslar uchun buyurtma (shartnoma va hisob-faktura bilan) tez kunda!'), { icon: '', id: 'legal-soon' })}
               >
                 <Building2 size={18} /> {T('Yuridik shaxs')}
                 <span className="rq-who__badge">{T('Tez kunda')}</span>

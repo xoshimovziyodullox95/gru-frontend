@@ -257,3 +257,31 @@
     border-radius: 12px;
   }
 }
+/* ================= YANGILANGAN KO'RINISH (emojisiz, toza) ================= */
+.Toastify__toast.gru-toast {
+  min-height: 52px;
+  padding: 12px 40px 12px 14px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-left: 4px solid var(--cyan, #1573FF);
+  background: rgba(20, 28, 48, 0.96);
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.4);
+}
+.Toastify__toast--success.gru-toast { border-left-color: #22c55e; }
+.Toastify__toast--error.gru-toast { border-left-color: #ef4444; }
+.Toastify__toast--warning.gru-toast { border-left-color: #f59e0b; }
+.Toastify__toast--info.gru-toast { border-left-color: #3b82f6; }
+.Toastify__toast.gru-toast:hover { transform: none; }
+.Toastify__toast-icon { width: 22px; margin-inline-end: 0; }
+html:not(.dark) .Toastify__toast.gru-toast {
+  background: rgba(255, 255, 255, 0.98);
+  color: #0f1b33;
+  border-color: rgba(15, 27, 51, 0.08);
+  box-shadow: 0 14px 34px rgba(15, 35, 80, 0.18);
+}
+html:not(.dark) .Toastify__close-button { color: #5b6b86; }
+@media (max-width: 480px) {
+  .Toastify__toast-container { width: calc(100vw - 24px); left: 12px; right: 12px; top: calc(10px + env(safe-area-inset-top)); }
+}

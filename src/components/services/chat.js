@@ -1,4 +1,5 @@
 import api from './api';
+import { coalesce } from './coalesce';
 
 export const getConversations = () => api.get('/chat/conversations');
 export const getMessages = (userId) => api.get(`/chat/messages/${userId}`);
@@ -32,7 +33,7 @@ export const forwardMessage = (messageId, toUserId) => api.post(`/chat/messages/
 
 export const markAsRead = (messageId) => api.put(`/chat/messages/${messageId}/read`);
 export const replyMessage = (messageId, text) => api.post(`/chat/messages/${messageId}/reply`, { text });
-export const getUnreadCount = () => api.get('/chat/unread-count');
+export const getUnreadCount = coalesce(() => api.get('/chat/unread-count'));
 export const editMessage = (messageId, text) => api.put(`/chat/messages/${messageId}`, { message: text });
 export const deleteMessage = (messageId) => api.delete(`/chat/messages/${messageId}`);
 

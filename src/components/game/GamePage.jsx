@@ -199,7 +199,7 @@ export default function GamePage() {
   const endGame = (finalCoins) => {
     if (finalCoins > 0) {
       updateUserCoins(finalCoins)
-        .then(() => toast.success(T('🎉 {{finalCoins}} coin qo\'shildi!', { finalCoins: finalCoins })))
+        .then(() => toast.success(T('{{finalCoins}} coin qo\'shildi!', { finalCoins: finalCoins })))
         .catch(() => {});
     }
   };

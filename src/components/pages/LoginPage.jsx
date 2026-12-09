@@ -103,7 +103,7 @@ useEffect(() => {
 
       // Login muvaffaqiyatli
   // Login muvaffaqiyatli
-toast.success(T('✅ Xush kelibsiz!'));
+toast.success(T('Xush kelibsiz!'));
 const role = data.user?.user_metadata?.role || 'user';
 let fallback = '/home';
 if (role === 'company' || role === 'business') fallback = '/dashboard';
@@ -128,7 +128,7 @@ navigate(target, { replace: true });
         options: { emailRedirectTo: authRedirectUrl() },
       });
       if (error) throw error;
-      toast.success(T('✅ Tasdiqlash emaili qayta yuborildi!'));
+      toast.success(T('Tasdiqlash emaili qayta yuborildi!'));
       setShowResend(false);
     } catch (err) {
       toast.error(err.message || T('Xatolik yuz berdi'));

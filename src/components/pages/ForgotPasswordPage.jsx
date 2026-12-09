@@ -51,7 +51,7 @@ export default function ForgotPasswordPage() {
     return run(async () => {
       const { error: err } = await supabase.auth.updateUser({ password });
       if (err) throw err;
-      toast.success(T('Parol yangilandi ✅'));
+      toast.success(T('Parol yangilandi '));
       navigate('/', { replace: true });
     });
   };

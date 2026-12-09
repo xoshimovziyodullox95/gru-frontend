@@ -147,7 +147,7 @@ export default function RegisterPage() {
     const { error: err } = await supabase.auth.verifyOtp({ email: email.trim(), token: code.trim(), type: 'signup' });
     setLoading(false);
     if (err) return fail(T('Kod noto‘g‘ri yoki eskirgan'));
-    toast.success(T('✅ Ro‘yxatdan o‘tdingiz!'));
+    toast.success(T('Ro‘yxatdan o‘tdingiz!'));
     navigate('/', { replace: true });
   };
 

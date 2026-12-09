@@ -424,3 +424,8 @@ html.dark :is(.pcg-tile__media, .mpc-group__art):has(img) { filter: brightness(0
 html:not(.dark) .mkt-search__input::placeholder { color: #6B7487; opacity: 1; }
 html:not(.dark) .mkt-search > svg { color: #6B7487; }
 html:not(.dark) .mkt-role-card__content :is(p, span, small) { color: #475069; opacity: 1; }
+
+/* Juda kichik ekranlarda kartochka tavsifi kesilmasin */
+@media (max-width: 380px) {
+  .mkt-role-card__content span { -webkit-line-clamp: 2; line-height: 1.25; }
+}

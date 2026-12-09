@@ -1191,3 +1191,14 @@ html:not(.dark) .home-container .cta-bank .hero-cta-btn__icon { background: #eef
 html:not(.dark) .home-container :is(.cta-digitalize, .cta-bank) .hero-cta-btn__text small { background: #fff0cc; color: #8a5a00; }
 /* Sarlavha va yuqori qism bir butun ko'rinsin */
 html:not(.dark) body:has(.home-container) .zumo-topbar { background: #0050CC; box-shadow: none; }
+
+/* Tor ekranlarda kartochka tavsifi to'liq o'qilsin (2 qatorgacha) */
+@media (max-width: 400px) {
+  .hero-cta-btn.cta-request .hero-cta-btn__text small,
+  .hero-cta-btn.cta-marketplace .hero-cta-btn__text small {
+    white-space: normal;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+}

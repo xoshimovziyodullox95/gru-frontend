@@ -1,4 +1,5 @@
 import api from './api';
+import { coalesce } from './coalesce';
 
 // Barcha bildirishnomalarni olish
 export const getNotifications = () => api.get('/notifications');
@@ -10,4 +11,4 @@ export const markOneRead = (id) => api.put(`/notifications/${id}/read`);
 export const markAllRead = () => api.put('/notifications/read-all');
 
 // Bildirishnomalar sonini olishQ
-export const getUnreadCount = () => api.get('/notifications/unread-count');
+export const getUnreadCount = coalesce(() => api.get('/notifications/unread-count'));

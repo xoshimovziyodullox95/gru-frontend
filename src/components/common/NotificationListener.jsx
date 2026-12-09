@@ -279,7 +279,7 @@ export default function NotificationListener() {
 
           /* Boshqa */
           if (notif.type === 'offer_accepted') {
-            toast.success(T('🎉 Taklifingiz qabul qilindi!'), {
+            toast.success(T('Taklifingiz qabul qilindi!'), {
               toastId: `accepted-${notif.itemId}`,
             });
           } else if (notif.type === 'offer_declined') {
@@ -430,7 +430,7 @@ export default function NotificationListener() {
       if (!requestId) return;
 
       await acceptServiceRequestOffer(requestId, offer._id);
-      toast.success(T('🎉 Mutaxassis tanlandi!'), {
+      toast.success(T('Mutaxassis tanlandi!'), {
         toastId: `accept-${requestId}`,
       });
 
