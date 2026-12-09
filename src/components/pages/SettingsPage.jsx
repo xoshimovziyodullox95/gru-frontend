@@ -4,6 +4,7 @@
    yordam, xavfsizlik va hisobni o'chirish. Avval bu SettingsModal edi.
    ============================================================ */
 
+import { isVoiceAlertEnabled, setVoiceAlertEnabled } from '../utils/voiceAlert';
 import { onAvatarError } from '../utils/avatar.js';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -210,6 +211,12 @@ export default function SettingsPage() {
     }
   };
 
+  const [voiceAlert, setVoiceAlert] = useState(isVoiceAlertEnabled);
+  const toggleVoiceAlert = (value) => {
+    setVoiceAlert(value);
+    setVoiceAlertEnabled(value);
+  };
+
   const toggleSound = (value) => {
     setSound(value);
     setChatMuted(!value);
@@ -397,6 +404,12 @@ export default function SettingsPage() {
               label={t('settingsPage.sound', 'Ovozli signal')}
               hint={t('settingsPage.soundHint', 'Xabar va bildirishnoma kelganda')}
               right={<Switch label={t('settingsPage.sound', 'Ovozli signal')} checked={sound} onChange={toggleSound} />}
+            />
+            <Row
+              icon={Volume2}
+              label={t('settingsPage.voiceAlert', 'Buyurtma haqida ovozli xabar')}
+              hint={t('settingsPage.voiceAlertHint', 'Yangi buyurtma kelganda ilova gapirib xabar beradi')}
+              right={<Switch label={t('settingsPage.voiceAlert', 'Buyurtma haqida ovozli xabar')} checked={voiceAlert} onChange={toggleVoiceAlert} />}
             />
           </Group>
         )}

@@ -4,6 +4,7 @@
    ✅ Barcha hook'lar eng yuqori darajada
    ============================================================ */
 
+import { speakNewOrder } from '../utils/voiceAlert';
 import { useEffect, useRef, useState } from 'react';
 import { toast } from 'react-toastify';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -238,6 +239,7 @@ export default function NotificationListener() {
 
           /* 🔧 Service request — Provider modal */
           if (notif.type === 'service_request') {
+            speakNewOrder(notif.orderInfo?.title);
             setIncomingRequest({
               _id: notif.itemId,
               category: notif.orderInfo?.title || 'Xizmat',
