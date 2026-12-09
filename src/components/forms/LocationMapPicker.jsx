@@ -116,9 +116,9 @@ export default function LocationMapPicker({ lat, lng, onSelect }) {
 
   // Telefon GPS'i orqali hozirgi joy (ilovada joylashuv ruxsati so'raladi)
   const [locating, setLocating] = useState(false);
-  const handleLocate = () => {
+  const handleLocate = (silent = false) => {
     if (!navigator.geolocation) {
-      setSearchError(T('Qurilmangiz joylashuvni aniqlay olmaydi. Manzilni qo‘lda yozing.'));
+      if (!silent) setSearchError(T('Qurilmangiz joylashuvni aniqlay olmaydi. Manzilni qo‘lda yozing.'));
       return;
     }
     setLocating(true);
@@ -134,11 +134,20 @@ export default function LocationMapPicker({ lat, lng, onSelect }) {
       },
       () => {
         setLocating(false);
-        setSearchError(T('Joylashuvni aniqlab bo‘lmadi. Ruxsat bering yoki xaritadan nuqta tanlang.'));
+        if (!silent) setSearchError(T('Joylashuvni aniqlab bo‘lmadi. Ruxsat bering yoki xaritadan nuqta tanlang.'));
       },
       { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 }
     );
   };
+
+  // Nuqta hali tanlanmagan bo'lsa, ochilganda mijozning o'z joyini o'zi aniqlaymiz (xato bo'lsa jim qoladi)
+  const autoLocated = useRef(false);
+  useEffect(() => {
+    if (!ready || autoLocated.current) return;
+    autoLocated.current = true;
+    if (lat == null && lng == null) setTimeout(() => handleLocate(true), 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready]);
 
   const handleSearch = async () => {
     if (!searchText.trim()) return;
@@ -196,7 +205,7 @@ export default function LocationMapPicker({ lat, lng, onSelect }) {
       {/* Xarita ustida suzuvchi "Joylashuvimni aniqlash" (Google Maps kabi) */}
       <div className="map-wrap">
         <div ref={mapRef} className="map-container" />
-        <button type="button" className="map-locate-btn" onClick={handleLocate} disabled={locating} aria-label={T('Mening joylashuvim')}>
+        <button type="button" className="map-locate-btn" onClick={() => handleLocate(false)} disabled={locating} aria-label={T('Mening joylashuvim')}>
           {locating ? <Loader2 size={18} className="map-locate-spin" /> : <LocateFixed size={18} />}
           <span>{locating ? T('Aniqlanmoqda...') : T('Mening joylashuvim')}</span>
         </button>
