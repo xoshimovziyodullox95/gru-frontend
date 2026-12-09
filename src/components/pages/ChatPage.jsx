@@ -695,6 +695,7 @@ export default function ChatPage() {
 
     const onConnect = () => {
       s.emit('register', currentUserId);
+      s.emit('presence_watch'); // online/offline xabarlari faqat Chat sahifasida kerak
       refreshAllStatuses();
     };
 
@@ -729,9 +730,13 @@ export default function ChatPage() {
     s.on('user_typing', onTyping);
     s.on('user_stop_typing', onStopTyping);
 
-    if (s.connected) refreshAllStatuses();
+    if (s.connected) {
+      s.emit('presence_watch');
+      refreshAllStatuses();
+    }
 
     return () => {
+      s.emit('presence_unwatch');
       s.off('connect', onConnect);
       s.off('user_online', onUserOnline);
       s.off('user_typing', onTyping);

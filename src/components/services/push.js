@@ -88,7 +88,6 @@ async function registerWebPush() {
       ...subscription.toJSON(),
     });
 
-    console.log("✅ Web push ro'yxatdan o'tdi");
     return true;
   } catch (err) {
     console.error('Web push registratsiya xatosi:', err);

@@ -952,7 +952,6 @@ function ReelViewer({
             className="reel-action"
             onClick={(event) => {
               event.stopPropagation();
-              console.log('🔗 SHARE CLICKED:', reel);
               onShare(reel);
             }}
           >
@@ -1328,7 +1327,6 @@ export default function MarketplaceReels({
 
   /* ✅ YANGI: ShareSheet'ni ochish */
   const shareReel = (reel) => {
-    console.log('🔗 shareReel chaqirildi:', reel);
     setShareReelData(reel);
   };
 

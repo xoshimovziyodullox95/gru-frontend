@@ -130,7 +130,6 @@ export default function ActiveOrderBar({ floating = false }) {
     const socket = getSocket();
 
     const handleStatusChange = (data) => {
-      console.log('📥 ActiveOrderBar status:', data);
       fetchActive();
     };
 

@@ -41,21 +41,17 @@ export const getSocket = () => {
     });
 
     socket.on('connect', () => {
-      console.log('🔌 Socket ulandi:', socket.id, '| transport:', socket.io.engine.transport.name);
 
       // Websocket'ga upgrade bo'lganda log
       socket.io.engine.on('upgrade', (transport) => {
-        console.log('⬆️ Upgrade:', transport.name);
       });
 
       if (currentUserId) {
         socket.emit('register', currentUserId);
-        console.log('📤 Register yuborildi:', currentUserId);
       }
     });
 
     socket.on('disconnect', (reason) => {
-      console.log('🔌 Socket uzildi:', reason);
     });
 
     socket.on('connect_error', (err) => {
@@ -73,13 +69,11 @@ export const registerSocketUser = async (mongoUserId) => {
   const s = getSocket();
 
   if (!s.connected) {
-    console.log('⏳ Socket ulanmoqda...');
     s.connect();
     return;
   }
 
   s.emit('register', currentUserId);
-  console.log('📤 Register yuborildi:', currentUserId);
 };
 
 export const disconnectSocket = () => {

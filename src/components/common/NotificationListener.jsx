@@ -71,7 +71,6 @@ export default function NotificationListener() {
 
     openedFromUrl.current = requestId;
 
-    console.log('🔔 URL orqali modal:', requestId, 'rating:', openRating);
 
     let cancelled = false;
 
@@ -122,7 +121,6 @@ export default function NotificationListener() {
       const data = event.data;
 
       if (data?.type === 'OPEN_REQUEST' && data.requestId) {
-        console.log('📨 SW dan xabar:', data);
 
         getServiceRequestById(data.requestId)
           .then((res) => {
@@ -170,7 +168,6 @@ export default function NotificationListener() {
         const mongoUserId = res.data?._id;
         if (!mongoUserId) return;
 
-        console.log('✅ NotificationListener: user', mongoUserId);
 
         /* Socket register */
         registerSocketUser(mongoUserId);
@@ -181,7 +178,6 @@ export default function NotificationListener() {
 
           registerPush()
             .then((ok) => {
-              console.log('🔔 Push register:', ok ? 'OK' : 'FAIL');
               if (!ok) pushRegisteredFor.current = null;
             })
             .catch((err) => {
@@ -221,7 +217,6 @@ export default function NotificationListener() {
             }
           }
 
-          console.log('📥 Notification:', notif);
 
           // Layk/izoh/obuna — o'z yengil ovozi, buyurtma va boshqalar — odatiy "ding"
           if (['like', 'dislike', 'comment', 'reply', 'follow'].includes(notif?.type)) {
@@ -316,7 +311,6 @@ export default function NotificationListener() {
 
         /* REQUEST UPDATED — yangi offer */
         const handleRequestUpdated = (data) => {
-          console.log('📥 request_updated:', data);
           if (!data?.offer) return;
           if (isOnRequestPage()) return;
 
@@ -335,7 +329,6 @@ export default function NotificationListener() {
 
         /* STATUS CHANGED — completed bo'lsa rating */
         const handleStatusChanged = async (data) => {
-          console.log('📥 Status changed:', data);
 
           if (data.status !== 'completed') return;
 
@@ -343,7 +336,6 @@ export default function NotificationListener() {
           const eventKey = `${data.requestId}-${data.status}-${data.at}`;
 
           if (lastStatusEventRef.current === eventKey) {
-            console.log('⚠️ Dublikat event — o\'tkazib yuborildi');
             return;
           }
           lastStatusEventRef.current = eventKey;
@@ -355,7 +347,6 @@ export default function NotificationListener() {
             if (request.viewer !== 'client') return;
             if (request.review?.rating) return;
 
-            console.log('⭐ Rating modal ochilmoqda:', request._id);
             navigate(`/requests/${request._id}/done`);
           } catch (err) {
             console.warn('Rating modal xato:', err);
@@ -405,7 +396,6 @@ export default function NotificationListener() {
   };
 
   const handleRequestReject = (request) => {
-    console.log('❌ Rad etildi:', request);
     handleRequestClose();
   };
 
