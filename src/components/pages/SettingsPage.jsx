@@ -4,6 +4,7 @@
    yordam, xavfsizlik va hisobni o'chirish. Avval bu SettingsModal edi.
    ============================================================ */
 
+import { onAvatarError } from '../utils/avatar.js';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -319,7 +320,7 @@ export default function SettingsPage() {
         {/* ---------- Profil kartasi ---------- */}
         <button type="button" className="st-profile" onClick={() => navigate('/profile')}>
           {profile?.avatar_url ? (
-            <img src={getImageUrl(profile.avatar_url)} alt="" className="st-profile__avatar" />
+            <img referrerPolicy="no-referrer" onError={onAvatarError} src={getImageUrl(profile.avatar_url)} alt="" className="st-profile__avatar" />
           ) : (
             <span className="st-profile__avatar st-profile__avatar--letter">
               {(profile?.fullName || 'Z').trim()[0]?.toUpperCase()}
@@ -366,37 +367,39 @@ export default function SettingsPage() {
         </>
         )}
 
-        <Group
-          title={t('settingsPage.group.notifications', 'Bildirishnomalar')}
-          note={t('settingsPage.notifNote', 'O‘chirilgan turlar bo‘yicha telefoningizga push ham kelmaydi. Ilova ichidagi ro‘yxatda esa saqlanib qoladi.')}
-        >
-          {!isGuest && <Row
-            icon={BellRing}
-            label={t('settingsPage.push', 'Push-bildirishnomalar')}
-            hint={pushRow.hint}
-            value={pushRow.value}
-            right={push === 'default' ? (
-              <button type="button" className="st-pill" onClick={enablePush} disabled={pushBusy}>
-                {pushBusy ? <Loader2 size={14} className="st-spin" /> : t('settingsPage.enable', 'Yoqish')}
-              </button>
-            ) : null}
-          />}
-          {NOTIF_ROWS.map((row) => (
+        {!isGuest && (
+          <Group
+            title={t('settingsPage.group.notifications', 'Bildirishnomalar')}
+            note={t('settingsPage.notifNote', 'O‘chirilgan turlar bo‘yicha telefoningizga push ham kelmaydi. Ilova ichidagi ro‘yxatda esa saqlanib qoladi.')}
+          >
+            {!isGuest && <Row
+              icon={BellRing}
+              label={t('settingsPage.push', 'Push-bildirishnomalar')}
+              hint={pushRow.hint}
+              value={pushRow.value}
+              right={push === 'default' ? (
+                <button type="button" className="st-pill" onClick={enablePush} disabled={pushBusy}>
+                  {pushBusy ? <Loader2 size={14} className="st-spin" /> : t('settingsPage.enable', 'Yoqish')}
+                </button>
+              ) : null}
+            />}
+            {NOTIF_ROWS.map((row) => (
+              <Row
+                key={row.key}
+                icon={row.icon}
+                label={t(`settingsPage.notif.${row.key}`)}
+                hint={row.hint ? t(`settingsPage.notifHint.${row.key}`) : undefined}
+                right={<Switch label={t(`settingsPage.notif.${row.key}`)} checked={prefs[row.key] !== false} onChange={(v) => togglePref(row.key, v)} />}
+              />
+            ))}
             <Row
-              key={row.key}
-              icon={row.icon}
-              label={t(`settingsPage.notif.${row.key}`)}
-              hint={row.hint ? t(`settingsPage.notifHint.${row.key}`) : undefined}
-              right={<Switch label={t(`settingsPage.notif.${row.key}`)} checked={prefs[row.key] !== false} onChange={(v) => togglePref(row.key, v)} />}
+              icon={Volume2}
+              label={t('settingsPage.sound', 'Ovozli signal')}
+              hint={t('settingsPage.soundHint', 'Xabar va bildirishnoma kelganda')}
+              right={<Switch label={t('settingsPage.sound', 'Ovozli signal')} checked={sound} onChange={toggleSound} />}
             />
-          ))}
-          <Row
-            icon={Volume2}
-            label={t('settingsPage.sound', 'Ovozli signal')}
-            hint={t('settingsPage.soundHint', 'Xabar va bildirishnoma kelganda')}
-            right={<Switch label={t('settingsPage.sound', 'Ovozli signal')} checked={sound} onChange={toggleSound} />}
-          />
-        </Group>
+          </Group>
+        )}
 
         <Group title={t('settingsPage.group.app', 'Ilova')}>
           <div className="st-row st-row--stack">

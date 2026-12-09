@@ -55,7 +55,7 @@ import { Flag } from 'lucide-react';
    CONSTANTS
    ============================================================ */
 
-const AVATAR_PLACEHOLDER = '/images/zumo-placeholder.svg';
+const AVATAR_PLACEHOLDER = '/images/user-default.svg';
 
 const REEL_TYPE_NAMES = {
   post: 'Post',
@@ -267,7 +267,7 @@ function ReelThumb({ reel, onOpen, isPriority, t }) {
       <div className="reel-card__info">
         {reel?.userName && (
           <div className="reel-card__owner">
-            <img
+            <img referrerPolicy="no-referrer"
               src={reel.avatarUrl || AVATAR_PLACEHOLDER}
               alt=""
               loading="lazy"
@@ -856,7 +856,7 @@ function ReelViewer({
             onClick={goToProfile}
             disabled={!reel.userId}
           >
-            <img
+            <img referrerPolicy="no-referrer"
               src={reel.avatarUrl || AVATAR_PLACEHOLDER}
               alt=""
               onError={handleAvatarError}
@@ -1007,7 +1007,7 @@ function ReelViewer({
                 return (
                   <div key={commentId} className="reel-comment">
                     <div className="reel-comment__row">
-                      <img
+                      <img referrerPolicy="no-referrer"
                         src={comment.avatarUrl || AVATAR_PLACEHOLDER}
                         alt=""
                         onError={handleAvatarError}
@@ -1042,7 +1042,7 @@ function ReelViewer({
                         }
                         className="reel-comment__row reel-comment__row--reply"
                       >
-                        <img
+                        <img referrerPolicy="no-referrer"
                           src={reply.avatarUrl || AVATAR_PLACEHOLDER}
                           alt=""
                           onError={handleAvatarError}

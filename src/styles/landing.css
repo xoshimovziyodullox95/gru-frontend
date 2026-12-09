@@ -38,11 +38,11 @@ body.landing-page-active #root {
   --splash-cyan:
     var(
       --cyan,
-      #1B8FEF
+      #1573FF
     );
 
-  --splash-blue: #1A6FD6;
-  --splash-blue-dark: #1A6FD6;
+  --splash-blue: #0A5BD8;
+  --splash-blue-dark: #0A5BD8;
   --splash-light-cyan: #a8f2ff;
 
   position: fixed;
@@ -63,12 +63,12 @@ body.landing-page-active #root {
   background:
     radial-gradient(
       circle at 50% 44%,
-      rgba(27, 143, 239, 0.13) 0%,
+      rgba(21, 115, 255, 0.13) 0%,
       transparent 38%
     ),
     radial-gradient(
       circle at 8% 8%,
-      rgba(26, 111, 214, 0.13) 0%,
+      rgba(10, 91, 216, 0.13) 0%,
       transparent 33%
     ),
     linear-gradient(
@@ -265,8 +265,8 @@ body.landing-page-active #root {
   background:
     radial-gradient(
       circle,
-      rgba(27, 143, 239, 0.24) 0%,
-      rgba(26, 111, 214, 0.13) 38%,
+      rgba(21, 115, 255, 0.24) 0%,
+      rgba(10, 91, 216, 0.13) 38%,
       transparent 70%
     );
 
@@ -316,7 +316,7 @@ body.landing-page-active #root {
 
   filter:
     drop-shadow(
-      0 5px 22px rgba(27, 143, 239, 0.42)
+      0 5px 22px rgba(21, 115, 255, 0.42)
     );
 }
 
@@ -341,7 +341,7 @@ body.landing-page-active #root {
   line-height: 1;
   letter-spacing: 7px;
   text-indent: 7px;
-  filter: drop-shadow(0 3px 14px rgba(27, 143, 239, 0.3));
+  filter: drop-shadow(0 3px 14px rgba(21, 115, 255, 0.3));
 }
 
 /* ============================================================
@@ -358,7 +358,7 @@ body.landing-page-active #root {
       135deg,
       var(--splash-light-cyan) 0%,
       var(--splash-cyan) 35%,
-      #1B8FEF 68%,
+      #1573FF 68%,
       var(--splash-blue) 100%
     );
 
@@ -435,8 +435,8 @@ body.landing-page-active #root {
   background: var(--splash-cyan);
 
   box-shadow:
-    0 0 8px rgba(27, 143, 239, 0.9),
-    0 0 18px rgba(27, 143, 239, 0.7);
+    0 0 8px rgba(21, 115, 255, 0.9),
+    0 0 18px rgba(21, 115, 255, 0.7);
 
   opacity: 0;
   transform: scale(0);
@@ -570,11 +570,11 @@ body.landing-page-active #root {
       90deg,
       var(--splash-blue-dark),
       var(--splash-cyan),
-      #1B8FEF
+      #1573FF
     );
 
   box-shadow:
-    0 0 12px rgba(27, 143, 239, 0.68);
+    0 0 12px rgba(21, 115, 255, 0.68);
 
   animation:
     gru-splash-loader-progress
@@ -641,12 +641,12 @@ body.landing-page-active #root {
   background:
     radial-gradient(
       circle at 50% 44%,
-      rgba(27, 143, 239, 0.15) 0%,
+      rgba(21, 115, 255, 0.15) 0%,
       transparent 40%
     ),
     radial-gradient(
       circle at 8% 8%,
-      rgba(26, 111, 214, 0.12) 0%,
+      rgba(10, 91, 216, 0.12) 0%,
       transparent 34%
     ),
     linear-gradient(
@@ -688,12 +688,12 @@ html:not(.dark) .gru-splash {
   background:
     radial-gradient(
       circle at 50% 44%,
-      rgba(27, 143, 239, 0.15) 0%,
+      rgba(21, 115, 255, 0.15) 0%,
       transparent 40%
     ),
     radial-gradient(
       circle at 8% 8%,
-      rgba(26, 111, 214, 0.12) 0%,
+      rgba(10, 91, 216, 0.12) 0%,
       transparent 34%
     ),
     linear-gradient(

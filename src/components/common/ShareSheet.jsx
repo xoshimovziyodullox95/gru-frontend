@@ -17,7 +17,7 @@ import '../../styles/share-sheet.css';
 
 import { T } from '../utils/T';
 import { publicUrl } from '../utils/publicUrl';
-const AVATAR_PLACEHOLDER = '/images/zumo-placeholder.svg';
+const AVATAR_PLACEHOLDER = '/images/user-default.svg';
 
 function toIdStr(v) {
   if (!v) return '';
@@ -205,7 +205,7 @@ export default function ShareSheet({ isOpen, onClose, reel, listing }) {
                   disabled={isSending}
                 >
                   <span className="share-person__avatar">
-                    <img
+                    <img referrerPolicy="no-referrer"
                       src={u.avatar_url || AVATAR_PLACEHOLDER}
                       alt=""
                       onError={(e) => {
@@ -277,7 +277,7 @@ export default function ShareSheet({ isOpen, onClose, reel, listing }) {
                   disabled={isSending}
                 >
                   <div className="share-user__avatar">
-                    <img
+                    <img referrerPolicy="no-referrer"
                       src={u.avatar_url || AVATAR_PLACEHOLDER}
                       alt=""
                       onError={(e) => {

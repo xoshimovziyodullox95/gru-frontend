@@ -6,6 +6,18 @@ import './components/utils/i18n'; // 🔥 to'g'ri yo'l bilan tuzatildi
 import { setupNativeShell, restoreLastRoute } from './components/utils/capacitorShell';
 import { installPinchZoom } from './components/utils/pinchZoom';
 
+// Ilova yangilanganda ochiq turgan oyna eski fayl nomini so'raydi ("Failed to fetch dynamically imported module"):
+// sahifani bir marta qayta yuklaymiz (10 soniya ichida takrorlanmaydi — internet yo'q bo'lsa aylanib qolmasin).
+window.addEventListener('vite:preloadError', (event) => {
+  try {
+    const last = Number(sessionStorage.getItem('zumo_chunk_reload') || 0);
+    if (Date.now() - last < 10000) return;
+    sessionStorage.setItem('zumo_chunk_reload', String(Date.now()));
+  } catch { return; }
+  event.preventDefault();
+  window.location.reload();
+});
+
 installPinchZoom();
 
 restoreLastRoute();

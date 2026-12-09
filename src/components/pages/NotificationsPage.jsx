@@ -1,4 +1,5 @@
-﻿import { safeGoBack } from '../utils/navigation.js';
+﻿import { onAvatarError } from '../utils/avatar.js';
+import { safeGoBack } from '../utils/navigation.js';
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -16,7 +17,7 @@ import { T } from '../utils/T';
 function NotificationRow({ notif, onClick, t }) {
   const fromName = notif.fromUserId?.fullName || t('notifications.user');
   const avatarUrl = notif.fromUserId?.avatar_url ||
-    `https://ui-avatars.com/api/?name=${encodeURIComponent(fromName)}&background=00E5FF&color=fff&rounded=true&size=44`;
+    '/images/user-default.svg';
 
   let icon = <Bell size={16} />;
   let text = t('notifications.newNotification');
@@ -25,18 +26,18 @@ function NotificationRow({ notif, onClick, t }) {
     icon = <Heart size={16} color="#ff3040" />;
     text = t('notifications.liked');
   } else if (notif.type === 'comment') {
-    icon = <CommentIcon size={16} color="#1A6FD6" />;
+    icon = <CommentIcon size={16} color="#0A5BD8" />;
     const commentText = notif.commentText || '';
     text = t('notifications.commented') + (commentText ? `: "${commentText}"` : '');
   } else if (notif.type === 'follow') {
-    icon = <UserPlus size={16} color="#1B8FEF" />;
+    icon = <UserPlus size={16} color="#1573FF" />;
     text = T('sizga obuna bo‘ldi');
   } else if (notif.type === 'reply') {
-    icon = <CommentIcon size={16} color="#1A6FD6" />;
+    icon = <CommentIcon size={16} color="#0A5BD8" />;
     const replyText = notif.replyText || '';
     text = t('notifications.replied') + (replyText ? `: "${replyText}"` : '');
   } else if (notif.type === 'order') {
-    icon = <ShoppingBag size={16} color="#1A6FD6" />;
+    icon = <ShoppingBag size={16} color="#0A5BD8" />;
     const qty = notif.orderInfo?.quantity;
     const title = notif.orderInfo?.title || '';
     let orderText = t('notifications.ordered');
@@ -72,7 +73,7 @@ function NotificationRow({ notif, onClick, t }) {
       icon = <Star size={16} color="#fbbf24" />;
       text = notif.commentText;
     } else {
-      icon = <Wrench size={16} color="#1B8FEF" />;
+      icon = <Wrench size={16} color="#1573FF" />;
       text = notif.commentText || t('notifications.newNotification');
     }
   } else if (notif.type === 'ad_broadcast') {
@@ -85,7 +86,7 @@ function NotificationRow({ notif, onClick, t }) {
       className={`notif-row ${notif.read ? 'notif-row--read' : 'notif-row--unread'}`}
       onClick={() => onClick(notif)}
     >
-      <img src={avatarUrl} alt={fromName} className="notif-row-avatar" />
+      <img referrerPolicy="no-referrer" onError={onAvatarError} src={avatarUrl} alt={fromName} className="notif-row-avatar" />
       <div className="notif-row-icon">{icon}</div>
       <div className="notif-row-content">
         <p>

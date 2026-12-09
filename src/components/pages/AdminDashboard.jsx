@@ -1,3 +1,4 @@
+import { onAvatarError } from '../utils/avatar.js';
 import { safeGoBack } from '../utils/navigation.js';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -274,7 +275,7 @@ export default function AdminDashboard() {
               {users.map((u) => (
                 <li key={u._id} className="ad-item">
                   <span className="ad-avatar">
-                    {u.avatar_url ? <img src={getImageUrl(u.avatar_url)} alt="" /> : (u.fullName || u.email || '?')[0].toUpperCase()}
+                    {u.avatar_url ? <img referrerPolicy="no-referrer" onError={onAvatarError} src={getImageUrl(u.avatar_url)} alt="" /> : (u.fullName || u.email || '?')[0].toUpperCase()}
                   </span>
                   <span className="ad-item__main">
                     <strong>

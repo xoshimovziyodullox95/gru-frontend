@@ -54,7 +54,7 @@ function ProviderAvatar({ provider, size = 44 }) {
   const name = provider?.name || 'U';
   if (provider?.image && !broken) {
     return (
-      <img
+      <img referrerPolicy="no-referrer"
         className="rt-avatar"
         style={{ width: size, height: size }}
         src={provider.image}

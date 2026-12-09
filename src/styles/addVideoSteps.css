@@ -129,7 +129,7 @@ html.dark .avs-drop {
   background: #121720;
   border-color: rgba(255, 255, 255, 0.14);
 }
-html.dark .avs-drop__icon { background: rgba(26, 111, 214, 0.1); }
+html.dark .avs-drop__icon { background: rgba(10, 91, 216, 0.1); }
 html.dark .avs-head { background: rgba(11, 14, 20, 0.92); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
 html.dark .avs-file, html.dark .avs-review { background: #151a23; }
 html.dark .avs-field input, html.dark .avs-field textarea,

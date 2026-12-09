@@ -4,7 +4,7 @@ import { Boxes } from 'lucide-react';
 export default function CategoryCard({
   title,
   icon: Icon = Boxes,
-  colors = ['#1B8FEF', '#1A6FD6'],
+  colors = ['#1573FF', '#0A5BD8'],
   linkTo,
   delay = 0,
 }) {

@@ -3,6 +3,7 @@
    REELS STRIP — ShareSheet ulangan
    ============================================================ */
 
+import { DEFAULT_AVATAR, onAvatarError } from '../utils/avatar.js';
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -66,13 +67,13 @@ function ReelThumb({ reel, onOpen }) {
       <div className="reel-title">{reel.title}</div>
 
       <div className="reel-owner">
-        <img
-          src={reel.avatarUrl || '/images/zumo-placeholder.svg'}
+        <img referrerPolicy="no-referrer"
+          src={reel.avatarUrl || DEFAULT_AVATAR}
           alt={reel.userName}
           className="reel-owner-avatar"
           onError={(e) => {
             e.target.onerror = null;
-            e.target.src = '/images/zumo-placeholder.svg';
+            e.target.src = DEFAULT_AVATAR;
           }}
         />
         <span className="reel-owner-name">{reel.userName}</span>
@@ -248,13 +249,13 @@ function ReelViewer({
             onClick={goProfile}
             type="button"
           >
-            <img
+            <img referrerPolicy="no-referrer"
               src={reel.avatarUrl}
               alt={reel.userName}
               className="reel-avatar"
               onError={(e) => {
                 e.target.onerror = null;
-                e.target.src = '/images/zumo-placeholder.svg';
+                e.target.src = DEFAULT_AVATAR;
               }}
             />
             <span className="reel-username">{reel.userName}</span>
@@ -269,13 +270,13 @@ function ReelViewer({
           >
             {comments.map((c) => (
               <div className="reel-comment-item" key={c.id}>
-                <img
-                  src={c.avatarUrl || '/images/zumo-placeholder.svg'}
+                <img referrerPolicy="no-referrer"
+                  src={c.avatarUrl || DEFAULT_AVATAR}
                   alt={c.userName}
                   className="reel-comment-avatar"
                   onError={(e) => {
                     e.target.onerror = null;
-                    e.target.src = '/images/zumo-placeholder.svg';
+                    e.target.src = DEFAULT_AVATAR;
                   }}
                 />
                 <div className="reel-comment-body">
@@ -291,8 +292,8 @@ function ReelViewer({
 
                   {(c.replies || []).map((r) => (
                     <div key={r.id} className="reel-reply-item">
-                      <img
-                        src={r.avatarUrl || '/images/zumo-placeholder.svg'}
+                      <img referrerPolicy="no-referrer" onError={onAvatarError}
+                        src={r.avatarUrl || DEFAULT_AVATAR}
                         alt={r.userName}
                         className="reel-reply-avatar"
                       />
@@ -487,7 +488,7 @@ export default function ReelsStrip({
           id: `c-${Date.now()}`,
           userName:
             currentUser?.fullName || currentUser?.full_name || 'Siz',
-          avatarUrl: currentUser?.avatar_url || '/images/zumo-placeholder.svg',
+          avatarUrl: currentUser?.avatar_url || '/images/user-default.svg',
           text,
           replies: [],
         };
@@ -504,7 +505,7 @@ export default function ReelsStrip({
           id: `r-${Date.now()}`,
           userName:
             currentUser?.fullName || currentUser?.full_name || 'Siz',
-          avatarUrl: currentUser?.avatar_url || '/images/zumo-placeholder.svg',
+          avatarUrl: currentUser?.avatar_url || '/images/user-default.svg',
           text,
         };
         const updatedComments = (r.comments || []).map((c) =>

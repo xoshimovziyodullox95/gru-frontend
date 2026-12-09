@@ -59,17 +59,17 @@
   height: 3px !important;
   background: linear-gradient(
     90deg,
-    #1B8FEF 0%,
-    #1A6FD6 100%
+    #1573FF 0%,
+    #0A5BD8 100%
   ) !important;
-  box-shadow: 0 0 10px rgba(27, 143, 239, 0.6);
+  box-shadow: 0 0 10px rgba(21, 115, 255, 0.6);
 }
 
 .Toastify__progress-bar--success {
   background: linear-gradient(
     90deg,
     #00c853 0%,
-    #1B8FEF 100%
+    #1573FF 100%
   ) !important;
   box-shadow: 0 0 10px rgba(0, 200, 83, 0.6);
 }
@@ -94,8 +94,8 @@
 .Toastify__progress-bar--info {
   background: linear-gradient(
     90deg,
-    #1B8FEF 0%,
-    #1A6FD6 100%
+    #1573FF 0%,
+    #0A5BD8 100%
   ) !important;
 }
 
@@ -195,10 +195,10 @@
 
 /* INFO */
 .Toastify__toast--info {
-  border-color: rgba(27, 143, 239, 0.35);
+  border-color: rgba(21, 115, 255, 0.35);
   background: linear-gradient(
     135deg,
-    rgba(27, 143, 239, 0.08),
+    rgba(21, 115, 255, 0.08),
     rgba(28, 31, 43, 1) 60%
   );
 }

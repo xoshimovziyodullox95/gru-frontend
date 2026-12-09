@@ -5,6 +5,7 @@
    Tahrirlash — pastdan chiqadigan oyna (?edit=1 bilan ham ochiladi).
    ============================================================ */
 
+import { onAvatarError } from '../utils/avatar.js';
 import { createPortal } from 'react-dom';
 import { useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate, Link, useSearchParams } from 'react-router-dom';
@@ -79,7 +80,7 @@ function Avatar({ src, name, size = 96 }) {
   const [broken, setBroken] = useState(false);
   if (src && !broken) {
     return (
-      <img
+      <img referrerPolicy="no-referrer"
         className="pf-avatar"
         style={{ width: size, height: size }}
         src={src.startsWith('data:') ? src : getImageUrl(src)}
@@ -1160,7 +1161,7 @@ export default function ProfilePage() {
       {avatarViewer && profile.avatar_url && (
         <div className="pf-avatar-viewer" role="dialog" aria-modal="true" onClick={() => setAvatarViewer(false)}>
           <button type="button" className="pf-avatar-viewer__close" aria-label={T('Yopish')}><X size={24} /></button>
-          <img src={getImageUrl(profile.avatar_url)} alt={name} onClick={(e) => e.stopPropagation()} />
+          <img referrerPolicy="no-referrer" onError={onAvatarError} src={getImageUrl(profile.avatar_url)} alt={name} onClick={(e) => e.stopPropagation()} />
         </div>
       )}
 

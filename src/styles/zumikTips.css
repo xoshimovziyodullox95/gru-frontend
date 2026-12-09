@@ -15,7 +15,7 @@
 .zumik-tip__actions { display: flex; align-items: center; gap: 12px; }
 .zumik-tip__ok {
   padding: 7px 16px; border: 0; border-radius: 10px; cursor: pointer;
-  background: linear-gradient(100deg, #1B8FEF, #1A6FD6); color: #fff; font: inherit; font-size: 0.82rem; font-weight: 700;
+  background: linear-gradient(100deg, #1573FF, #0A5BD8); color: #fff; font: inherit; font-size: 0.82rem; font-weight: 700;
 }
 .zumik-tip__off { border: 0; background: transparent; color: #8fa6bf; font: inherit; font-size: 0.75rem; cursor: pointer; }
 @keyframes zumikTipIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }

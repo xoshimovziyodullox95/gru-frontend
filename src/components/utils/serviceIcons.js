@@ -9,12 +9,12 @@ import {
 
 // Yo'nalish: ikonka va rang (fon — shu rangning och tusi)
 export const DIRECTION_STYLE = {
-  'maishiy-va-uy-xizmatlari': { Icon: Home, color: '#1B8FEF' },
+  'maishiy-va-uy-xizmatlari': { Icon: Home, color: '#1573FF' },
   'tozalash-va-sanitariya': { Icon: Sparkles, color: '#10b981' },
   'qurilish-va-tamirlash': { Icon: HardHat, color: '#f59e0b' },
   'talim-va-psixologiya': { Icon: GraduationCap, color: '#6366f1' },
   'oila-va-parvarish': { Icon: Heart, color: '#ec4899' },
-  'transport-va-maxsus-texnika': { Icon: Truck, color: '#1A6FD6' },
+  'transport-va-maxsus-texnika': { Icon: Truck, color: '#0A5BD8' },
   'biznes-huquq-va-it': { Icon: Briefcase, color: '#475569' },
   'gozallik-moda-va-tadbirlar': { Icon: Scissors, color: '#a855f7' },
   'boshqa-xizmatlar': { Icon: LayoutGrid, color: '#64748b' },

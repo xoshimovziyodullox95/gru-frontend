@@ -37,7 +37,7 @@ function duration(from, to, t) {
 function Avatar({ name, image }) {
   const [broken, setBroken] = useState(false);
   if (image && !broken) {
-    return <img className="rdn-avatar" src={getImageUrl(image)} alt="" onError={() => setBroken(true)} />;
+    return <img referrerPolicy="no-referrer" className="rdn-avatar" src={getImageUrl(image)} alt="" onError={() => setBroken(true)} />;
   }
   return <span className="rdn-avatar rdn-avatar--letter">{(name || 'U').trim()[0]?.toUpperCase()}</span>;
 }

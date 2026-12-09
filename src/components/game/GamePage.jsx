@@ -26,7 +26,7 @@ const SHAPES = [
   [[0,0,1],[1,1,1]],     // L
 ];
 
-const COLORS = ['#1A6FD6', '#eab308', '#a855f7', '#22c55e', '#ef4444', '#3b82f6', '#f97316'];
+const COLORS = ['#0A5BD8', '#eab308', '#a855f7', '#22c55e', '#ef4444', '#3b82f6', '#f97316'];
 
 export default function GamePage() {
   const { user } = useAuth();

@@ -23,7 +23,7 @@ import toast from 'react-hot-toast';
 import '../../styles/post-detail.css';
 
 import { T } from '../utils/T';
-const AVATAR_PLACEHOLDER = '/images/zumo-placeholder.svg';
+const AVATAR_PLACEHOLDER = '/images/user-default.svg';
 
 import { BACKEND_ORIGIN } from '../utils/imageUrl';
 // 1x1 shaffof GIF: muqovasi yo'q video yuklanguncha Android kulrang "▶" chizmasin
@@ -146,7 +146,7 @@ function CommentItem({ comment, onReply }) {
 
   return (
     <div className="pd-comment">
-      <img
+      <img referrerPolicy="no-referrer"
         src={comment.userId?.avatar_url || AVATAR_PLACEHOLDER}
         alt=""
         className="pd-comment__avatar"
@@ -178,7 +178,7 @@ function CommentItem({ comment, onReply }) {
         {/* Replies */}
         {(comment.replies || []).map((reply) => (
           <div key={reply._id || reply.id} className="pd-reply">
-            <img
+            <img referrerPolicy="no-referrer"
               src={reply.userId?.avatar_url || AVATAR_PLACEHOLDER}
               alt=""
               className="pd-reply__avatar"
@@ -472,7 +472,7 @@ export default function PostDetailPage() {
             if (ownerId) navigate(`/profile/${ownerId}`);
           }}
         >
-          <img
+          <img referrerPolicy="no-referrer"
             src={ownerAvatar || AVATAR_PLACEHOLDER}
             alt={ownerName}
             onError={(e) => {

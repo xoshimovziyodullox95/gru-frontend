@@ -6,7 +6,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
-import {
+import { Zap,
   ArrowRight,
   ClipboardList,
   MessageSquareText,
@@ -15,7 +15,6 @@ import {
   ShoppingBag,
   Star,
   Wrench,
-  Zap,
 } from 'lucide-react';
 
 import { useAuth } from '../context/AuthContext';
@@ -24,7 +23,6 @@ import MarketplaceReels from '../marketplace/MarketplaceReels';
 import ZumoQuickMenu from '../common/ZumoQuickMenu.jsx';
 import { RoleCarousel } from '../marketplace/MarketplaceHome.jsx';
 import '../../styles/marketplaceLayout.css';
-import UniversalBankLogo from '../common/UniversalBankLogo.jsx';
 import HomeListingCarousel from '../home/HomeListingCarousel.jsx';
 import { REEL_SOURCES, buildReels } from '../utils/reelBuilder';
 import MarketplaceTabbar from '../marketplace/MarketplaceTabbar.jsx';
@@ -43,6 +41,7 @@ import '../../styles/home.css';
 import { T } from '../utils/T';
 import { useMyMongoId } from '../hooks/useMyMongoId';
 import { rememberHomeRoot } from '../utils/homeRoot';
+import UniversalBankLogo from '../common/UniversalBankLogo.jsx';
 /* ============================================================
    CONSTANTS
    ============================================================ */

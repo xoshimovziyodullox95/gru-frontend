@@ -40,7 +40,7 @@ const STATUS_INFO = {
   },
   open: {
     icon: Loader2,
-    color: '#1B8FEF',
+    color: '#1573FF',
     spin: true,
     progress: 20,
   },

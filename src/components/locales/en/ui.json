@@ -1,4 +1,9 @@
 {
+  "{{n}} bo‘lim": "{{n}} sections",
+  "{{n}} xizmat": "{{n}} services",
+  "Hozircha joy e’loni yo‘q": "No places listed yet",
+  "Ijaraga joyingiz bo‘lsa, birinchi bo‘lib joylang.": "Have a space to rent? Be the first to list it.",
+  "Joy qo‘shish": "Add a place",
   " Jami {{orderCount}} ta sotuvchiga buyurtma yuborildi.": " Order sent to {{orderCount}} sellers.",
   " · {{audienceCount}} ta obunachi": " · {{audienceCount}} followers",
   "\" buyurtmasini necha kun/soatda yetkazasiz?": "” — how many days/hours to deliver?",
@@ -892,7 +897,7 @@
   "Mutaxassis yetib keldi": "Pro has arrived",
   "Mutaxassis yo‘lda": "Pro on the way",
   "Mutaxassis, tovar va joy topib beradi": "Finds pros, products and places",
-  "Mutaxassis, tovar yoki joy qidiring": "Search pros, products or places",
+  "Mutaxassis, tovar yoki joy qidiring": "Pro, item or place",
   "Mutaxassis, tozalash, go'zallik xizmatlari": "Handymen, cleaning, beauty",
   "Mutaxassis, tozalash, ta’mirlash, repetitor va boshqa xizmatlar — mijozlar so‘rov yuboradi": "Handyman, cleaning, repairs, tutoring and more — customers send you requests",
   "Mutaxassisga yuborgan xizmat so‘rovlaringiz": "Requests you’ve sent to pros",

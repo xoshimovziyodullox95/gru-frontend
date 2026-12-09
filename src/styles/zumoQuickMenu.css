@@ -1,5 +1,5 @@
 .zumo-topbar__menu[aria-expanded="true"] {
-  color: #1B8FEF;
+  color: #1573FF;
 }
 
 .zumo-quick-menu__scrim {
@@ -30,7 +30,7 @@
   background: #ffffff;
   border: 1px solid rgba(21, 40, 61, 0.12);
   border-radius: 0 22px 22px 0;
-  box-shadow: 18px 0 55px rgba(26, 30, 41, 0.24), 4px 0 18px rgba(26, 111, 214, 0.08);
+  box-shadow: 18px 0 55px rgba(26, 30, 41, 0.24), 4px 0 18px rgba(10, 91, 216, 0.08);
   animation: zumo-quick-menu-in 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 .zumo-quick-menu.is-closing { animation: zumo-quick-menu-out 260ms cubic-bezier(0.4, 0, 1, 1) both; }
@@ -72,7 +72,7 @@
   place-items: center;
   flex: 0 0 34px;
   height: 34px;
-  color: #1A6FD6;
+  color: #0A5BD8;
   background: #e5f7fa;
   border-radius: 10px;
 }
@@ -83,14 +83,14 @@ html.dark .zumo-quick-menu {
   color: #f2f8ff;
   background: #191C27;
   border-color: rgba(109, 208, 239, 0.2);
-  box-shadow: 0 18px 55px rgba(0, 0, 0, 0.48), 0 4px 18px rgba(27, 143, 239, 0.1);
+  box-shadow: 0 18px 55px rgba(0, 0, 0, 0.48), 0 4px 18px rgba(21, 115, 255, 0.1);
 }
 
 html.dark .zumo-quick-menu__heading span { color: #9db3c8; }
 html.dark .zumo-quick-menu__item { color: #f2f8ff; }
 html.dark .zumo-quick-menu__item:hover,
-html.dark .zumo-quick-menu__item:focus-visible { background: rgba(27, 143, 239, 0.12); }
-html.dark .zumo-quick-menu__icon { color: #4ddcff; background: rgba(27, 143, 239, 0.12); }
+html.dark .zumo-quick-menu__item:focus-visible { background: rgba(21, 115, 255, 0.12); }
+html.dark .zumo-quick-menu__icon { color: #4ddcff; background: rgba(21, 115, 255, 0.12); }
 html.dark .zumo-quick-menu__arrow { color: #8aa4bb; }
 
 @keyframes zumo-quick-menu-in {

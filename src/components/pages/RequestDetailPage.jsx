@@ -66,7 +66,7 @@ const price = formatSum;
 function Avatar({ name, image, size = 44 }) {
   const [broken, setBroken] = useState(false);
   if (image && !broken) {
-    return <img className="rt-avatar" style={{ width: size, height: size }} src={image} alt="" onError={() => setBroken(true)} />;
+    return <img referrerPolicy="no-referrer" className="rt-avatar" style={{ width: size, height: size }} src={image} alt="" onError={() => setBroken(true)} />;
   }
   return (
     <span className="rt-avatar rt-avatar--letter" style={{ width: size, height: size }}>

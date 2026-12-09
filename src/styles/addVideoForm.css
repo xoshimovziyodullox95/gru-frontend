@@ -17,18 +17,18 @@
   --avf-border:
     var(
       --border,
-      rgba(27, 143, 239, 0.17)
+      rgba(21, 115, 255, 0.17)
     );
 
   --avf-accent:
     var(
       --primary-color,
-      var(--cyan, #1B8FEF)
+      var(--cyan, #1573FF)
     );
 
-  --avf-blue: #1A6FD6;
-  --avf-blue-dark: #1A6FD6;
-  --avf-green: #1B8FEF;
+  --avf-blue: #0A5BD8;
+  --avf-blue-dark: #0A5BD8;
+  --avf-green: #1573FF;
   --avf-danger: #ff4d5f;
 
   --avf-shadow:
@@ -77,7 +77,7 @@
     ),
     radial-gradient(
       circle at 82% 75%,
-      rgba(26, 111, 214, 0.08),
+      rgba(10, 91, 216, 0.08),
       transparent 36%
     ),
     var(--avf-bg);
@@ -509,7 +509,7 @@
   color: var(--text);
   background: rgba(17, 19, 27, 0.68);
 
-  border: 1px solid rgba(27, 143, 239, 0.25);
+  border: 1px solid rgba(21, 115, 255, 0.25);
   border-radius: 999px;
 
   backdrop-filter: blur(10px);

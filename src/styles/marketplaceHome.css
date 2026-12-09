@@ -7,8 +7,8 @@
   --h-card: var(--card, #181A24);
   --h-text: var(--text, #f5fbff);
   --h-muted: var(--text-muted, var(--textMuted, #78b9de));
-  --h-border: var(--border, rgba(27, 143, 239, 0.2));
-  --h-cyan: var(--primary-color, var(--primary, var(--cyan, #1B8FEF)));
+  --h-border: var(--border, rgba(21, 115, 255, 0.2));
+  --h-cyan: var(--primary-color, var(--primary, var(--cyan, #1573FF)));
 
   display: flex;
   flex-direction: column;
@@ -152,7 +152,7 @@
 }
 
 .mkt-quick__btn {
-  --qa-accent: #1B8FEF;
+  --qa-accent: #1573FF;
 
   position: relative;
   display: flex;
@@ -274,7 +274,7 @@
 
 .mkt-block__more:hover {
   color: #fff;
-  background: linear-gradient(135deg, var(--h-cyan), #1A6FD6);
+  background: linear-gradient(135deg, var(--h-cyan), #0A5BD8);
   border-color: transparent;
   transform: translateX(2px);
 }
@@ -454,7 +454,7 @@
   padding: 16px;
   color: #fff;
   cursor: pointer;
-  background: linear-gradient(135deg, #1B8FEF, #1A6FD6);
+  background: linear-gradient(135deg, #1573FF, #0A5BD8);
   border: 1px solid color-mix(in srgb, var(--h-cyan) 40%, transparent);
   border-radius: 18px;
   box-shadow: 0 10px 24px color-mix(in srgb, var(--h-cyan) 22%, transparent);
@@ -554,7 +554,7 @@
 
 .mkt-tab__logo--active {
   opacity: 1;
-  filter: grayscale(0) drop-shadow(0 0 6px rgba(26, 111, 214, 0.65));
+  filter: grayscale(0) drop-shadow(0 0 6px rgba(10, 91, 216, 0.65));
 }
 
 .mkt-tab--active .mkt-tab__logo {

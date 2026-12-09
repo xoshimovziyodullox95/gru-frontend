@@ -1,4 +1,5 @@
 // src/components/Navbar.jsx
+import { DEFAULT_AVATAR, onAvatarError } from '../utils/avatar.js';
 import { useState, useEffect, useRef } from 'react';
 import { pollEvery } from '../utils/pollEvery';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
@@ -55,8 +56,7 @@ export default function Navbar() {
   const [langMenuOpen, setLangMenuOpen] = useState(false);
   const langMenuRef = useRef(null);
 
-  const role = user?.user_metadata?.role || 'user';
-  const userName = user?.user_metadata?.full_name || user?.fullName || T('User');
+  const role = user?.user_metadata?.role || 'user';
 
   /* Chat sahifasida bottom-navni yashiramiz */
   const hideBottomNav =
@@ -178,7 +178,7 @@ export default function Navbar() {
               alignItems: 'center',
             }}
           >
-            <img
+            <img referrerPolicy="no-referrer"
               src={senderAvatar}
               alt=""
               style={{
@@ -188,7 +188,7 @@ export default function Navbar() {
                 objectFit: 'cover',
               }}
               onError={(e) => {
-                e.currentTarget.src = '/images/zumo-placeholder.svg';
+                e.currentTarget.src = DEFAULT_AVATAR;
               }}
             />
             <div style={{ minWidth: 0 }}>
@@ -297,9 +297,8 @@ export default function Navbar() {
   const avatarUrl =
     (profileAvatar && getImageUrl(profileAvatar)) ||
     user?.user_metadata?.avatar_url ||
-    `https://ui-avatars.com/api/?name=${encodeURIComponent(
-      userName
-    )}&background=00E5FF&color=fff&rounded=true&size=36`;
+    user?.user_metadata?.picture ||
+    '/images/user-default.svg';
 
   const isActive = (path) => location.pathname === path;
 
@@ -431,7 +430,7 @@ export default function Navbar() {
                   display: 'flex',
                   alignItems: 'center',
                   gap: '6px',
-                  background: '#1A6FD6',
+                  background: '#0A5BD8',
                   color: '#0a0a0a',
                   padding: '6px 14px',
                   borderRadius: '20px',
@@ -440,11 +439,11 @@ export default function Navbar() {
                   textDecoration: 'none',
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.background = '#1A6FD6';
+                  e.currentTarget.style.background = '#0A5BD8';
                   e.currentTarget.style.transform = 'scale(1.05)';
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.background = '#1A6FD6';
+                  e.currentTarget.style.background = '#0A5BD8';
                   e.currentTarget.style.transform = 'scale(1)';
                 }}
               >
@@ -486,7 +485,7 @@ export default function Navbar() {
                 to={getProfileLink()}
                 className="gru-avatar-btn gru-desktop-only"
               >
-                <img
+                <img referrerPolicy="no-referrer" onError={onAvatarError}
                   src={avatarUrl}
                   alt={t('nav.profileAlt')}
                   className="gru-avatar-img"
@@ -572,7 +571,7 @@ export default function Navbar() {
               isActive('/profile') ? 'active' : ''
             }`}
           >
-            <img
+            <img referrerPolicy="no-referrer" onError={onAvatarError}
               src={avatarUrl}
               alt={t('nav.profileAlt')}
               className="gru-bottom-avatar-img"

@@ -1,4 +1,5 @@
 // src/components/common/RatingAndComments.jsx
+import { DEFAULT_AVATAR, onAvatarError } from '../utils/avatar.js';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Star, Send, MessageSquare } from 'lucide-react';
@@ -136,11 +137,11 @@ export default function RatingAndComments({ itemId, initialRatings = [], initial
           ) : (
             comments.map((c) => (
               <div key={c._id} className="rac-comment-item">
-                <img
-                  src={c.userId?.avatar_url || '/images/zumo-placeholder.svg'}
+                <img referrerPolicy="no-referrer"
+                  src={c.userId?.avatar_url || DEFAULT_AVATAR}
                   alt=""
                   className="rac-comment-avatar"
-                  onError={(e) => { e.target.onerror = null; e.target.src = '/images/zumo-placeholder.svg'; }}
+                  onError={onAvatarError}
                 />
                 <div className="rac-comment-body">
                   <strong>{c.userId?.fullName || c.userId?.full_name || T('Foydalanuvchi')}</strong>
@@ -151,7 +152,7 @@ export default function RatingAndComments({ itemId, initialRatings = [], initial
 
                   {(c.replies || []).map((r) => (
                     <div key={r._id} className="rac-reply-item">
-                      <img src={r.userId?.avatar_url || '/images/zumo-placeholder.svg'} alt="" className="rac-reply-avatar" />
+                      <img referrerPolicy="no-referrer" onError={onAvatarError} src={r.userId?.avatar_url || DEFAULT_AVATAR} alt="" className="rac-reply-avatar" />
                       <div>
                         <strong>{r.userId?.fullName || r.userId?.full_name || T('Foydalanuvchi')}</strong>
                         <span>{r.text}</span>

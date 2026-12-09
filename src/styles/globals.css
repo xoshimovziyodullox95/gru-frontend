@@ -5,8 +5,8 @@
   --dark-bg: #12151D;
   --card-bg: rgba(21, 24, 33, 0.85);
   --neon-white: #E0F2FE;
-  --neon-cyan: #1A6FD6;
-  --border-glow: rgba(26, 111, 214, 0.3);
+  --neon-cyan: #0A5BD8;
+  --border-glow: rgba(10, 91, 216, 0.3);
   --input-bg: rgba(9, 10, 14, 0.6);
 }
 
@@ -31,7 +31,7 @@ body {
   background: var(--dark-bg);
 }
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(135deg, var(--neon-cyan), #1A6FD6);
+  background: linear-gradient(135deg, var(--neon-cyan), #0A5BD8);
   border-radius: 10px;
 }
 
@@ -45,7 +45,7 @@ body {
 }
 .glass-card:hover {
   border-color: var(--neon-cyan);
-  box-shadow: 0 0 20px rgba(26, 111, 214, 0.3);
+  box-shadow: 0 0 20px rgba(10, 91, 216, 0.3);
   transform: translateY(-4px);
 }
 

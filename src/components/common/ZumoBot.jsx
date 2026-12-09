@@ -27,7 +27,7 @@ export default function ZumoBot({ angle = null, size = 72, className = '', talki
       <defs>
         <linearGradient id={shell} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0" stopColor="#3fe6ff" />
-          <stop offset="1" stopColor="#1A6FD6" />
+          <stop offset="1" stopColor="#0A5BD8" />
         </linearGradient>
       </defs>
 
@@ -127,10 +127,10 @@ export default function ZumoBot({ angle = null, size = 72, className = '', talki
           style={pointing ? { transform: `rotate(${angle}deg)` } : still ? { transform: 'rotate(75deg)' } : undefined}
         >
           <rect x="56" y="55.3" width="21" height="5.4" rx="2.7" fill={fill} />
-          <circle cx="79" cy="58" r="5.2" fill="#e8fbff" stroke="#1A6FD6" strokeWidth="1.4" />
-          <rect x="82" y="56.5" width="8" height="3" rx="1.5" fill="#e8fbff" stroke="#1A6FD6" strokeWidth="1" />
+          <circle cx="79" cy="58" r="5.2" fill="#e8fbff" stroke="#0A5BD8" strokeWidth="1.4" />
+          <rect x="82" y="56.5" width="8" height="3" rx="1.5" fill="#e8fbff" stroke="#0A5BD8" strokeWidth="1" />
         </g>
-        <circle cx="58" cy="58" r="3.4" fill="#1A6FD6" />
+        <circle cx="58" cy="58" r="3.4" fill="#0A5BD8" />
       </g>
     </svg>
   );

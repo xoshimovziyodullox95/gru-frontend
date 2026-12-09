@@ -114,13 +114,11 @@ function getOwnerName(owner) {
   );
 }
 
-function getAvatar(owner, name, color = '00C8F8') {
+function getAvatar(owner) {
   return (
     owner?.avatar_url ||
     owner?.avatarUrl ||
-    `https://ui-avatars.com/api/?name=${encodeURIComponent(
-      name
-    )}&background=${color}&color=fff&rounded=true&size=60`
+    '/images/user-default.svg'
   );
 }
 
@@ -169,7 +167,7 @@ function buildReels(items, source, currentUserId) {
     const owner =
       item.userId && typeof item.userId === 'object' ? item.userId : null;
     const userName = getOwnerName(owner);
-    const avatarUrl = getAvatar(owner, userName, source.avatarColor);
+    const avatarUrl = getAvatar(owner);
 
     const likes = Array.isArray(item.likes) ? item.likes : [];
     const dislikes = Array.isArray(item.dislikes) ? item.dislikes : [];
@@ -248,7 +246,7 @@ export function RoleCarousel() {
         id: 'seller',
         image: ROLE_IMAGES.seller,
         icon: Store,
-        accent: '#1B8FEF',
+        accent: '#1573FF',
         title: t('home.providerBanner.sellerTitle', 'Tovaringiz bormi?'),
         subtitle: t('home.providerBanner.sellerSubtitle', 'Biz bilan soting'),
         path: '/add-equipment',
@@ -257,7 +255,7 @@ export function RoleCarousel() {
         id: 'business',
         image: ROLE_IMAGES.business,
         icon: Briefcase,
-        accent: '#1B8FEF',
+        accent: '#1573FF',
         title: t('home.providerBanner.businessTitle', 'Biznesingiz bormi?'),
         subtitle: t(
           'home.providerBanner.businessSubtitle',

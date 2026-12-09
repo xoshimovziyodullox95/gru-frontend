@@ -34,7 +34,7 @@ export const FILTERS = [
   { id: 'dream', label: 'Orzu', css: 'saturate(1.3) brightness(1.12) contrast(.88) hue-rotate(-8deg)' },
 ];
 export const SPEEDS = [0.25, 0.5, 0.75, 1, 1.25, 1.5, 2, 3, 4];
-export const TEXT_COLORS = ['#ffffff', '#111111', '#ffd400', '#ff4d4d', '#1B8FEF', '#2ecc71'];
+export const TEXT_COLORS = ['#ffffff', '#111111', '#ffd400', '#ff4d4d', '#1573FF', '#2ecc71'];
 export const MAX_TEXTS = 6;
 export const MAX_EXTRA_CLIPS = 5;
 

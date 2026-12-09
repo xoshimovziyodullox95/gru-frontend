@@ -3,14 +3,17 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
   ArrowLeft, ArrowRight, BriefcaseBusiness, ChevronDown, ChevronRight,
-  Cpu, MapPin, Search, Store,
+  Cpu, MapPin, Search,
 } from 'lucide-react';
 import { useProductCategories } from '../utils/productCategories';
 import { getServiceTaxonomy } from '../services/serviceProviders';
 import { safeGoBack } from '../utils/navigation.js';
 import { T } from '../utils/T';
+import { SERVICE_ICONS } from '../utils/serviceImages';
 import '../../styles/marketplaceHub.css';
 import '../../styles/marketplaceCatalog.css';
+
+const TONES = [['#1573FF', '#0A5BD8'], ['#ff9f43', '#e8590c'], ['#22c3d6', '#0e7490'], ['#8b6cff', '#5b2fd0'], ['#2fbf71', '#0a7a45'], ['#ff5c7a', '#c81e4a']];
 
 const formatSlug = (slug = '') => slug.replace(/[-_]+/g, ' ').replace(/^./, (c) => c.toUpperCase());
 
@@ -81,12 +84,10 @@ export default function MarketplaceCatalogPage() {
 
   return (
     <div className="mph-page mpc-page">
-      <button type="button" className="mph-back" onClick={() => safeGoBack(navigate)}>
-        <ArrowLeft size={18} /> {t('common.back', 'Orqaga')}
-      </button>
-
       <header className="mpc-heading">
-        <span className="mpc-heading__icon"><Store size={22} /></span>
+        <button type="button" className="mpc-back" onClick={() => safeGoBack(navigate)} aria-label={t('common.back', 'Orqaga')}>
+          <ArrowLeft size={20} />
+        </button>
         <div>
           <h1>{T('Katalog')}</h1>
           <p>{T('Tovar, xizmat va joylarni bo‘limlar bo‘yicha toping')}</p>
@@ -125,19 +126,23 @@ export default function MarketplaceCatalogPage() {
             const Icon = category.icon;
             const expanded = expandedProducts.has(category.id) || Boolean(normalizedQuery);
             return (
-              <section className="mpc-group" key={category.id}>
+              <section
+                className={`mpc-group ${expanded ? 'mpc-group--open' : ''}`}
+                key={category.id}
+                style={{ '--mpc-from': category.colors[0], '--mpc-to': category.colors[1] }}
+              >
                 <button
                   type="button"
                   className="mpc-group__head"
                   aria-expanded={expanded}
                   onClick={() => toggleExpanded(setExpandedProducts, category.id)}
                 >
-                  <span className="mpc-group__glyph" style={{ '--mpc-from': category.colors[0], '--mpc-to': category.colors[1] }}>
-                    <Icon size={19} />
-                  </span>
                   <span className="mpc-group__title">{category.name}</span>
-                  <span className="mpc-group__count">{category.subs.length}</span>
-                  {expanded ? <ChevronDown size={18} /> : <ChevronRight size={18} />}
+                  <span className="mpc-group__count">{T('{{n}} bo‘lim', { n: category.subs.length })}</span>
+                  <span className="mpc-group__art" aria-hidden="true">
+                    {category.image ? <img src={category.image} alt="" loading="lazy" /> : <Icon size={34} />}
+                  </span>
+                  {expanded && <ChevronDown className="mpc-group__chev" size={20} />}
                 </button>
                 {expanded && (
                   <div className="mpc-sublist">
@@ -169,20 +174,28 @@ export default function MarketplaceCatalogPage() {
 
       {activeTab === 'services' && (
         <div className="mpc-list" role="tabpanel">
-          {servicesLoading ? <p className="mpc-state">{T('Yuklanmoqda...')}</p> : visibleServices.map((group) => {
+          {servicesLoading ? <p className="mpc-state">{T('Yuklanmoqda...')}</p> : visibleServices.map((group, index) => {
+            const art = group.services.map((service) => SERVICE_ICONS[service.slug]).find(Boolean);
+            const [from, to] = TONES[index % TONES.length];
             const expanded = expandedServices.has(group.direction) || Boolean(normalizedQuery);
             return (
-              <section className="mpc-group" key={group.direction}>
+              <section
+                className={`mpc-group ${expanded ? 'mpc-group--open' : ''}`}
+                key={group.direction}
+                style={{ '--mpc-from': from, '--mpc-to': to }}
+              >
                 <button
                   type="button"
                   className="mpc-group__head"
                   aria-expanded={expanded}
                   onClick={() => toggleExpanded(setExpandedServices, group.direction)}
                 >
-                  <span className="mpc-group__glyph mpc-group__glyph--service"><BriefcaseBusiness size={19} /></span>
                   <span className="mpc-group__title">{group.name}</span>
-                  <span className="mpc-group__count">{group.services.length}</span>
-                  {expanded ? <ChevronDown size={18} /> : <ChevronRight size={18} />}
+                  <span className="mpc-group__count">{T('{{n}} xizmat', { n: group.services.length })}</span>
+                  <span className="mpc-group__art" aria-hidden="true">
+                    {art ? <img src={art} alt="" loading="lazy" /> : <BriefcaseBusiness size={34} />}
+                  </span>
+                  {expanded && <ChevronDown className="mpc-group__chev" size={20} />}
                 </button>
                 {expanded && (
                   <div className="mpc-sublist">

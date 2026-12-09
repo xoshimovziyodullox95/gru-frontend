@@ -1,4 +1,5 @@
-﻿import { safeGoBack } from '../utils/navigation.js';
+﻿import { onAvatarError } from '../utils/avatar.js';
+import { safeGoBack } from '../utils/navigation.js';
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -274,7 +275,7 @@ const API_BASE = `${import.meta.env.VITE_API_URL}/gru-ai`;
         {/* ===== PASTKI AKKAUNT QATORI ===== */}
         <button className="gru-ai-account-row" onClick={() => navigate('/profile')}>
           {avatarUrl ? (
-            <img src={avatarUrl} alt="" className="gru-ai-account-avatar" />
+            <img referrerPolicy="no-referrer" onError={onAvatarError} src={avatarUrl} alt="" className="gru-ai-account-avatar" />
           ) : (
             <span className="gru-ai-account-avatar gru-ai-account-avatar-fallback">
               {initials}

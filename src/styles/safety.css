@@ -17,8 +17,8 @@
 .sf-reasons { display: flex; flex-direction: column; gap: 8px; }
 .sf-reason { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 14px; border: 1px solid var(--border); border-radius: 14px; background: transparent; color: inherit; font: inherit; font-size: .93rem; text-align: left; cursor: pointer; }
 .sf-reason i { display: grid; place-items: center; width: 21px; height: 21px; flex: 0 0 21px; box-sizing: border-box; border-radius: 50%; border: 2px solid var(--border); }
-.sf-reason.is-on { border-color: #1B8FEF; background: rgba(27, 143, 239, .1); }
-.sf-reason.is-on i { border-color: #1B8FEF; background: #1B8FEF; color: #fff; }
+.sf-reason.is-on { border-color: #1573FF; background: rgba(21, 115, 255, .1); }
+.sf-reason.is-on i { border-color: #1573FF; background: #1573FF; color: #fff; }
 .sf-note { box-sizing: border-box; width: 100%; margin-top: 10px; padding: 12px 14px; border: 1px solid var(--border); border-radius: 14px; background: transparent; color: inherit; font: inherit; font-size: 16px; resize: none; }
 .sf-lead { margin: 0 0 14px; color: var(--textMuted); line-height: 1.5; }
 .sf-btn { display: flex; align-items: center; justify-content: center; width: 100%; min-height: 50px; margin-top: 12px; border: 0; border-radius: 15px; background: #1F3A66; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }

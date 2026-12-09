@@ -38,7 +38,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: linear-gradient(95deg, #1A6FD6, var(--cyan));
+  background: linear-gradient(95deg, #0A5BD8, var(--cyan));
   color: #12151D;
   border: none;
   border-radius: 2rem;
@@ -264,7 +264,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: linear-gradient(95deg, #1A6FD6, var(--cyan));
+  background: linear-gradient(95deg, #0A5BD8, var(--cyan));
   color: #12151D;
   border: none;
   border-radius: 2rem;
@@ -501,7 +501,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: linear-gradient(95deg, #1A6FD6, var(--cyan));
+  background: linear-gradient(95deg, #0A5BD8, var(--cyan));
   color: #12151D;
   border: none;
   border-radius: 2rem;

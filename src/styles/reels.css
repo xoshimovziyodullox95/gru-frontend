@@ -17,16 +17,16 @@
   --reel-border:
     var(
       --border,
-      rgba(27, 143, 239, 0.17)
+      rgba(21, 115, 255, 0.17)
     );
 
   --reel-accent:
     var(
       --primary-color,
-      var(--cyan, #1B8FEF)
+      var(--cyan, #1573FF)
     );
 
-  --reel-blue: #1A6FD6;
+  --reel-blue: #0A5BD8;
   --reel-danger: #ff4d5f;
   --reel-deep: #0A0C10;
 
@@ -255,7 +255,7 @@
   background:
     radial-gradient(
       circle at 50% 40%,
-      rgba(27, 143, 239, 0.13),
+      rgba(21, 115, 255, 0.13),
       transparent 38%
     ),
     linear-gradient(
@@ -326,7 +326,7 @@
   color: #dff8ff;
   background: rgba(14, 15, 21, 0.76);
 
-  border: 1px solid rgba(27, 143, 239, 0.24);
+  border: 1px solid rgba(21, 115, 255, 0.24);
 
   backdrop-filter: blur(9px);
   -webkit-backdrop-filter: blur(9px);
@@ -462,10 +462,10 @@
   --reel-accent:
     var(
       --primary-color,
-      var(--cyan, #1B8FEF)
+      var(--cyan, #1573FF)
     );
 
-  --reel-blue: #1A6FD6;
+  --reel-blue: #0A5BD8;
   --reel-danger: #ff4d5f;
 
   position: fixed;
@@ -594,7 +594,7 @@ iframe.reel-modal-video {
   color: #ffffff;
   background: rgba(20, 22, 30, 0.78);
 
-  border: 1px solid rgba(27, 143, 239, 0.24);
+  border: 1px solid rgba(21, 115, 255, 0.24);
   border-radius: 50%;
 
   backdrop-filter: blur(12px);
@@ -609,8 +609,8 @@ iframe.reel-modal-video {
 }
 
 .reel-modal-close:hover {
-  background: rgba(26, 111, 214, 0.75);
-  border-color: rgba(27, 143, 239, 0.48);
+  background: rgba(10, 91, 216, 0.75);
+  border-color: rgba(21, 115, 255, 0.48);
   transform: scale(1.06);
 }
 
@@ -638,7 +638,7 @@ iframe.reel-modal-video {
   color: #ffffff;
   background: rgba(24, 27, 37, 0.78);
 
-  border: 1px solid rgba(27, 143, 239, 0.38);
+  border: 1px solid rgba(21, 115, 255, 0.38);
   border-radius: 50%;
 
   backdrop-filter: blur(10px);
@@ -654,7 +654,7 @@ iframe.reel-modal-video {
 }
 
 .reel-modal-nav:hover {
-  background: rgba(26, 111, 214, 0.78);
+  background: rgba(10, 91, 216, 0.78);
 
   transform:
     translateX(-50%)
@@ -719,8 +719,8 @@ iframe.reel-modal-video {
 }
 
 .reel-player-sound:hover {
-  background: rgba(26, 111, 214, 0.68);
-  border-color: rgba(27, 143, 239, 0.34);
+  background: rgba(10, 91, 216, 0.68);
+  border-color: rgba(21, 115, 255, 0.34);
   transform: scale(1.06);
 }
 
@@ -936,7 +936,7 @@ iframe.reel-modal-video {
   opacity: 1;
 
   box-shadow:
-    0 0 0 3px rgba(27, 143, 239, 0.2);
+    0 0 0 3px rgba(21, 115, 255, 0.2);
 }
 
 /* Firefox */
@@ -1068,9 +1068,9 @@ iframe.reel-modal-video {
   padding: 3px 7px;
 
   color: #dff8ff;
-  background: rgba(26, 111, 214, 0.22);
+  background: rgba(10, 91, 216, 0.22);
 
-  border: 1px solid rgba(27, 143, 239, 0.22);
+  border: 1px solid rgba(21, 115, 255, 0.22);
   border-radius: 999px;
 
   font-size: 0.61rem;
@@ -1164,8 +1164,8 @@ iframe.reel-modal-video {
 
 .reel-action:hover .reel-action__icon {
   color: var(--reel-accent);
-  background: rgba(26, 111, 214, 0.45);
-  border-color: rgba(27, 143, 239, 0.3);
+  background: rgba(10, 91, 216, 0.45);
+  border-color: rgba(21, 115, 255, 0.3);
 
   transform: scale(1.06);
 }
@@ -1176,8 +1176,8 @@ iframe.reel-modal-video {
 
 .reel-action.is-liked .reel-action__icon {
   color: var(--reel-accent);
-  background: rgba(27, 143, 239, 0.26);
-  border-color: rgba(27, 143, 239, 0.38);
+  background: rgba(21, 115, 255, 0.26);
+  border-color: rgba(21, 115, 255, 0.38);
 }
 
 .reel-action.is-disliked .reel-action__icon {
@@ -1225,7 +1225,7 @@ iframe.reel-modal-video {
       #0F1117
     );
 
-  border-top: 1px solid rgba(27, 143, 239, 0.2);
+  border-top: 1px solid rgba(21, 115, 255, 0.2);
   border-radius: 24px 24px 0 0;
 
   box-shadow:
@@ -1270,7 +1270,7 @@ iframe.reel-modal-video {
 
   padding: 9px 15px 12px;
 
-  border-bottom: 1px solid rgba(27, 143, 239, 0.1);
+  border-bottom: 1px solid rgba(21, 115, 255, 0.1);
 }
 
 .reel-comments-header strong {
@@ -1308,7 +1308,7 @@ iframe.reel-modal-video {
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-color:
-    rgba(27, 143, 239, 0.25)
+    rgba(21, 115, 255, 0.25)
     transparent;
 }
 
@@ -1317,7 +1317,7 @@ iframe.reel-modal-video {
 }
 
 .reel-comments-list::-webkit-scrollbar-thumb {
-  background: rgba(27, 143, 239, 0.25);
+  background: rgba(21, 115, 255, 0.25);
   border-radius: 999px;
 }
 
@@ -1360,7 +1360,7 @@ iframe.reel-modal-video {
   margin-left: 35px;
   padding-left: 10px;
 
-  border-left: 2px solid rgba(27, 143, 239, 0.12);
+  border-left: 2px solid rgba(21, 115, 255, 0.12);
 }
 
 .reel-comment__row img {
@@ -1371,7 +1371,7 @@ iframe.reel-modal-video {
 
   object-fit: cover;
 
-  border: 1px solid rgba(27, 143, 239, 0.18);
+  border: 1px solid rgba(21, 115, 255, 0.18);
   border-radius: 50%;
 }
 
@@ -1444,7 +1444,7 @@ iframe.reel-modal-video {
   color: #ffffff;
   background: rgba(255, 255, 255, 0.07);
 
-  border: 1px solid rgba(27, 143, 239, 0.13);
+  border: 1px solid rgba(21, 115, 255, 0.13);
   border-radius: 999px;
   outline: 0;
 
@@ -1459,7 +1459,7 @@ iframe.reel-modal-video {
 
 .reel-reply-form input:focus,
 .reel-comment-form input:focus {
-  border-color: rgba(27, 143, 239, 0.5);
+  border-color: rgba(21, 115, 255, 0.5);
 }
 
 .reel-reply-form input::placeholder,
@@ -1517,7 +1517,7 @@ iframe.reel-modal-video {
 
   background: #0E0F15;
 
-  border-top: 1px solid rgba(27, 143, 239, 0.1);
+  border-top: 1px solid rgba(21, 115, 255, 0.1);
 }
 
 .reel-comment-form input {
@@ -1902,8 +1902,8 @@ iframe.reel-modal-video {
 
 /* Modal endi document.body ichida (portal) — .reels-section o'zgaruvchilari unga yetib bormaydi */
 .reel-modal-overlay {
-  --reel-accent: var(--primary-color, var(--cyan, #1B8FEF));
-  --reel-blue: #1A6FD6;
+  --reel-accent: var(--primary-color, var(--cyan, #1573FF));
+  --reel-blue: #0A5BD8;
   --reel-danger: #ff4d5f;
   --reel-text: #f4fbff;
 }

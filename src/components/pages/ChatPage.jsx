@@ -1,4 +1,5 @@
-﻿import { safeGoBack } from '../utils/navigation.js';
+﻿import { DEFAULT_AVATAR, onAvatarError } from '../utils/avatar.js';
+import { safeGoBack } from '../utils/navigation.js';
 // src/components/pages/ChatPage.jsx
 /* ============================================================
    CHAT PAGE — Telegram uslubida (REEL SHARE + POST DETAIL)
@@ -280,7 +281,7 @@ const TRANSPARENT_POSTER = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BA
 // Rasmi yo'q yoki buzilgan bo'lsa — Telegram kabi rangli doirada bosh harflar (internetsiz ham chiqadi)
 const AVATAR_COLORS = [
   ['#ff885e', '#ff516a'], ['#ffcd6a', '#ffa85c'], ['#82b1ff', '#665fff'], ['#a0de7e', '#54cb68'],
-  ['#53edd6', '#1B8FEF'], ['#72d5fd', '#2a9ef1'], ['#e0a2f3', '#d669ed'],
+  ['#53edd6', '#1573FF'], ['#72d5fd', '#2a9ef1'], ['#e0a2f3', '#d669ed'],
 ];
 const PLACEHOLDER_AVATAR = /zumo-placeholder|placeholder\.jpg/;
 function initialsOf(name) {
@@ -575,7 +576,7 @@ export default function ChatPage() {
       const base = exists || {
         userId: info.userId,
         fullName: info.fullName || 'Foydalanuvchi',
-        avatar: info.avatar || '/images/zumo-placeholder.svg',
+        avatar: info.avatar || '/images/user-default.svg',
         unread: 0,
         isOnline: false,
       };
@@ -828,7 +829,7 @@ export default function ChatPage() {
             setActiveChat({
               userId: targetUserId,
               fullName: userInfo?.fullName || userInfo?.email || 'Foydalanuvchi',
-              avatar: userInfo?.avatar_url || '/images/zumo-placeholder.svg',
+              avatar: userInfo?.avatar_url || '/images/user-default.svg',
             });
           }
         }
@@ -934,12 +935,12 @@ export default function ChatPage() {
               }}
               style={{ cursor: 'pointer', display: 'flex', gap: 10, alignItems: 'center' }}
             >
-              <img
+              <img referrerPolicy="no-referrer"
                 src={senderAvatar}
                 alt=""
                 style={{ width: 36, height: 36, borderRadius: '50%', objectFit: 'cover' }}
                 onError={(e) => {
-                  e.currentTarget.src = '/images/zumo-placeholder.svg';
+                  e.currentTarget.src = DEFAULT_AVATAR;
                 }}
               />
               <div style={{ minWidth: 0 }}>
@@ -1606,7 +1607,7 @@ export default function ChatPage() {
                         setActiveChat({
                           userId: uid,
                           fullName: u.fullName || u.email,
-                          avatar: u.avatar_url || '/images/zumo-placeholder.svg',
+                          avatar: u.avatar_url || '/images/user-default.svg',
                         });
                         setSearchTerm('');
                       }}
@@ -2294,7 +2295,7 @@ export default function ChatPage() {
                 .filter((c) => !forwardSearch.trim() || c.fullName?.toLowerCase().includes(forwardSearch.trim().toLowerCase()))
                 .map((c) => (
                   <button key={c.userId} type="button" className="tg-forward-item" onClick={() => sendForwardTo(c.userId)}>
-                    <img src={getImageUrl(c.avatar) || '/images/zumo-placeholder.svg'} alt="" />
+                    <img referrerPolicy="no-referrer" onError={onAvatarError} src={c.avatar ? getImageUrl(c.avatar) : DEFAULT_AVATAR} alt="" />
                     <span>{c.fullName}</span>
                   </button>
                 ))}

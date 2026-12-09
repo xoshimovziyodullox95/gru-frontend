@@ -4,11 +4,11 @@
   --bp-card: var(--card, #181B25);
   --bp-text: var(--text, #f4fbff);
   --bp-muted: var(--text-muted, var(--textMuted, #83abc3));
-  --bp-border: var(--border, rgba(27, 143, 239, 0.17));
-  --bp-accent: var(--primary-color, var(--cyan, #1B8FEF));
-  --bp-blue: #1A6FD6;
-  --bp-blue-dark: #1A6FD6;
-  --bp-green: #1B8FEF;
+  --bp-border: var(--border, rgba(21, 115, 255, 0.17));
+  --bp-accent: var(--primary-color, var(--cyan, #1573FF));
+  --bp-blue: #0A5BD8;
+  --bp-blue-dark: #0A5BD8;
+  --bp-green: #1573FF;
   --bp-danger: #ff4d5f;
   --bp-shadow: var(--shadow, rgba(0, 0, 0, 0.3));
 
@@ -48,7 +48,7 @@
     ),
     radial-gradient(
       circle at 85% 80%,
-      rgba(26, 111, 214, 0.08),
+      rgba(10, 91, 216, 0.08),
       transparent 36%
     ),
     var(--bp-bg);
@@ -1275,9 +1275,9 @@ html:not(.dark) .bp-card {
 .bp-page .media-upload-area,
 main .media-upload-area {
   padding: 18px;
-  border: 2px dashed color-mix(in srgb, var(--cyan, #1B8FEF) 45%, transparent);
+  border: 2px dashed color-mix(in srgb, var(--cyan, #1573FF) 45%, transparent);
   border-radius: 16px;
-  background: color-mix(in srgb, var(--cyan, #1B8FEF) 6%, transparent);
+  background: color-mix(in srgb, var(--cyan, #1573FF) 6%, transparent);
   text-align: center;
 }
 main .media-upload-area .upload-btn {
@@ -1288,7 +1288,7 @@ main .media-upload-area .upload-btn {
   min-height: 46px;
   padding: 0 18px;
   border-radius: 999px;
-  background: var(--cyan, #1B8FEF);
+  background: var(--cyan, #1573FF);
   color: #0F1016;
   font-weight: 800;
   cursor: pointer;

@@ -3,6 +3,7 @@
    Marketplace ichida va bosh sahifada (floating) bir xil ishlatiladi.
    ============================================================ */
 
+import { onAvatarError } from '../utils/avatar.js';
 import { useEffect, useState } from 'react';
 import { pollEvery } from '../utils/pollEvery';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -12,7 +13,6 @@ import { useAuth } from '../context/AuthContext';
 import { getUserProfile } from '../services/user';
 import { getUnreadCount as getChatUnreadCount } from '../services/chat';
 import { getImageUrl } from '../utils/imageUrl';
-import { T } from '../utils/T';
 import { goHomeRoot } from '../utils/homeRoot';
 import '../../styles/marketplaceLayout.css';
 
@@ -81,15 +81,11 @@ export default function MarketplaceTabbar({ homePath = '/marketplace', floating 
     return location.pathname.startsWith(path);
   };
 
-  const userName =
-    user?.user_metadata?.full_name || user?.fullName || T('User');
 
   const avatarUrl =
     (profileAvatar && getImageUrl(profileAvatar)) ||
     user?.user_metadata?.avatar_url ||
-    `https://ui-avatars.com/api/?name=${encodeURIComponent(
-      userName
-    )}&background=00E5FF&color=fff&rounded=true&size=36`;
+    '/images/user-default.svg';
 
   const homeActive = location.pathname === homePath;
 
@@ -196,7 +192,7 @@ export default function MarketplaceTabbar({ homePath = '/marketplace', floating 
           onClick={() => goTab('/marketplace/profile')}
         >
           {user ? (
-            <img src={avatarUrl} alt="" className="mkt-tab__avatar" />
+            <img referrerPolicy="no-referrer" onError={onAvatarError} src={avatarUrl} alt="" className="mkt-tab__avatar" />
           ) : (
             <User size={23} strokeWidth={1.9} />
           )}

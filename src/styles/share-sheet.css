@@ -7,8 +7,8 @@
   --sh-bg-deep: var(--bg, #11131A);
   --sh-text: var(--text, #f5fbff);
   --sh-muted: var(--text-muted, var(--textMuted, #78b9de));
-  --sh-border: var(--border, rgba(27, 143, 239, 0.2));
-  --sh-cyan: var(--primary-color, var(--primary, var(--cyan, #1B8FEF)));
+  --sh-border: var(--border, rgba(21, 115, 255, 0.2));
+  --sh-cyan: var(--primary-color, var(--primary, var(--cyan, #1573FF)));
   --sh-shadow: var(--shadow, rgba(0, 0, 0, 0.28));
 
   position: fixed;

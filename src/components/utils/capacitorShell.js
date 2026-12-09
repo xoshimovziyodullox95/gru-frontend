@@ -147,12 +147,21 @@ export async function setupNativeShell() {
     // iPhone'da status bar shaffof va sarlavha ustida turadi: soat/batareya rangi mavzuga mos bo'lsin
     // (oq fonda oq yozuv ko'rinmay qolardi). Style.Light = qora yozuv, Style.Dark = oq yozuv.
     const root = document.documentElement;
+    // Ko'k brend sarlavhali sahifalarda yorug' rejimda ham oq yozuv kerak
+    let last;
+    let frame = 0;
     const syncStatusBar = () => {
+      frame = 0;
       const dark = root.classList.contains('dark') || root.dataset.theme === 'dark';
-      StatusBar.setStyle({ style: dark ? Style.Dark : Style.Light }).catch(() => {});
+      const style = dark || document.querySelector('.zumo-topbar, .mkt-navbar') ? Style.Dark : Style.Light;
+      if (style === last) return;
+      last = style;
+      StatusBar.setStyle({ style }).catch(() => {});
     };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(syncStatusBar); };
     syncStatusBar();
-    new MutationObserver(syncStatusBar).observe(root, { attributes: true, attributeFilter: ['class', 'data-theme'] });
+    new MutationObserver(schedule).observe(root, { attributes: true, attributeFilter: ['class', 'data-theme'] });
+    new MutationObserver(schedule).observe(document.body, { childList: true, subtree: true });
 
     // Klaviatura: yuqoridagi "^ v ✓" panelini yashiramiz (ilova o'z yuborish tugmasiga ega)
     import('@capacitor/keyboard')
@@ -160,7 +169,10 @@ export async function setupNativeShell() {
       .catch(() => {});
   } else {
     StatusBar.setStyle({ style: Style.Dark }).catch(() => {});
-    StatusBar.setBackgroundColor({ color: '#14161F' }).catch(() => {});
+    const root = document.documentElement;
+    const syncColor = () => StatusBar.setBackgroundColor({ color: root.classList.contains('dark') ? '#0E1D42' : '#0043B5' }).catch(() => {});
+    syncColor();
+    new MutationObserver(syncColor).observe(root, { attributes: true, attributeFilter: ['class'] });
   }
   SplashScreen.hide().catch(() => {});
 }

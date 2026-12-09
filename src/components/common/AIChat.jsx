@@ -119,7 +119,7 @@ export default function AIChat() {
         setWaving(true);
         try { sessionStorage.setItem('zumik_intro_seen', '1'); } catch { /* faqat shu safar */ }
       }, 3500));
-      timers.push(setTimeout(() => { setIntroVisible(false); setWaving(false); }, 11000));
+      timers.push(setTimeout(() => { setIntroVisible(false); setWaving(false); }, 8500));
     }
     const waveLoop = setInterval(() => {
       setWaving(true);
@@ -141,8 +141,8 @@ export default function AIChat() {
     let lastY = window.scrollY;
     const onScroll = () => {
       const y = window.scrollY;
-      const atBottom = window.innerHeight + y >= document.documentElement.scrollHeight - 40;
       if (Math.abs(y - lastY) < 8) return;
+      setIntroVisible(false); // pufak kontentni yopib turmasin
       setHideToggle(false); // Zumik doim ko'rinadi (aylantirganda yashirinmaydi)
       lastY = y;
     };

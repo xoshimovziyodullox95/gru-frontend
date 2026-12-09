@@ -437,7 +437,7 @@ export default function RequestPage({ defaultCategory = '' }) {
                           role="tab"
                           aria-selected={activeDir === key}
                           className={`rq-tab ${activeDir === key ? 'is-on' : ''}`}
-                          style={{ '--svc': key === 'all' ? '#1B8FEF' : (DIRECTION_STYLE[key]?.color || '#1B8FEF') }}
+                          style={{ '--svc': key === 'all' ? '#1573FF' : (DIRECTION_STYLE[key]?.color || '#1573FF') }}
                           onClick={() => setActiveDir(key)}
                         >
                           <TabIcon size={16} /> {label}

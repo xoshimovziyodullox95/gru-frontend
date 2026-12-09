@@ -58,7 +58,7 @@
 .premium-header-icon {
   display: block;
   margin: 0 auto 0.5rem;
-  filter: drop-shadow(0 0 12px rgba(26, 111, 214, 0.35));
+  filter: drop-shadow(0 0 12px rgba(10, 91, 216, 0.35));
 }
 .premium-header h1 {
   margin: 0 0 0.35rem;

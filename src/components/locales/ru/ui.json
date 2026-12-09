@@ -1,4 +1,9 @@
 {
+  "{{n}} bo‘lim": "Разделов: {{n}}",
+  "{{n}} xizmat": "Услуг: {{n}}",
+  "Hozircha joy e’loni yo‘q": "Пока нет объявлений о местах",
+  "Ijaraga joyingiz bo‘lsa, birinchi bo‘lib joylang.": "Если у вас есть помещение в аренду, разместите первым.",
+  "Joy qo‘shish": "Добавить место",
   " Jami {{orderCount}} ta sotuvchiga buyurtma yuborildi.": " Заказ отправлен продавцам: {{orderCount}}.",
   " · {{audienceCount}} ta obunachi": " · подписчиков: {{audienceCount}}",
   "\" buyurtmasini necha kun/soatda yetkazasiz?": "» — за сколько дней/часов доставите?",
@@ -907,7 +912,7 @@
   "Mutaxassis yetib keldi": "Мастер на месте",
   "Mutaxassis yo‘lda": "Мастер в пути",
   "Mutaxassis, tovar va joy topib beradi": "Найдёт мастера, товар и помещение",
-  "Mutaxassis, tovar yoki joy qidiring": "Ищите мастера, товар или помещение",
+  "Mutaxassis, tovar yoki joy qidiring": "Мастер, товар, место",
   "Mutaxassis, tozalash, go'zallik xizmatlari": "Мастера, уборка, красота",
   "Mutaxassis, tozalash, ta’mirlash, repetitor va boshqa xizmatlar — mijozlar so‘rov yuboradi": "Мастер, уборка, ремонт, репетитор и другое — клиенты сами пришлют заявки",
   "Mutaxassisga yuborgan xizmat so‘rovlaringiz": "Ваши заявки мастерам",

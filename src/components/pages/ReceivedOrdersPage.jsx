@@ -1,4 +1,5 @@
-﻿import { safeGoBack } from '../utils/navigation.js';
+﻿import { DEFAULT_AVATAR, onAvatarError } from '../utils/avatar.js';
+import { safeGoBack } from '../utils/navigation.js';
 // src/components/pages/ReceivedOrdersPage.jsx
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -127,7 +128,7 @@ export default function ReceivedOrdersPage() {
           <span className="mo-item-meta">{o.quantity} ta &middot; {formatPrice(o.price, o.currency)}</span>
 
           <div className="mo-buyer-row">
-            <img src={o.buyerId?.avatar_url || '/images/zumo-placeholder.svg'} alt="" className="mo-buyer-avatar" />
+            <img referrerPolicy="no-referrer" onError={onAvatarError} src={o.buyerId?.avatar_url || DEFAULT_AVATAR} alt="" className="mo-buyer-avatar" />
             <span className="mo-item-seller">{o.buyerId?.fullName || o.buyerId?.full_name || T('Mijoz')}</span>
           </div>
 

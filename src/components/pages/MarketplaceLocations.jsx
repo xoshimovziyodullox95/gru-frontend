@@ -3,9 +3,11 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, MapPin } from 'lucide-react';
 import { getLocations } from '../services/locations';
 import UniversalCard from './UniversalCard';
+import EmptyState from '../common/EmptyState';
+import { T } from '../utils/T';
 import '../../styles/marketplaceHub.css';
 
 export default function MarketplaceLocations() {
@@ -30,6 +32,15 @@ export default function MarketplaceLocations() {
         <ArrowLeft size={18} /> {t('common.back')}
       </button>
       <h2 className="mph-subtitle">{t('common.locationsTitle')}</h2>
+      {locations.length === 0 && (
+        <EmptyState
+          icon={MapPin}
+          title={T('Hozircha joy e’loni yo‘q')}
+          text={T('Ijaraga joyingiz bo‘lsa, birinchi bo‘lib joylang.')}
+          actionLabel={T('Joy qo‘shish')}
+          onAction={() => navigate('/add-location')}
+        />
+      )}
       <div className="uc-grid">
         {locations.map(loc => (
           <UniversalCard
