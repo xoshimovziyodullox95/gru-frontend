@@ -52,7 +52,7 @@ export default function VideoEditor({
     clips: clips.map((c) => ({ url: c.url })),
     music: music && edit.music ? { ...edit.music, url: music.url } : null,
   }), [edit, clips, music, sources]);
-  const api = useVideoEdit(videoRef, previewEdit, src, { full: true, soundOn: true, onTime: setTl });
+  const api = useVideoEdit(videoRef, previewEdit, src, { full: true, soundOn: true, unmute: true, onTime: setTl });
 
   const set = (patch) => onChange({ ...edit, ...patch });
   const setSegs = (next) => set({ segs: next });
