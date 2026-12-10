@@ -29,7 +29,7 @@ import { uploadFile } from '../services/upload';
 import { getImageUrl } from '../utils/imageUrl';
 import { getRouteLinks, openRoute } from '../utils/routeLinks';
 import { safeGoBack } from '../utils/navigation.js';
-import { serviceLabel, formatSum, currentLocale, whenLabel, formatVisit } from '../utils/i18nHelpers';
+import { serviceLabel, formatSum, whenLabel, formatVisit, formatDateTimeShort } from '../utils/i18nHelpers';
 
 import '../../styles/requestTracker.css';
 import '../../styles/requestDetail.css';
@@ -683,7 +683,7 @@ export default function RequestDetailPage() {
             {request.location?.address && <li><MapPin size={16} /><span>{request.location.address}</span></li>}
             <li>
               <Clock size={16} />
-              <span>{new Date(request.createdAt).toLocaleString(currentLocale(), { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</span>
+              <span>{formatDateTimeShort(request.createdAt)}</span>
             </li>
           </ul>
 

@@ -30,6 +30,18 @@ export function timeAgo(date) {
 // 220000 -> "220 000"
 export const formatSum = (value) => Number(value || 0).toLocaleString(currentLocale());
 
+// Qisqa sana: o'zbekchada brauzer "M12 10" deb noto'g'ri chiqaradi, shuning uchun oy nomlari qo'lda
+const UZ_MONTHS = ['yan', 'fev', 'mar', 'apr', 'may', 'iyn', 'iyl', 'avg', 'sen', 'okt', 'noy', 'dek'];
+export function formatDayMonth(date) {
+  const d = new Date(date);
+  if ((i18n.language || 'uz').split('-')[0] === 'uz') return `${d.getDate()}-${UZ_MONTHS[d.getMonth()]}`;
+  return d.toLocaleDateString(currentLocale(), { day: 'numeric', month: 'short' });
+}
+export function formatDateTimeShort(date) {
+  const d = new Date(date);
+  return `${formatDayMonth(d)}, ${d.toLocaleTimeString(currentLocale(), { hour: '2-digit', minute: '2-digit' })}`;
+}
+
 // Mijoz tanlagan "qachon kerak" qiymati
 export const whenLabel = (when) =>
   i18n.t(`requestWhen.${when || 'now'}`, { now: 'Hozir', today: 'Bugun', tomorrow: 'Ertaga', week: 'Shu hafta' }[when || 'now']);
@@ -44,5 +56,5 @@ export function formatVisit(date) {
   const diff = Math.round((day - today) / 86400000);
   if (diff === 0) return `${i18n.t('requestWhen.today', 'Bugun')}, ${time}`;
   if (diff === 1) return `${i18n.t('requestWhen.tomorrow', 'Ertaga')}, ${time}`;
-  return `${d.toLocaleDateString(currentLocale(), { day: 'numeric', month: 'short' })}, ${time}`;
+  return `${formatDayMonth(d)}, ${time}`;
 }

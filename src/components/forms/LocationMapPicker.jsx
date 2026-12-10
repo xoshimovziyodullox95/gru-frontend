@@ -9,6 +9,8 @@ import { T } from '../utils/T';
 const DEFAULT_LAT = 41.311081;
 const DEFAULT_LNG = 69.240562;
 
+const uiLang = () => ((typeof localStorage !== 'undefined' && localStorage.getItem('i18nextLng')) || 'uz').split('-')[0];
+
 export default function LocationMapPicker({ lat, lng, onSelect }) {
   const mapRef = useRef(null);
   const mapInstance = useRef(null);
@@ -28,7 +30,7 @@ export default function LocationMapPicker({ lat, lng, onSelect }) {
     onSelectRef.current({ lat: la, lng: ln, address: null });
     try {
       const res = await fetch(
-        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${la}&lon=${ln}`
+        `https://nominatim.openstreetmap.org/reverse?format=json&lat=${la}&lon=${ln}&accept-language=${uiLang()}`
       );
       if (!res.ok) throw new Error('Manzil xizmati javob bermadi');
       const data = await res.json();
@@ -156,7 +158,7 @@ export default function LocationMapPicker({ lat, lng, onSelect }) {
     setSearchError('');
     try {
       const res = await fetch(
-        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(searchText)}&limit=1`
+        `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(searchText)}&limit=1&accept-language=${uiLang()}`
       );
       if (!res.ok) throw new Error('Manzil xizmati javob bermadi');
       const data = await res.json();
