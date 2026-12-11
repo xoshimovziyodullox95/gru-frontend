@@ -1896,5 +1896,11 @@
   "Rekord": "Рекорд",
   "Jami tangalar": "Всего монет",
   "Qayta o‘ynash": "Играть снова",
-  "O‘ynash": "Играть"
+  "O‘ynash": "Играть",
+  "Ma’lumotni yuklab bo‘lmadi": "Не удалось загрузить данные",
+  "Bu yo‘nalishda hozircha usta yo‘q": "В этом направлении пока нет мастеров",
+  "Internetni tekshirib, qayta urinib ko‘ring": "Проверьте интернет и попробуйте снова",
+  "So‘rov qoldiring — usta paydo bo‘lishi bilan sizga taklif yuboradi": "Оставьте заявку — мастер пришлёт предложение, как только появится",
+  "So‘rov qoldirish": "Оставить заявку",
+  "Men shu ishni qilaman": "Я делаю эту работу"
 }

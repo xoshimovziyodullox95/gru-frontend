@@ -1893,5 +1893,11 @@
   "Rekord": "Best",
   "Jami tangalar": "Total coins",
   "Qayta o‘ynash": "Play again",
-  "O‘ynash": "Play"
+  "O‘ynash": "Play",
+  "Ma’lumotni yuklab bo‘lmadi": "Could not load data",
+  "Bu yo‘nalishda hozircha usta yo‘q": "No specialists in this category yet",
+  "Internetni tekshirib, qayta urinib ko‘ring": "Check your connection and try again",
+  "So‘rov qoldiring — usta paydo bo‘lishi bilan sizga taklif yuboradi": "Leave a request — a specialist will send you an offer as soon as one joins",
+  "So‘rov qoldirish": "Leave a request",
+  "Men shu ishni qilaman": "I do this job"
 }

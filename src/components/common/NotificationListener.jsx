@@ -10,7 +10,7 @@ import { toast } from 'react-toastify';
 import { useNavigate, useLocation } from 'react-router-dom';
 
 import { useAuth } from '../context/AuthContext';
-import { playDing, playService, playSocial } from '../services/chatSound';
+import { playAlert, playService, playSocial } from '../services/chatSound';
 import { getUserProfile } from '../services/user';
 import { getSocket, registerSocketUser } from '../lib/socket';
 import { registerPush } from '../services/push';
@@ -227,8 +227,11 @@ export default function NotificationListener() {
             // Mutaxassis chaqirish jarayoni — o'z, uzunroq jarangdor ovozi
             playService();
             navigator.vibrate?.([140, 120, 140, 120, 260]);
+          } else if (notif?.type === 'order') {
+            playAlert();
+            navigator.vibrate?.([200, 100, 200]);
           } else {
-            playDing();
+            playService();
             navigator.vibrate?.([200, 100, 200]);
           }
 

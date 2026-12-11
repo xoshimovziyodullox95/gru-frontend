@@ -39,7 +39,7 @@ export function setChatMuted(muted) {
 }
 
 // Haqiqiy ovoz fayllari (push'dagi bilan bir xil): baland va jarangdor. Fayl o'ynamasa — sintez.
-const SAMPLES = { message: '/sounds/zumo_message.wav', social: '/sounds/zumo_social.wav', service: '/sounds/zumo_service.wav' };
+const SAMPLES = { message: '/sounds/zumo_message.wav?v=2', social: '/sounds/zumo_social.wav', service: '/sounds/zumo_service.wav', order: '/sounds/zumo_order.wav' };
 const sampleCache = {};
 function playSample(name) {
   try {
@@ -64,6 +64,12 @@ export function playDing() {
 export function playService() {
   if (isChatMuted()) return;
   playSample('service').then((ok) => { if (!ok) synthBell([1046.5, 1318.5, 1568, 2093], 0.14, 0.32); });
+}
+
+// Buyurtma, reklama va boshqa umumiy bildirishnomalar — chat ovozidan alohida
+export function playAlert() {
+  if (isChatMuted()) return;
+  playSample('order').then((ok) => { if (!ok) synthBell([1318.5, 1568, 2093], 0.12, 0.3); });
 }
 
 // Zaxira: brauzer faylni o'ynata olmasa — qo'ng'iroqcha sintezi

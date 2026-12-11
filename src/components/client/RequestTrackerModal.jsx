@@ -24,6 +24,7 @@ import { serviceLabel, formatSum } from '../utils/i18nHelpers';
 import CancelReasonModal from '../common/CancelReasonModal';
 import useEscapeClose from '../hooks/useEscapeClose';
 import '../../styles/requestTracker.css';
+import { getImageUrl } from '../utils/imageUrl';
 
 // Socket uzilsa ham holat yangilanib tursin
 const POLL_MS = 10000;
@@ -57,7 +58,7 @@ function ProviderAvatar({ provider, size = 44 }) {
       <img referrerPolicy="no-referrer"
         className="rt-avatar"
         style={{ width: size, height: size }}
-        src={provider.image}
+        src={getImageUrl(provider.image)}
         alt=""
         onError={() => setBroken(true)}
       />

@@ -824,3 +824,19 @@
     font-size: 0.8rem;
   }
 }
+/* Yo'nalishda usta yo'q — bo'sh holat */
+.mph-empty {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  gap: 8px; padding: 40px 20px; margin-top: 12px;
+  border-radius: 20px; background: var(--surface); color: var(--textMuted);
+  border: 1px solid rgba(var(--text-rgb), 0.06);
+}
+.mph-empty p { margin: 6px 0 0; font-weight: 800; font-size: 1.02rem; color: var(--text); }
+.mph-empty span { font-size: 0.88rem; max-width: 320px; }
+.mph-empty__actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 14px; }
+.mph-empty__btn {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 18px;
+  border: none; border-radius: 14px; background: var(--cyan); color: var(--on-accent, #fff);
+  font: inherit; font-weight: 800; cursor: pointer;
+}
+.mph-empty__btn--ghost { background: rgba(var(--text-rgb), 0.07); color: var(--text); }
