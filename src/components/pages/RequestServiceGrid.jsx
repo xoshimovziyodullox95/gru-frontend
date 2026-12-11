@@ -97,6 +97,35 @@ function SheetProviders({ slug, onSeeAll }) {
 }
 
 // "Mutaxassis kerakmi?" 1-qadami: tezkor chiplar, jonli kartalar va xizmat haqida pastki oyna
+// Xizmat haqida pastki oyna — ikki yo'l: hamma ustalarga so'rov yoki ustani o'zi tanlash.
+// Mashhur kartalar ham, "Barcha xizmatlar" ro'yxati ham shu oynani ochadi.
+export function ServiceSheet({ slug, label, onClose, onGo, onSeeAll }) {
+  const info = INFO[slug];
+  return createPortal(
+    <div className="svc-sheet-wrap" onClick={onClose}>
+      <div className="svc-sheet" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()} style={{ '--tint': TINT[slug] || '#d9e7ff' }}>
+        <button type="button" className="svc-sheet__x" onClick={onClose} aria-label={T('Yopish')}><X size={20} /></button>
+        <img src={SERVICE_ICONS[slug] || urgent} alt="" />
+        <h3>{label}</h3>
+        {info && <p>{T(info[2])}</p>}
+        {info && (
+          <div className="svc-sheet__meta">
+            <span><Clock size={16} /> {T(info[1])}</span>
+          </div>
+        )}
+        {/* 1-yo'l: tezkor — so'rov shu yo'nalishdagi hamma ustalarga boradi, ular narx taklif qiladi */}
+        <button type="button" className="svc-sheet__go" onClick={() => onGo(slug)}>
+          <Send size={18} /> {T('Hamma ustalarga so‘rov yuborish')} <ArrowRight size={18} />
+        </button>
+        <p className="svc-sheet__hint">{T('Yoki ustani o‘zingiz tanlang — bahosi va sharhlarini ko‘rib, to‘g‘ridan-to‘g‘ri buyurtma bering:')}</p>
+        {/* 2-yo'l: ustani o'zi tanlaydi */}
+        <SheetProviders slug={slug} onSeeAll={() => onSeeAll(slug)} />
+      </div>
+    </div>,
+    document.body
+  );
+}
+
 export default function RequestServiceGrid({ flat, onGo }) {
   const navigate = useNavigate();
   const [sheet, setSheet] = useState(null);
@@ -104,7 +133,6 @@ export default function RequestServiceGrid({ flat, onGo }) {
   const has = (slug) => flat.some((c) => c.slug === slug);
   const popular = POPULAR_SERVICES.filter(has);
   if (!popular.length) return null;
-  const info = sheet && INFO[sheet];
   return (
     <section className="svc-req">
       <div className="svc-chips">
@@ -131,26 +159,14 @@ export default function RequestServiceGrid({ flat, onGo }) {
       </div>
       <h2 className="svc-h">{T('Barcha xizmatlar')}</h2>
 
-      {sheet && createPortal(
-        <div className="svc-sheet-wrap" onClick={() => setSheet(null)}>
-          <div className="svc-sheet" role="dialog" aria-modal="true" onClick={(e) => e.stopPropagation()} style={{ '--tint': TINT[sheet] }}>
-            <button type="button" className="svc-sheet__x" onClick={() => setSheet(null)} aria-label={T('Yopish')}><X size={20} /></button>
-            <img src={SERVICE_ICONS[sheet] || urgent} alt="" />
-            <h3>{label(sheet)}</h3>
-            <p>{T(info[2])}</p>
-            <div className="svc-sheet__meta">
-              <span><Clock size={16} /> {T(info[1])}</span>
-            </div>
-            {/* 1-yo'l: tezkor — so'rov shu yo'nalishdagi hamma ustalarga boradi, ular narx taklif qiladi */}
-            <button type="button" className="svc-sheet__go" onClick={() => { const s = sheet; setSheet(null); onGo(s); }}>
-              <Send size={18} /> {T('Hamma ustalarga so‘rov yuborish')} <ArrowRight size={18} />
-            </button>
-            <p className="svc-sheet__hint">{T('Yoki ustani o‘zingiz tanlang — bahosi va sharhlarini ko‘rib, to‘g‘ridan-to‘g‘ri buyurtma bering:')}</p>
-            {/* 2-yo'l: ustani o'zi tanlaydi */}
-            <SheetProviders slug={sheet} onSeeAll={() => { const s = sheet; setSheet(null); navigate(`/marketplace/services/${s}`); }} />
-          </div>
-        </div>,
-        document.body
+      {sheet && (
+        <ServiceSheet
+          slug={sheet}
+          label={label(sheet)}
+          onClose={() => setSheet(null)}
+          onGo={(slug) => { setSheet(null); onGo(slug); }}
+          onSeeAll={(slug) => { setSheet(null); navigate(`/marketplace/services/${slug}`); }}
+        />
       )}
     </section>
   );

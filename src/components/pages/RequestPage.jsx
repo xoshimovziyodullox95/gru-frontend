@@ -17,7 +17,7 @@ import { createServiceRequest } from '../services/serviceRequests';
 import { getUserProfile } from '../services/user';
 import { getServiceTaxonomyLabel } from '../utils/serviceTaxonomyLabels';
 import { serviceStyle, DIRECTION_STYLE } from '../utils/serviceIcons';
-import RequestServiceGrid from './RequestServiceGrid';
+import RequestServiceGrid, { ServiceSheet } from './RequestServiceGrid';
 import { SERVICE_ICONS } from '../utils/serviceImages';
 
 import '../../styles/request.css';
@@ -44,6 +44,7 @@ export default function RequestPage({ defaultCategory = '' }) {
   /* ============ STATE ============ */
 
   const [step, setStep] = useState(1);
+  const [svcSheet, setSvcSheet] = useState(null); // ro'yxatdan tanlangan xizmat oynasi
   const [taxonomy, setTaxonomy] = useState({});
   const [loading, setLoading] = useState(true);
   const [category, setCategory] = useState(initialCategory);
@@ -312,6 +313,15 @@ export default function RequestPage({ defaultCategory = '' }) {
 
   return (
     <div className={`rq rq--s${step} ${category ? '' : 'rq--nosel'}`}>
+      {svcSheet && (
+        <ServiceSheet
+          slug={svcSheet}
+          label={flat.find((c) => c.slug === svcSheet)?.label || svcSheet}
+          onClose={() => setSvcSheet(null)}
+          onGo={(slug) => { setSvcSheet(null); setCategory(slug); setSearch(''); setStep(2); }}
+          onSeeAll={(slug) => { setSvcSheet(null); navigate(`/marketplace/services/${slug}`); }}
+        />
+      )}
       {/* ============ HEADER ============ */}
 
       <header className="rq-top">
@@ -480,7 +490,7 @@ export default function RequestPage({ defaultCategory = '' }) {
                       <button
                         type="button"
                         className={`rq-row ${on ? 'is-on' : ''}`}
-                        onClick={() => setCategory(c.slug)}
+                        onClick={() => { setCategory(c.slug); setSvcSheet(c.slug); }}
                         aria-pressed={on}
                         style={{ '--svc': color }}
                       >
