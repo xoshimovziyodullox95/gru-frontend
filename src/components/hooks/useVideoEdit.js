@@ -168,15 +168,6 @@ export default function useVideoEdit(ref, rawEdit, dep, opts = {}) {
 
     if (multi) v.loop = false; // ketma-ketlikni o'zimiz aylantiramiz
     if (forceMute) v.muted = true;
-    else if (opts.unmute && soundRef.current !== false && v.muted) {
-      // Muharrir: asl ovoz yoqilgan bo'lsa, <video muted> (avtoplay uchun) ni qaytadan yoqamiz.
-      // Brauzer ovozli ijroni bloklasa, jim holatda davom etamiz.
-      v.muted = false;
-      if (!v.paused) {
-        const p = v.play();
-        if (p && p.catch) p.catch(() => { v.muted = true; v.play().catch(() => {}); });
-      }
-    }
     // birinchi bo'lak boshqa manba bo'lsa (tartib almashgan) — o'shandan boshlaymiz
     if (urlOf(first) !== v.getAttribute('src')) goTo(0, undefined, !v.paused);
     v.addEventListener('loadedmetadata', onMeta);

@@ -52,21 +52,35 @@ export default function VideoEditor({
     clips: clips.map((c) => ({ url: c.url })),
     music: music && edit.music ? { ...edit.music, url: music.url } : null,
   }), [edit, clips, music, sources]);
-  const api = useVideoEdit(videoRef, previewEdit, src, { full: true, soundOn: true, unmute: true, onTime: setTl });
+  const api = useVideoEdit(videoRef, previewEdit, src, { full: true, soundOn: true, onTime: setTl });
 
   const set = (patch) => onChange({ ...edit, ...patch });
   const setSegs = (next) => set({ segs: next });
   const patchSeg = (i, patch) => setSegs(segs.map((g, k) => (k === i ? { ...g, ...patch } : g)));
   const seekTl = (t) => { setTl(t); api.current.seek(t); };
 
+  const [silent, setSilent] = useState(true);
   useEffect(() => {
     const v = videoRef.current;
     if (!v) return undefined;
     const sync = () => setPlaying(!v.paused);
-    v.addEventListener('play', sync); v.addEventListener('pause', sync);
-    return () => { v.removeEventListener('play', sync); v.removeEventListener('pause', sync); };
+    const syncMute = () => setSilent(v.muted);
+    v.addEventListener('play', sync); v.addEventListener('pause', sync); v.addEventListener('volumechange', syncMute);
+    return () => { v.removeEventListener('play', sync); v.removeEventListener('pause', sync); v.removeEventListener('volumechange', syncMute); };
   }, [src]);
-  const togglePlay = () => { const v = videoRef.current; if (!v) return; if (v.paused) v.play().catch(() => {}); else v.pause(); };
+  // Ovozni faqat foydalanuvchi bosganda yoqamiz: iPhone avtoplay videoning ovozini kodda yoqsa, videoni to'xtatib qo'yadi
+  const wantSound = !edit.muted && !edit.music;
+  const enableSound = (v) => {
+    if (!v || !wantSound) return;
+    v.muted = false;
+    setSilent(false);
+    if (v.paused) v.play().catch(() => { v.muted = true; setSilent(true); v.play().catch(() => {}); });
+  };
+  const togglePlay = () => {
+    const v = videoRef.current;
+    if (!v) return;
+    if (v.paused) { enableSound(v); v.play().catch(() => {}); } else v.pause();
+  };
 
   // ---- Bo'lak amallari ----
   const trimSeg = (i, s, e) => {
@@ -239,6 +253,11 @@ export default function VideoEditor({
         <button type="button" className={`ve-full ${full ? 've-full--close' : ''}`} onClick={(e) => { e.stopPropagation(); setFull((f) => !f); }} aria-label={full ? T('Yopish') : T('To‘liq ekran')}>
           {full ? <X size={18} /> : <Maximize2 size={17} />}
         </button>
+        {wantSound && silent && (
+          <button type="button" className="ve-sound" onClick={(e) => { e.stopPropagation(); enableSound(videoRef.current); }} aria-label={T('Ovozni yoqish')}>
+            <VolumeX size={16} /> <span>{T('Ovozni yoqish')}</span>
+          </button>
+        )}
         <button type="button" className="ve-play" onClick={(e) => { e.stopPropagation(); togglePlay(); }} aria-label={T('O‘ynatish')}>
           {playing ? <Pause size={18} /> : <Play size={18} />}
         </button>
@@ -287,7 +306,7 @@ export default function VideoEditor({
             <>
               <div className="ve-trim__row"><span>{T('Klip ovozi')}</span><strong>{Math.round((curSeg.vol ?? 1) * 100)}%</strong></div>
               <input type="range" min={0} max={1} step={0.05} value={curSeg.vol ?? 1} onChange={(e) => patchSeg(segIdx, { vol: Number(e.target.value) })} />
-              <button type="button" className={`ve-switch ${edit.muted || mus ? 'is-on' : ''}`} disabled={Boolean(mus)} onClick={() => set({ muted: !edit.muted })}>
+              <button type="button" className={`ve-switch ${edit.muted || mus ? 'is-on' : ''}`} disabled={Boolean(mus)} onClick={() => { const next = !edit.muted; set({ muted: next }); if (!next) enableSound(videoRef.current); }}>
                 {edit.muted || mus ? <VolumeX size={20} /> : <Volume2 size={20} />}
                 <span>{mus ? T('Asl ovoz musiqa bilan almashtirilgan') : edit.muted ? T('Ovoz o‘chirilgan') : T('Asl ovoz yoqilgan')}</span>
               </button>

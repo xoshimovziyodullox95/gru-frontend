@@ -15,13 +15,16 @@ import { T } from '../utils/T';
 import '../../styles/addVideoSteps.css';
 
 // Server (routes/posts.js) bilan bir xil cheklovlar
-const MAX_VIDEO_SIZE = 50 * 1024 * 1024;
+const MAX_VIDEO_SIZE = 150 * 1024 * 1024;
 const MAX_VIDEO_SECONDS = 90;
 const MAX_TITLE = 80;
 const MAX_DESCRIPTION = 500;
 const FRAME_COUNT = 8;
 const MAX_AUDIO_SIZE = 15 * 1024 * 1024;
-const MAX_TOTAL_SIZE = 130 * 1024 * 1024; // serverdagi umumiy chegara bilan bir xil
+const MAX_TOTAL_SIZE = 220 * 1024 * 1024; // serverdagi umumiy chegara bilan bir xil
+
+// iPhone ba'zan fayl turini bo'sh beradi — kengaytma bo'yicha ham tekshiramiz
+const isVideoFile = (f) => f.type?.startsWith('video/') || /\.(mov|mp4|m4v|webm|3gp)$/i.test(f.name || '');
 
 // Fayl davomiyligini (soniya) aniqlaydi; aniqlab bo'lmasa 0
 function readDuration(url, tag) {
@@ -127,8 +130,8 @@ export default function AddVideoPostForm() {
     const f = e.target.files?.[0];
     e.target.value = '';
     if (!f) return;
-    if (!f.type?.startsWith('video/')) return setError(T('Faqat video fayl yuklash mumkin'));
-    if (f.size > MAX_VIDEO_SIZE) return setError(T('Video hajmi 50 MB dan oshmasligi kerak'));
+    if (!isVideoFile(f)) return setError(T('Faqat video fayl yuklash mumkin'));
+    if (f.size > MAX_VIDEO_SIZE) return setError(T('Video hajmi 150 MB dan oshmasligi kerak'));
     setError('');
     setMeta({ duration: 0, width: 0, height: 0 });
     setCover('');
@@ -149,8 +152,8 @@ export default function AddVideoPostForm() {
   const totalBytes = (file?.size || 0) + clips.reduce((n, c) => n + c.file.size, 0) + (music?.file.size || 0);
 
   const addClip = async (f) => {
-    if (!f.type?.startsWith('video/')) return setError(T('Faqat video fayl yuklash mumkin'));
-    if (f.size > MAX_VIDEO_SIZE) return setError(T('Video hajmi 50 MB dan oshmasligi kerak'));
+    if (!isVideoFile(f)) return setError(T('Faqat video fayl yuklash mumkin'));
+    if (f.size > MAX_VIDEO_SIZE) return setError(T('Video hajmi 150 MB dan oshmasligi kerak'));
     if (clips.length >= MAX_EXTRA_CLIPS) return setError(T('Eng ko‘pi bilan {{n}} ta klip qo‘shish mumkin', { n: MAX_EXTRA_CLIPS + 1 }));
     if (totalBytes + f.size > MAX_TOTAL_SIZE) return setError(T('Fayllar hajmi juda katta. Kichikroq klip tanlang.'));
     setError('');
@@ -325,7 +328,7 @@ export default function AddVideoPostForm() {
               <span className="avs-drop__icon"><UploadCloud size={36} strokeWidth={1.7} /></span>
               <strong>{T('Video tanlang')}</strong>
               <span>{T('Galereyadan video tanlash uchun bosing')}</span>
-              <small>{T('MP4, WebM, MOV · 50 MB gacha · 90 soniyagacha')}</small>
+              <small>{T('MP4, WebM, MOV · 150 MB gacha · 90 soniyagacha')}</small>
             </button>
           ) : (
             <>
