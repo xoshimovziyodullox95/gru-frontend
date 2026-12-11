@@ -1301,3 +1301,8 @@ main .media-upload-area .remove-media {
   position: absolute; top: 4px; right: 4px; width: 22px; height: 22px;
   border: 0; border-radius: 50%; background: rgba(0, 0, 0, 0.6); color: #fff; cursor: pointer;
 }
+
+/* Telefon: .mkt-content 16px chekka beradi — ikki marta bo'lmasin */
+@media (max-width: 1099px) {
+  .mkt-content > .bp-page { padding-left: 0; padding-right: 0; }
+}

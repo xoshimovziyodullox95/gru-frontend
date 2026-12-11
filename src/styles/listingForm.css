@@ -368,3 +368,11 @@
     top: 84px;
   }
 }
+
+/* Telefon/planshet: .mkt-content allaqachon 16px chekka beradi — ikki marta bo'lmasin */
+@media (max-width: 1099px) {
+  .mkt-content > .lf-page { padding-left: 0; padding-right: 0; }
+}
+@media (max-width: 480px) {
+  .lf-section { padding: 14px; border-radius: 18px; }
+}
