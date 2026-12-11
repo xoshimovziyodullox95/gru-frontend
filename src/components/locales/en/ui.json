@@ -1899,5 +1899,9 @@
   "Internetni tekshirib, qayta urinib ko‘ring": "Check your connection and try again",
   "So‘rov qoldiring — usta paydo bo‘lishi bilan sizga taklif yuboradi": "Leave a request — a specialist will send you an offer as soon as one joins",
   "So‘rov qoldirish": "Leave a request",
-  "Men shu ishni qilaman": "I do this job"
+  "Men shu ishni qilaman": "I do this job",
+  "Internet yo‘q — ulanguncha Zumik bilan kosmosni himoya qiling": "No internet — defend space with Zumik while you wait",
+  "Zumikni barmog‘ingiz bilan suring — u o‘zi otadi. Raketa va samolyotlarni urib tushiring, ular pastdagi hududga o‘tib ketmasin!": "Move Zumik with your finger — he fires on his own. Shoot down rockets and planes before they reach the bottom zone!",
+  "Bu safar: {{n}} ochko": "This time: {{n}} points",
+  "Jami ochko": "Total points"
 }

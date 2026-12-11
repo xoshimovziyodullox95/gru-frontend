@@ -39,6 +39,12 @@ export default function ZumoBot({ angle = null, size = 72, className = '', talki
         {/* chap qo'l — doim pastda */}
         <rect x="14" y="54" width="6" height="15" rx="3" fill={fill} transform="rotate(18 17 55)" />
 
+        {/* oyoqlar */}
+        <rect x="28.5" y="67" width="7" height="10" rx="3.5" fill={fill} />
+        <rect x="44.5" y="67" width="7" height="10" rx="3.5" fill={fill} />
+        <ellipse cx="31" cy="77.2" rx="5.6" ry="2.6" fill="#0A5BD8" />
+        <ellipse cx="49" cy="77.2" rx="5.6" ry="2.6" fill="#0A5BD8" />
+
         {/* tana */}
         <rect x="23" y="51" width="34" height="21" rx="9" fill={fill} />
         <path d="M34 58h12l-11 8h12" fill="none" stroke="#1D202C" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
@@ -121,16 +127,21 @@ export default function ZumoBot({ angle = null, size = 72, className = '', talki
           </g>
         )}
 
-        {/* o'ng qo'l — ishora qiluvchi (yelka: 58,58) */}
+        {/* o'ng qo'l — tinch holatda chap qo'lning ko'zgudagi aksi (barmoqsiz) */}
+        {still && !pointing ? (
+          <rect x="60" y="54" width="6" height="15" rx="3" fill={fill} transform="rotate(-18 63 55)" />
+        ) : (
         <g
           className={`zumo-bot__arm ${pointing || still ? '' : 'zumo-bot__arm--wave'}`}
           style={pointing ? { transform: `rotate(${angle}deg)` } : still ? { transform: 'rotate(75deg)' } : undefined}
         >
           <rect x="56" y="55.3" width="21" height="5.4" rx="2.7" fill={fill} />
           <circle cx="79" cy="58" r="5.2" fill="#e8fbff" stroke="#0A5BD8" strokeWidth="1.4" />
-          <rect x="82" y="56.5" width="8" height="3" rx="1.5" fill="#e8fbff" stroke="#0A5BD8" strokeWidth="1" />
+          {/* ko'rsatkich barmoq — faqat biror narsani ko'rsatayotganda (silkitganda emas) */}
+          {pointing && <rect x="82" y="56.5" width="8" height="3" rx="1.5" fill="#e8fbff" stroke="#0A5BD8" strokeWidth="1" />}
         </g>
-        <circle cx="58" cy="58" r="3.4" fill="#0A5BD8" />
+        )}
+        {!(still && !pointing) && <circle cx="58" cy="58" r="3.4" fill="#0A5BD8" />}
       </g>
     </svg>
   );

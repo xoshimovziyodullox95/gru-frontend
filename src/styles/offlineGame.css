@@ -52,3 +52,47 @@
 .og-coin--hud { width: 22px; height: 22px; }
 .og-coin--hud::after { font-size: 12px; }
 .og-bot { position: absolute; left: 0; bottom: .4rem; width: 64px; height: 64px; will-change: transform; }
+
+/* ============ Kosmos rejimi ============ */
+.og-root { background: radial-gradient(120% 70% at 50% 0%, #1a1f5e 0%, #0b0f33 50%, #03040f 100%); }
+.og-space { margin-top: .4rem; }
+.og-stars {
+  position: absolute; inset: -100% 0 0; pointer-events: none; opacity: .9;
+  background-image:
+    radial-gradient(1.6px 1.6px at 20px 30px, #fff 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 120px 80px, #cfe3ff 50%, transparent 51%),
+    radial-gradient(1.8px 1.8px at 200px 150px, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 60px 190px, #fff 50%, transparent 51%),
+    radial-gradient(1.4px 1.4px at 260px 40px, #ffe9a8 50%, transparent 51%);
+  background-size: 300px 220px;
+  animation: og-stars 6s linear infinite;
+}
+.og-stars--far { opacity: .45; background-size: 180px 140px; animation-duration: 12s; }
+@keyframes og-stars { to { transform: translateY(50%); } }
+
+/* Zumik hududi — dushman bu chiziqdan o'tsa yurak ketadi */
+.og-zone {
+  position: absolute; left: 0; right: 0; bottom: 0; pointer-events: none;
+  border-top: 2px dashed rgba(52, 245, 160, .65);
+  background: linear-gradient(to top, rgba(52, 245, 160, .14), rgba(52, 245, 160, 0));
+}
+.og-space.is-hit .og-zone { border-top-color: #ff4d6d; background: linear-gradient(to top, rgba(255, 77, 109, .3), rgba(255, 77, 109, 0)); }
+.og-space.is-hit { animation: og-shake .3s; }
+@keyframes og-shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+.og-shot {
+  position: absolute; left: 0; top: 0; width: 4px; height: 18px; border-radius: 3px; will-change: transform;
+  background: linear-gradient(#ffffff, #7ff3ff 40%, #1aa7ff);
+  box-shadow: 0 0 8px #3fe6ff, 0 0 14px rgba(63, 230, 255, .6);
+}
+.og-enemy { position: absolute; left: 0; top: 0; will-change: transform; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .5)); }
+.og-enemy.is-hurt { filter: brightness(2.2) drop-shadow(0 0 6px #fff); }
+.og-flame { animation: og-flame .12s infinite alternate; transform-origin: 15px 10px; }
+@keyframes og-flame { to { transform: scaleY(.6); } }
+.og-boom {
+  position: absolute; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, #fff 0%, #ffd84d 25%, #ff7a2f 50%, rgba(255, 60, 60, 0) 72%);
+  animation: og-boom .45s ease-out forwards;
+}
+@keyframes og-boom { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+.og-space .og-bot { z-index: 1; filter: drop-shadow(0 0 10px rgba(63, 230, 255, .55)); }

@@ -1902,5 +1902,9 @@
   "Internetni tekshirib, qayta urinib ko‘ring": "Проверьте интернет и попробуйте снова",
   "So‘rov qoldiring — usta paydo bo‘lishi bilan sizga taklif yuboradi": "Оставьте заявку — мастер пришлёт предложение, как только появится",
   "So‘rov qoldirish": "Оставить заявку",
-  "Men shu ishni qilaman": "Я делаю эту работу"
+  "Men shu ishni qilaman": "Я делаю эту работу",
+  "Internet yo‘q — ulanguncha Zumik bilan kosmosni himoya qiling": "Нет интернета — пока ждём, защитите космос вместе с Зумиком",
+  "Zumikni barmog‘ingiz bilan suring — u o‘zi otadi. Raketa va samolyotlarni urib tushiring, ular pastdagi hududga o‘tib ketmasin!": "Двигайте Зумика пальцем — он стреляет сам. Сбивайте ракеты и самолёты, не пускайте их в нижнюю зону!",
+  "Bu safar: {{n}} ochko": "В этот раз: {{n}} очков",
+  "Jami ochko": "Всего очков"
 }
