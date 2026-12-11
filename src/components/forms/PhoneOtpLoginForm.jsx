@@ -7,7 +7,12 @@ import { getUserProfile } from '../services/user';
 import { supabase } from '../lib/supabase';
 import '../../styles/phoneOtpLogin.css';
 
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { T } from '../utils/T';
+
+// Android: SMS kelganda tizim "kodni o'qisinmi?" deb so'raydi va kod o'zi yoziladi
+const SmsCode = registerPlugin('SmsCode');
+const IS_ANDROID = Capacitor.getPlatform() === 'android';
 const OTP_LENGTH = 6;
 const RESEND_SECONDS = 60;
 
@@ -48,12 +53,29 @@ export default function PhoneOtpLoginForm() {
     return () => window.clearTimeout(timer);
   }, [cooldown]);
 
+  const verifyRef = useRef(null);
+  useEffect(() => () => { if (IS_ANDROID) SmsCode.stop().catch(() => {}); }, []);
+
+  // Kod so'rashdan oldin tinglay boshlaymiz (SMS 5 daqiqa ichida kelsa ushlanadi)
+  const listenForSms = () => {
+    if (!IS_ANDROID) return;
+    SmsCode.start()
+      .then((result) => {
+        const code = String(result?.code || '');
+        if (!/^\d{6}$/.test(code)) return;
+        setOtp(code.split(''));
+        verifyRef.current?.(code);
+      })
+      .catch(() => {});
+  };
+
   const requestCode = async (isResend = false) => {
     if (!completePhone || requestInFlight.current) return;
     requestInFlight.current = true;
     setLoading(true);
     setError('');
 
+    listenForSms();
     try {
       const { error: requestError } = await sendPhoneLoginCode(phone);
       if (requestError) throw requestError;
@@ -106,6 +128,8 @@ export default function PhoneOtpLoginForm() {
       requestInFlight.current = false;
     }
   };
+
+  useEffect(() => { verifyRef.current = verifyCode; });
 
   const updateCode = (index, value) => {
     const onlyDigits = value.replace(/\D/g, '');

@@ -12,6 +12,7 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(LaunchPlugin.class);
         registerPlugin(BackgroundPlugin.class);
         registerPlugin(DownloadPlugin.class);
+        registerPlugin(SmsCodePlugin.class);
         super.onCreate(savedInstanceState);
         OrderAlertChannel.ensure(this);
         SocialChannel.ensure(this);
