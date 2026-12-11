@@ -1882,5 +1882,19 @@
   "Aylanib chiqish": "Вращение",
   "Xiralashib chiqish": "В размытие",
   "Yopilib chiqish": "Закрытие",
-  "Tushib chiqish": "Падение"
+  "Tushib chiqish": "Падение",
+  "Zumik bilan o‘yin": "Игра с Зумиком",
+  "Internet qaytdi!": "Интернет вернулся!",
+  "Internet yo‘q — ulanguncha Zumik bilan tanga tering": "Нет интернета — пока ждёте, собирайте монеты с Зумиком",
+  "Ilovaga qaytish": "Вернуться в приложение",
+  "Zumik bilan o‘ynaymizmi?": "Сыграем с Зумиком?",
+  "Internet uzildi": "Интернет пропал",
+  "Barmog‘ingiz bilan Zumikni suring: tangalarni tering, “Wi-Fi yo‘q” bulutlaridan qoching.": "Двигайте Зумика пальцем: собирайте монеты и уворачивайтесь от облаков «Нет Wi-Fi».",
+  "O‘yin tugadi": "Игра окончена",
+  "Bu safar: {{n}} tanga": "В этот раз: {{n}} монет",
+  "Yangi rekord!": "Новый рекорд!",
+  "Rekord": "Рекорд",
+  "Jami tangalar": "Всего монет",
+  "Qayta o‘ynash": "Играть снова",
+  "O‘ynash": "Играть"
 }

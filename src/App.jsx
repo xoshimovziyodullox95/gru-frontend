@@ -27,6 +27,7 @@ import SafetySheet from './components/common/SafetySheet';
 import { PREMIUM_ENABLED } from './components/utils/platform';
 import ActiveOrderBar from './components/common/ActiveOrderBar';
 import NotificationListener from './components/common/NotificationListener';
+import OfflineGame from './components/common/OfflineGame';
 import ZumoGuide from './components/common/ZumoGuide.jsx';
 import ProtectedRoute from './components/common/ProtectedRoute.jsx';
 import ScrollToTop from './components/common/ScrollToTop';
@@ -513,6 +514,7 @@ function App() {
               <ZumoGuide />
               {/* Bo'limlardagi Zumik maslahatlari (ZumikPageTips) hozircha o'chirilgan — aralashib qolayotgan edi */}
               <GlobalAIChat />
+              <OfflineGame />
             </BrowserRouter>
 
             <Toaster position="top-center" toastOptions={{ duration: 3500, className: 'gru-hot-toast', style: { borderRadius: 16, fontWeight: 600, fontSize: 14, padding: '12px 16px', background: 'var(--card, #141c30)', color: 'var(--text, #fff)', border: '1px solid rgba(128,150,190,0.25)', boxShadow: '0 14px 34px rgba(0,0,0,0.28)' }, success: { iconTheme: { primary: '#22c55e', secondary: '#fff' } }, error: { iconTheme: { primary: '#ef4444', secondary: '#fff' } } }} containerStyle={{ top: 'calc(12px + env(safe-area-inset-top))' }} />
