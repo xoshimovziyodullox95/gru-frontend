@@ -204,3 +204,27 @@
 .rq-trust li:nth-child(2) { animation-delay: .08s; } .rq-trust li:nth-child(3) { animation-delay: .16s; }
 .rq-trust b { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: #1573FF; color: #fff; font-size: .8rem; }
 @media (min-width: 768px) { .mkt-content > .rq .rq-foot { padding-bottom: 10px !important; } }
+
+/* ===== Xizmat oynasi: ikki yo'l — hamma ustalarga so'rov yoki ustani o'zi tanlash ===== */
+.svc-sheet { max-height: 92dvh; overflow-y: auto; overscroll-behavior: contain; }
+.svc-sheet__hint { margin: 1rem auto .55rem !important; font-size: .84rem !important; font-weight: 600; }
+.svc-pros { display: flex; flex-direction: column; gap: .5rem; text-align: left; }
+.svc-pros__head { display: flex; align-items: center; justify-content: space-between; font-size: .88rem; }
+.svc-pros__head button { display: inline-flex; align-items: center; gap: .15rem; border: 0; background: none; color: #1573FF; font-weight: 800; font-size: .85rem; cursor: pointer; }
+.svc-pro {
+  display: flex; align-items: center; gap: .7rem; width: 100%; padding: .6rem .7rem; border: 0; border-radius: 1rem;
+  background: rgba(255, 255, 255, .88); color: #0f172a; text-align: left; cursor: pointer; font: inherit;
+  box-shadow: 0 2px 8px rgba(31, 58, 102, .08);
+}
+.svc-pro:active { transform: scale(.98); }
+.svc-sheet .svc-pro img { width: 48px; height: 48px; margin: 0; border-radius: 12px; object-fit: cover; animation: none; filter: none; flex-shrink: 0; background: #e8eef9; }
+.svc-pro__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: .1rem; }
+.svc-pro__body b { display: flex; align-items: center; gap: .25rem; font-size: .92rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.svc-pro__body b svg { color: #1573FF; flex-shrink: 0; }
+.svc-pro__body small { display: flex; align-items: center; gap: .2rem; color: #475569; font-size: .78rem; flex-wrap: wrap; }
+.svc-pro__body small svg { color: #f5a524; fill: #f5a524; }
+.svc-pro__body em { font-style: normal; font-size: .78rem; font-weight: 700; color: #0A5BD8; }
+.svc-pro > svg { color: #94a3b8; flex-shrink: 0; }
+.svc-pro--skel { height: 68px; background: linear-gradient(90deg, rgba(255,255,255,.6), rgba(255,255,255,.95), rgba(255,255,255,.6)); background-size: 200% 100%; animation: svcSkel 1.1s linear infinite; }
+@keyframes svcSkel { to { background-position: -200% 0; } }
+.svc-pros__empty { margin: 0 !important; padding: .8rem; border-radius: 1rem; background: rgba(255, 255, 255, .7); font-size: .84rem !important; }

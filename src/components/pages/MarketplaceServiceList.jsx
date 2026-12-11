@@ -66,11 +66,18 @@ export default function MarketplaceServiceList() {
           </div>
         </div>
       ) : (
+        <>
+        {/* Tezkor yo'l: ustani tanlamasdan hamma ustalarga so'rov — ular o'zi narx taklif qiladi */}
+        <button type="button" className="mph-quick" onClick={() => navigate(`/request?category=${encodeURIComponent(slug)}`)}>
+          <Send size={18} />
+          <span><b>{T('Hamma ustalarga so‘rov yuborish')}</b><small>{T('Muammoni yozing — ustalar narx taklif qiladi, siz tanlaysiz')}</small></span>
+        </button>
         <div className="uc-grid">
           {state.items.map(s => (
             <ServiceProviderCard key={s._id} id={s._id} name={s.name} company={s.company} image={s.image} price_range={s.price_range} description={s.description} />
           ))}
         </div>
+        </>
       )}
     </div>
   );

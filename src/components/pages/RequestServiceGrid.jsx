@@ -1,7 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ArrowRight, Clock, X } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { ArrowRight, ChevronRight, Clock, Send, Star, X } from 'lucide-react';
 import { T } from '../utils/T';
+import { getServiceProviders } from '../services/serviceProviders';
+import { getImageUrl } from '../utils/imageUrl';
 import { SERVICE_ICONS, POPULAR_SERVICES } from '../utils/serviceImages';
 import urgent from '../../assets/svc/urgent.webp';
 import '../../styles/serviceCats.css';
@@ -29,8 +32,73 @@ const QUICK = [
   ['maishiy-texnika', 'Kir mashina ishlamayapti', 'Kir yuvish mashinasi ishlamayapti'],
 ];
 
+const avgRating = (p) => {
+  const r = Array.isArray(p.ratings) ? p.ratings : [];
+  return r.length ? r.reduce((a, x) => a + Number(x.value || 0), 0) / r.length : 0;
+};
+
+// Xizmat oynasidagi ustalar ro'yxati: e'loni, bahosi, sharhlari — bosilsa usta sahifasi
+function SheetProviders({ slug, onSeeAll }) {
+  const navigate = useNavigate();
+  const [state, setState] = useState({ slug: null, list: [] });
+  const loading = state.slug !== slug;
+  useEffect(() => {
+    let alive = true;
+    getServiceProviders({ category: slug, limit: 50 })
+      .then((res) => {
+        const arr = Array.isArray(res.data) ? res.data : res.data?.providers || [];
+        // Eng yaxshilari tepada: baho x sharhlar soni, keyin bajarilgan ishlar
+        arr.sort((a, b) => (avgRating(b) * Math.log2(2 + (b.ratings?.length || 0)) + (b.completedJobs || 0) * 0.05)
+          - (avgRating(a) * Math.log2(2 + (a.ratings?.length || 0)) + (a.completedJobs || 0) * 0.05));
+        if (alive) setState({ slug, list: arr });
+      })
+      .catch(() => { if (alive) setState({ slug, list: [] }); });
+    return () => { alive = false; };
+  }, [slug]);
+
+  if (loading) {
+    return (
+      <div className="svc-pros">
+        {[0, 1].map((i) => <div key={i} className="svc-pro svc-pro--skel" />)}
+      </div>
+    );
+  }
+  if (!state.list.length) {
+    return <p className="svc-pros__empty">{T('Bu yo‘nalishda hozircha usta yo‘q — so‘rov qoldiring, usta paydo bo‘lishi bilan taklif yuboradi.')}</p>;
+  }
+  return (
+    <div className="svc-pros">
+      <div className="svc-pros__head">
+        <b>{T('Ustalar')} · {state.list.length}</b>
+        {state.list.length > 3 && <button type="button" onClick={onSeeAll}>{T('Hammasi')} <ChevronRight size={15} /></button>}
+      </div>
+      {state.list.slice(0, 3).map((p) => {
+        const avg = avgRating(p);
+        const count = p.ratings?.length || 0;
+        const reviews = p.comments?.length || 0;
+        return (
+          <button key={p._id} type="button" className="svc-pro" onClick={() => navigate(`/service-provider/${p._id}`)}>
+            <img src={getImageUrl(p.image)} alt="" loading="lazy" onError={(e) => { e.currentTarget.src = '/images/zumo-placeholder.svg'; }} />
+            <span className="svc-pro__body">
+              <b>{p.company ? `${p.name} · ${p.company}` : p.name}</b>
+              <small>
+                {count ? <><Star size={12} /> {avg.toFixed(1)} ({count})</> : T('Yangi usta')}
+                {reviews ? ` · ${T('{{n}} sharh', { n: reviews })}` : ''}
+                {p.completedJobs ? ` · ${T('{{n}} ta ish', { n: p.completedJobs })}` : ''}
+              </small>
+              {p.price_range && <em>{p.price_range}</em>}
+            </span>
+            <ChevronRight size={18} />
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 // "Mutaxassis kerakmi?" 1-qadami: tezkor chiplar, jonli kartalar va xizmat haqida pastki oyna
 export default function RequestServiceGrid({ flat, onGo }) {
+  const navigate = useNavigate();
   const [sheet, setSheet] = useState(null);
   const label = (slug) => flat.find((c) => c.slug === slug)?.label || slug;
   const has = (slug) => flat.some((c) => c.slug === slug);
@@ -73,9 +141,13 @@ export default function RequestServiceGrid({ flat, onGo }) {
             <div className="svc-sheet__meta">
               <span><Clock size={16} /> {T(info[1])}</span>
             </div>
+            {/* 1-yo'l: tezkor — so'rov shu yo'nalishdagi hamma ustalarga boradi, ular narx taklif qiladi */}
             <button type="button" className="svc-sheet__go" onClick={() => { const s = sheet; setSheet(null); onGo(s); }}>
-              {T('Davom etish')} <ArrowRight size={18} />
+              <Send size={18} /> {T('Hamma ustalarga so‘rov yuborish')} <ArrowRight size={18} />
             </button>
+            <p className="svc-sheet__hint">{T('Yoki ustani o‘zingiz tanlang — bahosi va sharhlarini ko‘rib, to‘g‘ridan-to‘g‘ri buyurtma bering:')}</p>
+            {/* 2-yo'l: ustani o'zi tanlaydi */}
+            <SheetProviders slug={sheet} onSeeAll={() => { const s = sheet; setSheet(null); navigate(`/marketplace/services/${s}`); }} />
           </div>
         </div>,
         document.body

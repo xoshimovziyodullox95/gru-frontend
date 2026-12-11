@@ -1903,5 +1903,13 @@
   "Internet yo‘q — ulanguncha Zumik bilan kosmosni himoya qiling": "No internet — defend space with Zumik while you wait",
   "Zumikni barmog‘ingiz bilan suring — u o‘zi otadi. Raketa va samolyotlarni urib tushiring, ular pastdagi hududga o‘tib ketmasin!": "Move Zumik with your finger — he fires on his own. Shoot down rockets and planes before they reach the bottom zone!",
   "Bu safar: {{n}} ochko": "This time: {{n}} points",
-  "Jami ochko": "Total points"
+  "Jami ochko": "Total points",
+  "Bu yo‘nalishda hozircha usta yo‘q — so‘rov qoldiring, usta paydo bo‘lishi bilan taklif yuboradi.": "No specialists here yet — leave a request and one will send you an offer as soon as they join.",
+  "Ustalar": "Specialists",
+  "Yangi usta": "New specialist",
+  "{{n}} sharh": "{{n}} reviews",
+  "{{n}} ta ish": "{{n}} jobs",
+  "Hamma ustalarga so‘rov yuborish": "Send a request to all specialists",
+  "Yoki ustani o‘zingiz tanlang — bahosi va sharhlarini ko‘rib, to‘g‘ridan-to‘g‘ri buyurtma bering:": "Or pick a specialist yourself — check ratings and reviews and order directly:",
+  "Muammoni yozing — ustalar narx taklif qiladi, siz tanlaysiz": "Describe the job — specialists send prices, you choose"
 }
