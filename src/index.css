@@ -248,7 +248,8 @@ body:not(.no-global-navbar-offset) .pf-top { position: relative; }
   background: var(--bg); border-bottom: 1px solid rgba(var(--text-rgb), 0.08);
   display: grid !important; grid-template-columns: 40px 1fr 40px; align-items: center;
 }
-.mp-mobile-filter-header h3 { text-align: center; }
+.mp-mobile-filter-header h3 { grid-column: 2; text-align: center; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mp-mobile-filter-header > button { grid-column: 3; justify-self: end; }
 .mp-mobile-filter-header button {
   display: grid; place-items: center; width: 40px; height: 40px; padding: 0 !important;
   border-radius: 50%; background: rgba(var(--text-rgb), 0.06) !important; color: var(--text) !important;

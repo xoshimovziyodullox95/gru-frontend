@@ -134,6 +134,9 @@ function VideoPlayer({ src, poster, edit }) {
 function CommentItem({ comment, onReply }) {
   const [showReplyForm, setShowReplyForm] = useState(false);
   const [replyText, setReplyText] = useState('');
+  const navigate = useNavigate();
+  const idOf = (u) => (u && typeof u === 'object' ? u._id || u.id : u) || null;
+  const openUser = (u) => { const id = idOf(u); if (id) navigate(`/profile/${id}`); };
 
   const submitReply = (e) => {
     e.preventDefault();
@@ -150,6 +153,8 @@ function CommentItem({ comment, onReply }) {
         src={comment.userId?.avatar_url || AVATAR_PLACEHOLDER}
         alt=""
         className="pd-comment__avatar"
+        style={{ cursor: 'pointer' }}
+        onClick={() => openUser(comment.userId)}
         onError={(e) => {
           e.currentTarget.src = AVATAR_PLACEHOLDER;
         }}
@@ -157,7 +162,7 @@ function CommentItem({ comment, onReply }) {
 
       <div className="pd-comment__body">
         <div className="pd-comment__head">
-          <strong>
+          <strong style={{ cursor: 'pointer' }} onClick={() => openUser(comment.userId)}>
             {comment.userId?.fullName ||
               comment.userId?.email ||
               T('Foydalanuvchi')}
@@ -182,12 +187,14 @@ function CommentItem({ comment, onReply }) {
               src={reply.userId?.avatar_url || AVATAR_PLACEHOLDER}
               alt=""
               className="pd-reply__avatar"
+              style={{ cursor: 'pointer' }}
+              onClick={() => openUser(reply.userId)}
               onError={(e) => {
                 e.currentTarget.src = AVATAR_PLACEHOLDER;
               }}
             />
             <div>
-              <strong>
+              <strong style={{ cursor: 'pointer' }} onClick={() => openUser(reply.userId)}>
                 {reply.userId?.fullName ||
                   reply.userId?.email ||
                   T('Foydalanuvchi')}

@@ -1719,12 +1719,12 @@ export default function ChatPage() {
                   <ArrowLeft size={20} />
                 </button>
 
-                <div className="tg-avatar tg-avatar--sm">
+                <div className="tg-avatar tg-avatar--sm" style={{ cursor: 'pointer' }} onClick={() => activeChat.userId && navigate(`/profile/${activeChat.userId}`)}>
                   <ChatAvatar src={activeChat.avatar} name={activeChat.fullName} />
                   {activeIsOnline && <span className="tg-online-dot" />}
                 </div>
 
-                <div className="tg-header__info">
+                <div className="tg-header__info" style={{ cursor: 'pointer' }} onClick={() => activeChat.userId && navigate(`/profile/${activeChat.userId}`)}>
                   <div className="tg-header__name">{activeChat.fullName}</div>
                   <div className={`tg-header__status ${activeIsOnline ? 'online' : ''}`}>
                     {typingUsers[activeChat.userId] ? (

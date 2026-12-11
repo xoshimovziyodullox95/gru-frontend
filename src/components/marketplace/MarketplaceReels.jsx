@@ -18,6 +18,8 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 
 import {
+  ChevronDown,
+  ChevronUp,
   Clapperboard,
   Eye,
   Heart,
@@ -555,6 +557,7 @@ function ReelViewer({
   t,
 }) {
   const navigate = useNavigate();
+  const openUser = (id) => { if (id) navigate(`/profile/${id}`); };
   const reel = reels[index];
 
   const commentsListRef = useRef(null);
@@ -812,6 +815,13 @@ function ReelViewer({
         <X size={22} />
       </button>
 
+      <button type="button" className="reel-modal-nav reel-modal-nav--up reel-desk-only" onClick={(e) => { e.stopPropagation(); onNavigateIndex(-1); }} aria-label={T('Oldingi')}>
+        <ChevronUp size={24} />
+      </button>
+      <button type="button" className="reel-modal-nav reel-modal-nav--down reel-desk-only" onClick={(e) => { e.stopPropagation(); onNavigateIndex(1); }} aria-label={T('Keyingi')}>
+        <ChevronDown size={24} />
+      </button>
+
       <div
         ref={trackRef}
         className="reel-track"
@@ -1010,9 +1020,11 @@ function ReelViewer({
                         src={comment.avatarUrl || AVATAR_PLACEHOLDER}
                         alt=""
                         onError={handleAvatarError}
+                        onClick={() => openUser(comment.userId)}
+                        style={comment.userId ? { cursor: 'pointer' } : undefined}
                       />
                       <div className="reel-comment__body">
-                        <strong>
+                        <strong onClick={() => openUser(comment.userId)} style={comment.userId ? { cursor: 'pointer' } : undefined}>
                           {comment.userName || T('Foydalanuvchi')}
                         </strong>
                         <p>{comment.text}</p>
@@ -1045,9 +1057,11 @@ function ReelViewer({
                           src={reply.avatarUrl || AVATAR_PLACEHOLDER}
                           alt=""
                           onError={handleAvatarError}
+                          onClick={() => openUser(reply.userId)}
+                          style={reply.userId ? { cursor: 'pointer' } : undefined}
                         />
                         <div className="reel-comment__body">
-                          <strong>
+                          <strong onClick={() => openUser(reply.userId)} style={reply.userId ? { cursor: 'pointer' } : undefined}>
                             {reply.userName || T('Foydalanuvchi')}
                           </strong>
                           <p>{reply.text}</p>

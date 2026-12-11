@@ -96,6 +96,7 @@ function formatComments(comments) {
 
     return {
       id: entry?._id || entry?.id || fallbackId,
+      userId: entry?.userId?._id || entry?.userId?.id || (typeof entry?.userId === 'string' ? entry.userId : null),
       userName: name,
       avatarUrl:
         entry?.userId?.avatar_url ||

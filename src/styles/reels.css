@@ -1917,3 +1917,32 @@ iframe.reel-modal-video {
 }
 .reel-video-failed span { font-weight: 800; font-size: 1.05rem; }
 .reel-video-failed small { opacity: 0.7; font-size: 0.85rem; }
+
+/* ============================================================
+   KOMPYUTER (YouTube Shorts uslubi): tugmalar video yonida, o'tish strelkalari o'ngda
+   ============================================================ */
+@media (min-width: 901px) and (hover: hover) {
+  .reel-track,
+  .reel-track > .reel-modal-player,
+  .reel-modal-player { overflow: visible; }
+  .reel-modal-player .reel-modal-video,
+  .reel-peek--current { border-radius: 14px; overflow: hidden; }
+  .reel-actions {
+    right: -78px;
+    bottom: 28px;
+    gap: 14px;
+  }
+  .reel-action__icon {
+    background: rgba(255, 255, 255, 0.1);
+  }
+  .reel-action:hover .reel-action__icon { background: rgba(255, 255, 255, 0.2); }
+  .reel-modal-nav {
+    left: calc(50% + 330px);
+    width: 48px;
+    height: 48px;
+  }
+  .reel-modal-nav--up { top: calc(50% - 58px); }
+  .reel-modal-nav--down { top: calc(50% + 10px); bottom: auto; }
+}
+.reel-desk-only { display: none !important; }
+@media (min-width: 901px) and (hover: hover) { .reel-desk-only { display: flex !important; } }
