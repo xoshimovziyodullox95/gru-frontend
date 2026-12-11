@@ -13,7 +13,7 @@ import android.os.Build;
  * Ovoz o'zgarsa ID yangilanadi (backend ham shu ID'ga yuboradi).
  */
 final class MessageChannel {
-    static final String ID = "zumo_message_v1";
+    static final String ID = "zumo_message_v2";
     private static final long[] VIBRATION = { 0, 90, 70, 90 };
 
     private MessageChannel() {}
@@ -21,7 +21,9 @@ final class MessageChannel {
     static void ensure(Context context) {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
         NotificationManager manager = context.getSystemService(NotificationManager.class);
-        if (manager == null || manager.getNotificationChannel(ID) != null) return;
+        if (manager == null) return;
+        manager.deleteNotificationChannel("zumo_message_v1"); // eski ovozli kanal
+        if (manager.getNotificationChannel(ID) != null) return;
 
         Uri sound = Uri.parse(ContentResolver.SCHEME_ANDROID_RESOURCE + "://" + context.getPackageName() + "/" + R.raw.zumo_message);
         AudioAttributes attributes = new AudioAttributes.Builder()
