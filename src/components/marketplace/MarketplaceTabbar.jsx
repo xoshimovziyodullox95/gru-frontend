@@ -15,6 +15,7 @@ import { getUnreadCount as getChatUnreadCount } from '../services/chat';
 import { getImageUrl } from '../utils/imageUrl';
 import { goHomeRoot } from '../utils/homeRoot';
 import '../../styles/marketplaceLayout.css';
+import '../../styles/liquidGlass.css';
 
 const formatBadge = (n) => (n > 99 ? '99+' : n);
 
@@ -89,6 +90,18 @@ export default function MarketplaceTabbar({ homePath = '/marketplace', floating 
 
   const homeActive = location.pathname === homePath;
 
+  // iPhone Liquid Glass: faol bo'lim ostidagi suyuq "linza" qaysi tabda turishi
+  const routeIdx = homeActive ? 0
+    : isActive('/cart') ? 1
+    : isActive('/chat') ? 3
+    : isActive('/marketplace/profile') ? 4
+    : -1;
+  const [pressIdx, setPressIdx] = useState(null);
+  useEffect(() => { setPressIdx(null); }, [location.pathname]);
+  const lensIdx = pressIdx ?? routeIdx;
+  // Bosilgan zahoti linza siljiydi; o'tish bo'lmasa (bekor qilinsa) joyiga qaytadi
+  const lensPress = (i) => () => { setPressIdx(i); setTimeout(() => setPressIdx(null), 900); };
+
   // Instagram/YouTube kabi: tablar orasida yurish tarixni to'ldirmaydi — istalgan tabdan
   // "orqaga" Bosh sahifaga qaytaradi. Bosh sahifadan ochilgan tab buni history state'da eslab qoladi.
   const TAB_ROOTS = [homePath, '/cart', '/chat', '/marketplace/profile', '/profile'];
@@ -122,10 +135,16 @@ export default function MarketplaceTabbar({ homePath = '/marketplace', floating 
   return (
     <>
       <nav className={`mkt-tabbar ${floating ? 'mkt-tabbar--floating' : ''}`}>
+        {lensIdx >= 0 && (
+          <span className="mkt-tab-lens" style={{ '--lens-i': lensIdx }} aria-hidden="true">
+            <span key={lensIdx} className="mkt-tab-lens__drop" />
+          </span>
+        )}
         {/* Asosiy — ZUMO logo */}
         <button
           type="button"
           className={`mkt-tab ${homeActive ? 'mkt-tab--active' : ''}`}
+          onPointerDown={lensPress(0)}
           onClick={() => goTab(homePath)}
         >
           <img
@@ -142,6 +161,7 @@ export default function MarketplaceTabbar({ homePath = '/marketplace', floating 
         <button
           type="button"
           className={`mkt-tab ${isActive('/cart') ? 'mkt-tab--active' : ''}`}
+          onPointerDown={lensPress(1)}
           onClick={() => goTab('/cart', { from: location.pathname + location.search, fromHome: homePath })}
         >
           <span className="mkt-tab__iconwrap">
@@ -169,6 +189,7 @@ export default function MarketplaceTabbar({ homePath = '/marketplace', floating 
           type="button"
           className={`mkt-tab ${isActive('/chat') ? 'mkt-tab--active' : ''}`}
           data-tour="chat"
+          onPointerDown={lensPress(3)}
           onClick={() => goTab('/chat')}
         >
           <span className="mkt-tab__iconwrap">
@@ -189,6 +210,7 @@ export default function MarketplaceTabbar({ homePath = '/marketplace', floating 
             isActive('/marketplace/profile') ? 'mkt-tab--active' : ''
           }`}
           data-tour="profile"
+          onPointerDown={lensPress(4)}
           onClick={() => goTab('/marketplace/profile')}
         >
           {user ? (

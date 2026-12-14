@@ -2511,5 +2511,31 @@
     "keep": "No, keep it",
     "confirm": "Cancel"
   },
-  "Katalog": "Catalog"
+  "Katalog": "Catalog",
+  "hero": {
+    "newyear": {
+      "badge": "New Year 2027",
+      "title": "Find gifts on ZUMO",
+      "subtitle": "Make your loved ones happy",
+      "cta": "Shop now"
+    },
+    "seller": {
+      "badge": "For sellers",
+      "title": "Got something to sell?",
+      "subtitle": "List it free on ZUMO and sell",
+      "cta": "Post an ad"
+    },
+    "provider": {
+      "badge": "For pros",
+      "title": "Got a skill?",
+      "subtitle": "Become a pro — let clients find you",
+      "cta": "Become a pro"
+    },
+    "services": {
+      "badge": "Home services",
+      "title": "Need a pro?",
+      "subtitle": "Find a trusted pro fast",
+      "cta": "Find a pro"
+    }
+  }
 }

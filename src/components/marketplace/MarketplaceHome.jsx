@@ -28,6 +28,8 @@ import { getPosts } from '../services/videos';
 import { formatPrice } from '../utils/formatPrice';
 import UniversalCard from '../pages/UniversalCard';
 import MarketplaceReels from './MarketplaceReels';
+import HeroBanners from './HeroBanners';
+import NewYearDecor from '../common/NewYearDecor.jsx';
 import SearchOverlay from '../common/SearchOverlay';
 import '../../styles/marketplaceHome.css';
 
@@ -481,6 +483,7 @@ export default function MarketplaceHome() {
 
   return (
     <div className="mkt-home2">
+      <NewYearDecor />
       {/* ==================== SEARCH + AI CHAT ==================== */}
       <div className="mkt-search-row">
         <form
@@ -544,8 +547,8 @@ export default function MarketplaceHome() {
         
       </div>
 
-      {/* ==================== ROLE CAROUSEL ==================== */}
-      <RoleCarousel />
+      {/* ==================== HERO BANNERS ==================== */}
+      <HeroBanners />
 
       {/* ==================== KATEGORIYALAR ==================== */}
       {categories.length > 0 && (

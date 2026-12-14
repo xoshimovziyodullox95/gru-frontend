@@ -6,6 +6,8 @@
    ============================================================ */
 
 import { onAvatarError } from '../utils/avatar.js';
+import { StoryViewer, toUserStory } from '../home/HomeStories.jsx';
+import { getUserStories } from '../services/stories';
 import { createPortal } from 'react-dom';
 import { useEffect, useRef, useState } from 'react';
 import { useParams, useNavigate, Link, useSearchParams } from 'react-router-dom';
@@ -208,6 +210,8 @@ export default function ProfilePage() {
   const [avatarMenu, setAvatarMenu] = useState(false);
   const [cropFile, setCropFile] = useState(null);
   const [avatarViewer, setAvatarViewer] = useState(false);
+  const [profileStory, setProfileStory] = useState(null);
+  const [storyOpen, setStoryOpen] = useState(false);
   const [confirm, setConfirm] = useState(null);
   const [videoMenu, setVideoMenu] = useState(null);
   const [videoEdit, setVideoEdit] = useState(null);
@@ -415,8 +419,26 @@ export default function ProfilePage() {
     });
   };
 
+  // Faol hikoyasi bo'lsa — avatar atrofida halqa, bosilsa hikoya ochiladi (Instagram kabi)
+  useEffect(() => {
+    const ownerId = profile?._id;
+    if (!ownerId) return undefined;
+    let alive = true;
+    getUserStories(ownerId)
+      .then((res) => {
+        if (!alive) return;
+        const group = res.data?.data;
+        setProfileStory(group?.items?.length ? toUserStory(group, isOwnProfile ? String(ownerId) : null) : null);
+      })
+      .catch(() => alive && setProfileStory(null));
+    return () => {
+      alive = false;
+    };
+  }, [profile?._id, isOwnProfile]);
+
   const onAvatarClick = () => {
-    if (isOwnProfile) setAvatarMenu(true);
+    if (profileStory) setStoryOpen(true);
+    else if (isOwnProfile) setAvatarMenu(true);
     else if (profile?.avatar_url) setAvatarViewer(true);
   };
 
@@ -753,6 +775,7 @@ export default function ProfilePage() {
           <div className="pf-hero__cover" aria-hidden="true" />
           <div className="pf-hero__avatar">
             <button type="button" className="pf-hero__avatar-btn" onClick={onAvatarClick} aria-label={isOwnProfile ? t('profile.changePhoto', 'Rasmni o‘zgartirish') : T('Rasmni ko‘rish')}>
+              {profileStory && <span className="pf-hero__story-ring" aria-hidden="true" />}
               <Avatar key={profile.avatar_url || 'none'} src={avatarPreview || profile.avatar_url} name={name} />
               {avatarUploading && <span className="pf-hero__avatar-busy"><Loader2 size={26} className="pf-spin" /></span>}
             </button>
@@ -1138,6 +1161,27 @@ export default function ProfilePage() {
           </label>
         </Sheet>
       )}
+
+      {/* ---------- Hikoya (story) ---------- */}
+      {storyOpen && profileStory &&
+        createPortal(
+          <StoryViewer
+            stories={[profileStory]}
+            startIndex={0}
+            onSeen={() => {}}
+            onClose={() => setStoryOpen(false)}
+            onGo={(link) => {
+              setStoryOpen(false);
+              navigate(link);
+            }}
+            onDeleted={() => {
+              setStoryOpen(false);
+              setProfileStory(null);
+            }}
+            canView={Boolean(user)}
+          />,
+          document.body
+        )}
 
       {/* ---------- Profil rasmi menyusi ---------- */}
       {avatarMenu && (

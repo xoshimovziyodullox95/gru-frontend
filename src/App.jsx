@@ -34,6 +34,7 @@ import ScrollToTop from './components/common/ScrollToTop';
 import RequireRole from './components/RequireRole';
 const BusinessDirectionsPage = lazy(() => import('./components/pages/BusinessDirectionsPage.jsx'));
 import LandingPage from './components/pages/LandingPage.jsx';
+import './styles/landing.css';
 const AIAssistantPage = lazy(() => import('./components/pages/AIAssistantPage'));
 import HomePage from './components/pages/HomePage.jsx';
 // CategoryPage / SubcategoryPage — 150+ biznes yo'nalishi uchun, u "Tez kunda" bo'lguncha ulanmagan
@@ -256,6 +257,10 @@ function RoleRoute({ roles, children }) {
 
 function GlobalAIChat() {
   const location = useLocation();
+  const { loading } = useAuth();
+
+  // Ilova ochilayotganda (sessiya tekshiruvi / landing splash) Zumik chiqmasin
+  if (loading || location.pathname === '/') return null;
 
   if (
     HIDE_AI_CHAT_PATHS.includes(location.pathname) ||
@@ -285,7 +290,16 @@ function MainRoutes() {
   const { loading } = useAuth();
 
   if (loading) {
-    return <div className="loading-spinner">{T('Yuklanmoqda...')}</div>;
+    // Sessiya tekshirilguncha — landing bilan bir xil fon va logo (burchakda yalang'och matn chiqmasin)
+    return (
+      <main className="gru-splash active" role="status" aria-label={T('Yuklanmoqda...')}>
+        <div className="gru-splash__content">
+          <div className="gru-splash__logo-container">
+            <img className="gru-splash__logo" src="/ZUMO.png" alt="" />
+          </div>
+        </div>
+      </main>
+    );
   }
 
   // Sahifalar alohida bo'lak bo'lib yuklanadi (lazy) — yuklanayotganda navbar/layout joyida qoladi

@@ -110,3 +110,403 @@ html.is-ios-app .gru-add-menu-overlay {
   html.is-ios-app .gru-bottom-nav,
   html.is-ios-app .gru-add-menu { background: var(--card) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
+
+/* =====================================================================
+   LIQUID GLASS 2.0 — butun ilova bo'ylab
+   1) shaffof yuza (15–30%) + kuchli blur
+   2) 1px yarim shaffof hoshiya, yuqori qirrasi yorqinroq
+   3) katta, yumshoq burchaklar (20–28px)
+   4) ichki yorug'lik + tarqoq tashqi soya
+   5) bosilganda prujinali (spring) reaksiya
+   ===================================================================== */
+html.is-ios-app {
+  --lg-surface: rgba(255, 255, 255, 0.15);
+  --lg-surface-2: rgba(255, 255, 255, 0.22);
+  --lg-border: rgba(255, 255, 255, 0.16);
+  --lg-border-top: rgba(255, 255, 255, 0.42);
+  --lg-glow: inset 0 1px 0 rgba(255, 255, 255, 0.38), inset 0 0 22px rgba(255, 255, 255, 0.06);
+  --lg-drop: 0 18px 40px -12px rgba(0, 0, 0, 0.45), 0 4px 14px rgba(0, 0, 0, 0.18);
+  --lg-blur-strong: blur(16px) saturate(190%);
+  --lg-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --lg-tint: rgba(255, 255, 255, 0.15);
+  --lg-tint-strong: rgba(255, 255, 255, 0.22);
+}
+html.is-ios-app:not(.dark) {
+  --lg-surface: rgba(255, 255, 255, 0.30);
+  --lg-surface-2: rgba(255, 255, 255, 0.45);
+  --lg-border: rgba(255, 255, 255, 0.55);
+  --lg-border-top: rgba(255, 255, 255, 0.95);
+  --lg-glow: inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 22px rgba(255, 255, 255, 0.35);
+  --lg-drop: 0 18px 40px -14px rgba(20, 50, 110, 0.28), 0 4px 14px rgba(20, 50, 110, 0.08);
+  --lg-tint: rgba(255, 255, 255, 0.30);
+  --lg-tint-strong: rgba(255, 255, 255, 0.45);
+}
+
+/* Shisha "sinishi" ko'rinishi uchun orqada sekin suzuvchi rangli yorug'lik */
+html.is-ios-app body::before {
+  content: '';
+  position: fixed;
+  inset: -20%;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(38% 30% at 15% 18%, rgba(21, 115, 255, 0.55), transparent 70%),
+    radial-gradient(34% 28% at 88% 30%, rgba(0, 200, 248, 0.40), transparent 70%),
+    radial-gradient(40% 32% at 30% 78%, rgba(21, 115, 255, 0.30), transparent 70%),
+    radial-gradient(30% 26% at 85% 85%, rgba(10, 79, 216, 0.45), transparent 70%);
+  filter: blur(30px);
+  animation: lg-aurora 24s ease-in-out infinite alternate;
+}
+html.is-ios-app:not(.dark) body::before { opacity: 0.55; }
+@keyframes lg-aurora {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  50%  { transform: translate3d(-4%, 3%, 0) scale(1.06); }
+  100% { transform: translate3d(3%, -3%, 0) scale(1.02); }
+}
+/* Fonni rangli yorug'lik ko'rinadigan qilib shaffoflashtirish */
+html.is-ios-app body,
+html.is-ios-app #root,
+html.is-ios-app .home-page,
+html.is-ios-app .mkt-home2,
+html.is-ios-app .home-container { background-color: transparent !important; }
+html.is-ios-app.dark body { background: #070b16 !important; }
+html.is-ios-app:not(.dark) body { background: #eef3fc !important; }
+
+/* ---------- Umumiy shisha yuza ---------- */
+html.is-ios-app :is(
+  .hero-search, .hero-cta-btn, .deal-day__card, .uc-card, .home-how,
+  .home-listing-section__empty, .reel-card, .zumo-topbar, .cats-catalog-link,
+  .home-listing-section__action, .home-greeting, .pcg-tile__media
+) {
+  background: var(--lg-surface) !important;
+  -webkit-backdrop-filter: var(--lg-blur-strong);
+  backdrop-filter: var(--lg-blur-strong);
+  border: 1px solid var(--lg-border) !important;
+  border-top-color: var(--lg-border-top) !important;
+  box-shadow: var(--lg-glow), var(--lg-drop) !important;
+}
+/* Katta kartalar — katta burchak */
+html.is-ios-app :is(.deal-day__card, .uc-card, .home-how, .home-listing-section__empty, .reel-card, .home-greeting) {
+  border-radius: 26px !important;
+}
+html.is-ios-app :is(.hero-search, .hero-cta-btn) { border-radius: 22px !important; }
+html.is-ios-app .uc-image-wrap,
+html.is-ios-app .deal-day__media { border-radius: 20px !important; }
+
+/* Yuqori qirradagi yorug'lik aksi (shisha yaltirashi) */
+html.is-ios-app :is(.hero-cta-btn, .deal-day__card, .uc-card, .home-how, .home-greeting) {
+  position: relative;
+  isolation: isolate;
+}
+html.is-ios-app :is(.hero-cta-btn, .deal-day__card, .uc-card, .home-how, .home-greeting)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 2;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.05) 30%, transparent 55%);
+  mix-blend-mode: soft-light;
+}
+
+/* Tepadagi sarlavha — suzuvchi shisha kapsula */
+html.is-ios-app .zumo-topbar {
+  border-radius: 0 0 26px 26px !important;
+  border-top: 0 !important;
+}
+
+/* Hikoya doiralari — shisha halqa */
+html.is-ios-app .home-story__add-avatar {
+  background: var(--lg-surface-2) !important;
+  -webkit-backdrop-filter: var(--lg-blur-strong);
+  backdrop-filter: var(--lg-blur-strong);
+  box-shadow: var(--lg-glow);
+}
+
+/* ---------- 5) Prujinali reaksiya ---------- */
+html.is-ios-app :is(
+  .hero-cta-btn, .uc-card, .deal-day__card, .reel-card, .uc-btn, .deal-day__cta,
+  .hero-banner__cta, .home-listing-section__action, .cats-catalog-link,
+  .home-story, .pcg-tile, .mkt-tab, .gru-bottom-nav-item
+) {
+  transition: transform 0.45s var(--lg-spring), box-shadow 0.3s ease, background-color 0.3s ease !important;
+}
+html.is-ios-app :is(.hero-cta-btn, .uc-card, .deal-day__card, .reel-card, .pcg-tile, .home-story):active {
+  transform: scale(0.955);
+  transition-duration: 0.12s !important;
+}
+html.is-ios-app :is(.uc-btn, .deal-day__cta, .hero-banner__cta, .home-listing-section__action, .cats-catalog-link, .mkt-tab):active {
+  transform: scale(0.92);
+  transition-duration: 0.12s !important;
+}
+/* Pastki menyu faol "linzasi" — suyuqlik kabi kattalashib kiradi */
+html.is-ios-app .gru-bottom-nav-item.active { animation: lg-lens 0.55s var(--lg-spring); }
+@keyframes lg-lens {
+  0% { transform: scale(0.7); opacity: 0.4; }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.is-ios-app body::before,
+  html.is-ios-app .gru-bottom-nav-item.active { animation: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  html.is-ios-app body::before { display: none; }
+}
+@media (max-width: 1024px) {
+  html.is-ios-app .gru-bottom-nav {
+    border: 1px solid var(--lg-border) !important;
+    border-top-color: var(--lg-border-top) !important;
+    box-shadow: var(--lg-glow), var(--lg-drop) !important;
+    -webkit-backdrop-filter: var(--lg-blur-strong);
+    backdrop-filter: var(--lg-blur-strong);
+  }
+}
+
+/* =====================================================================
+   PASTKI MENYU (mkt-tabbar) — tiniq Liquid Glass + suyuq linza
+   Matoviy emas: blur kichik, rang deyarli yo'q — orqadagi kontent
+   aniq ko'rinadi, faqat chetlarda yorug'lik sinadi.
+   ===================================================================== */
+.mkt-tab-lens { display: none; }
+
+@media (max-width: 1024px) {
+  html.is-ios-app .mkt-tabbar--floating,
+  html.is-ios-app .mkt-shell > .mkt-tabbar {
+    --tb-pad: 6px;
+    --tb-gap: 4px;
+    position: fixed;
+    left: 14px;
+    right: 14px;
+    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    z-index: 900;
+    padding: var(--tb-pad) !important;
+    gap: var(--tb-gap) !important;
+    border-radius: 34px;
+    isolation: isolate;
+    overflow: visible;
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.02)) !important;
+    -webkit-backdrop-filter: blur(6px) saturate(185%) brightness(1.06);
+    backdrop-filter: blur(6px) saturate(185%) brightness(1.06);
+    border: 0 !important;
+    box-shadow:
+      inset 0 1.5px 0.5px rgba(255, 255, 255, 0.55),
+      inset 0 -1px 1px rgba(255, 255, 255, 0.18),
+      inset 1px 0 1px rgba(255, 255, 255, 0.14),
+      inset -1px 0 1px rgba(255, 255, 255, 0.14),
+      0 14px 34px -10px rgba(0, 0, 0, 0.45),
+      0 2px 8px rgba(0, 0, 0, 0.12) !important;
+  }
+  html.is-ios-app:not(.dark) .mkt-tabbar--floating,
+  html.is-ios-app:not(.dark) .mkt-shell > .mkt-tabbar {
+    background:
+      linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.22)) !important;
+    box-shadow:
+      inset 0 1.5px 0.5px rgba(255, 255, 255, 0.95),
+      inset 0 -1px 1px rgba(255, 255, 255, 0.6),
+      0 14px 34px -12px rgba(20, 50, 110, 0.30),
+      0 2px 8px rgba(20, 50, 110, 0.08) !important;
+  }
+  /* Shisha qirrasidagi yorug'lik sinishi: yuqori-chap va pastki-o'ng burchak yorqin */
+  html.is-ios-app .mkt-tabbar--floating::before,
+  html.is-ios-app .mkt-shell > .mkt-tabbar::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    background: linear-gradient(135deg,
+      rgba(255, 255, 255, 0.85) 0%, rgba(255, 255, 255, 0.10) 28%,
+      rgba(255, 255, 255, 0.02) 55%, rgba(255, 255, 255, 0.45) 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  }
+  html.is-ios-app .mkt-shell > .mkt-tabbar { position: sticky; margin: 0 14px calc(8px + env(safe-area-inset-bottom, 0px)); }
+
+  html.is-ios-app .mkt-tab {
+    position: relative;
+    z-index: 2;
+    min-height: 52px;
+    border-radius: 26px;
+    background: transparent !important;
+    box-shadow: none !important;
+    animation: none !important;
+    transition: transform 0.45s var(--lg-spring), color 0.3s ease !important;
+  }
+  html.is-ios-app .mkt-tab:active { transform: scale(0.9); transition-duration: 0.1s !important; }
+  html.is-ios-app .mkt-tab--active { color: var(--primary, #1573FF); }
+  html.is-ios-app .mkt-tab--active .mkt-tab__logo { transform: scale(1.08); }
+
+  /* ---- Suyuq linza: tablar orasida prujina bilan sirg'aladi ---- */
+  html.is-ios-app .mkt-tab-lens {
+    display: block;
+    position: absolute;
+    z-index: 1;
+    top: var(--tb-pad);
+    bottom: var(--tb-pad);
+    left: var(--tb-pad);
+    width: calc((100% - 2 * var(--tb-pad) - 4 * var(--tb-gap)) / 5);
+    transform: translateX(calc(var(--lens-i) * (100% + var(--tb-gap))));
+    transition: transform 0.62s cubic-bezier(0.32, 1.45, 0.5, 1);
+    pointer-events: none;
+  }
+  html.is-ios-app .mkt-tab-lens__drop {
+    position: absolute;
+    inset: 0;
+    border-radius: 26px;
+    /* Linza: deyarli tiniq, ichidagi narsani biroz kattalashtirib yorqinlashtiradi */
+    background:
+      radial-gradient(120% 80% at 50% 0%, rgba(255, 255, 255, 0.30), rgba(255, 255, 255, 0.06) 60%, rgba(255, 255, 255, 0.0)),
+      rgba(255, 255, 255, 0.06);
+    -webkit-backdrop-filter: blur(1.5px) saturate(220%) brightness(1.12) contrast(1.05);
+    backdrop-filter: blur(1.5px) saturate(220%) brightness(1.12) contrast(1.05);
+    box-shadow:
+      inset 0 1.5px 1px rgba(255, 255, 255, 0.75),
+      inset 0 -1.5px 1px rgba(255, 255, 255, 0.25),
+      inset 0 0 0 0.5px rgba(255, 255, 255, 0.35),
+      inset 0 -8px 14px rgba(21, 115, 255, 0.10),
+      0 4px 14px rgba(0, 0, 0, 0.18);
+    /* Har safar boshqa tabga o'tganda — tomchi kabi cho'zilib, keyin joyiga tushadi */
+    animation: lg-drop 0.62s cubic-bezier(0.32, 1.45, 0.5, 1);
+  }
+  html.is-ios-app:not(.dark) .mkt-tab-lens__drop {
+    background:
+      radial-gradient(120% 80% at 50% 0%, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.35) 60%, rgba(255, 255, 255, 0.2)),
+      rgba(21, 115, 255, 0.06);
+    box-shadow:
+      inset 0 1.5px 1px rgba(255, 255, 255, 1),
+      inset 0 -1.5px 1px rgba(21, 115, 255, 0.10),
+      inset 0 0 0 0.5px rgba(21, 115, 255, 0.12),
+      0 4px 14px rgba(20, 50, 110, 0.14);
+  }
+  /* Yaltiroq "blik" linza ustida sekin aylanib turadi */
+  html.is-ios-app .mkt-tab-lens__drop::after {
+    content: '';
+    position: absolute;
+    inset: 2px 18% auto;
+    height: 38%;
+    border-radius: 50%;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.55), transparent);
+    filter: blur(1px);
+    opacity: 0.7;
+  }
+}
+@keyframes lg-drop {
+  0%   { transform: scale(1.25, 0.78); }
+  35%  { transform: scale(0.9, 1.12); }
+  60%  { transform: scale(1.05, 0.96); }
+  100% { transform: scale(1, 1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  html.is-ios-app .mkt-tab-lens { transition: none; }
+  html.is-ios-app .mkt-tab-lens__drop { animation: none; }
+}
+
+/* Boshqa sahifalardagi pastki menyu va tepadagi sarlavha ham tiniq shisha */
+@media (max-width: 1024px) {
+  html.is-ios-app .gru-bottom-nav {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.02)) !important;
+    -webkit-backdrop-filter: blur(6px) saturate(185%) brightness(1.06);
+    backdrop-filter: blur(6px) saturate(185%) brightness(1.06);
+  }
+  html.is-ios-app:not(.dark) .gru-bottom-nav {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.42), rgba(255, 255, 255, 0.22)) !important;
+  }
+}
+html.is-ios-app .zumo-topbar,
+html.is-ios-app .gru-navbar {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.02)) !important;
+  -webkit-backdrop-filter: blur(8px) saturate(185%) brightness(1.05);
+  backdrop-filter: blur(8px) saturate(185%) brightness(1.05);
+}
+html.is-ios-app:not(.dark) .zumo-topbar,
+html.is-ios-app:not(.dark) .gru-navbar {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.50), rgba(255, 255, 255, 0.28)) !important;
+}
+
+/* =====================================================================
+   SHAFFOF (clear) rejim — navbarlar deyarli tiniq shisha, matoviylik yo'q.
+   Ikonka/yozuvlar o'qilishi uchun yengil soya beriladi.
+   ===================================================================== */
+@media (max-width: 1024px) {
+  html.is-ios-app .mkt-tabbar--floating,
+  html.is-ios-app .mkt-shell > .mkt-tabbar,
+  html.is-ios-app .gru-bottom-nav {
+    background: rgba(255, 255, 255, 0.02) !important;
+    -webkit-backdrop-filter: blur(1.5px) saturate(170%) brightness(1.04);
+    backdrop-filter: blur(1.5px) saturate(170%) brightness(1.04);
+  }
+  html.is-ios-app:not(.dark) .mkt-tabbar--floating,
+  html.is-ios-app:not(.dark) .mkt-shell > .mkt-tabbar,
+  html.is-ios-app:not(.dark) .gru-bottom-nav {
+    background: rgba(255, 255, 255, 0.10) !important;
+  }
+  html.is-ios-app .mkt-tab-lens__drop {
+    background:
+      radial-gradient(120% 80% at 50% 0%, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.02) 60%, transparent),
+      transparent;
+    -webkit-backdrop-filter: saturate(200%) brightness(1.15);
+    backdrop-filter: saturate(200%) brightness(1.15);
+  }
+  html.is-ios-app:not(.dark) .mkt-tab-lens__drop {
+    background:
+      radial-gradient(120% 80% at 50% 0%, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0.12) 60%, transparent),
+      transparent;
+  }
+  html.is-ios-app :is(.mkt-tab, .gru-bottom-nav-item) span {
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  }
+  html.is-ios-app:not(.dark) :is(.mkt-tab, .gru-bottom-nav-item) span {
+    text-shadow: 0 0 3px rgba(255, 255, 255, 0.95), 0 0 1px #fff;
+  }
+  html.is-ios-app :is(.mkt-tab, .gru-bottom-nav-item) svg {
+    filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.35));
+  }
+  html.is-ios-app:not(.dark) :is(.mkt-tab, .gru-bottom-nav-item) svg {
+    filter: drop-shadow(0 0 2px rgba(255, 255, 255, 0.95));
+  }
+}
+html.is-ios-app .zumo-topbar,
+html.is-ios-app .gru-navbar {
+  background: rgba(255, 255, 255, 0.02) !important;
+  -webkit-backdrop-filter: blur(2px) saturate(170%) brightness(1.04);
+  backdrop-filter: blur(2px) saturate(170%) brightness(1.04);
+}
+html.is-ios-app:not(.dark) .zumo-topbar,
+html.is-ios-app:not(.dark) .gru-navbar {
+  background: rgba(255, 255, 255, 0.12) !important;
+}
+/* Shaffof sarlavhada oq logo/ikonkalar oq kontent ustida ham o'qilsin */
+html.is-ios-app .zumo-topbar :is(.zumo-topbar__menu, .zumo-topbar__brand, .zumo-topbar__icon) {
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45)) drop-shadow(0 0 6px rgba(0, 0, 0, 0.18));
+}
+
+/* =====================================================================
+   O'QILISHI: shisha ustida matnlar aniq ko'rinsin
+   ===================================================================== */
+/* Asosiy tugmalar shisha emas — o'z ko'k rangida qoladi */
+html.is-ios-app .deal-day__cta {
+  color: #fff !important;
+  background: linear-gradient(135deg, #1573FF, #0A4FD8) !important;
+  box-shadow: 0 6px 16px -4px rgba(21, 115, 255, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+}
+/* Kun tovari kartasi matnlari */
+html.is-ios-app .deal-day__title { color: var(--text, #0f172a) !important; }
+html.is-ios-app:not(.dark) .deal-day__title { color: #0f172a !important; }
+html.is-ios-app .deal-day__price { color: #1573FF !important; -webkit-text-fill-color: currentColor; }
+html.is-ios-app.dark .deal-day__price { color: #5AA2FF !important; }
+html.is-ios-app .deal-day__timer { color: #1573FF !important; background: rgba(255, 255, 255, 0.55) !important; }
+html.is-ios-app.dark .deal-day__timer { color: #8EC1FF !important; background: rgba(21, 115, 255, 0.18) !important; }
+html.is-ios-app .deal-day .home-listing-section__header :is(h2, h3, p, span) { -webkit-text-fill-color: currentColor; }
+
+/* Hero kartalar (ko'k fon ustida shisha) — sarlavha va kichik matn aniq */
+html.is-ios-app .hero-cta-btn__text strong { color: #fff !important; text-shadow: 0 1px 2px rgba(0, 20, 70, 0.35); }
+html.is-ios-app .hero-cta-btn__text small { color: rgba(255, 255, 255, 0.88) !important; text-shadow: 0 1px 2px rgba(0, 20, 70, 0.3); }
+html.is-ios-app .hero-search input { color: #fff !important; }
+html.is-ios-app .hero-search input::placeholder { color: rgba(255, 255, 255, 0.82) !important; }
+html.is-ios-app .hero-search > svg { color: rgba(255, 255, 255, 0.9) !important; }
+/* "Tez kunda" sariq belgisi — to'q yozuv o'z holicha qoladi */
+html.is-ios-app :is(.cta-digitalize, .cta-bank) .hero-cta-btn__text small { color: #5a3b00 !important; text-shadow: none; }

@@ -794,3 +794,22 @@ html:not(.dark) .gru-splash {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ============================================================
+   LIGHT THEME — brend ko'k gradient + oq Z (2026-12-14)
+   Yuqoridagi html:not(.dark) qoidasi index.css dagi brend fonini bosib,
+   oq logoni xira-kulrang fonda ko'rinmas qilib qo'yardi.
+   ============================================================ */
+html:not(.dark) .gru-splash,
+[data-theme='light'] .gru-splash {
+  background:
+    radial-gradient(circle at 50% 42%, rgba(120, 190, 255, 0.35) 0%, transparent 42%),
+    var(--brand-grad);
+}
+html:not(.dark) .gru-splash::before,
+[data-theme='light'] .gru-splash::before {
+  background: radial-gradient(circle at center, transparent 40%, rgba(0, 20, 80, 0.22) 100%);
+}
+html:not(.dark) .gru-splash__loader,
+[data-theme='light'] .gru-splash__loader { background: rgba(255, 255, 255, 0.22); }
+html:not(.dark) .gru-splash__loader-bar { background: #fff; }

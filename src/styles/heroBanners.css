@@ -1,0 +1,229 @@
+/* ============================================================
+   HERO BANNERS — marketplace tepasidagi rasmli karusel
+   ============================================================ */
+
+.hero-banners {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 1;
+  max-height: 340px;
+  border-radius: 20px;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.hero-banners__track {
+  display: flex;
+  height: 100%;
+  transition: transform 0.6s cubic-bezier(0.22, 0.9, 0.28, 1);
+  will-change: transform;
+}
+
+.hero-banner {
+  position: relative;
+  flex: 0 0 100%;
+  height: 100%;
+  overflow: hidden;
+  cursor: pointer;
+  background: linear-gradient(120deg, var(--hb-from), var(--hb-to));
+  outline: none;
+}
+
+.hero-banner:focus-visible {
+  box-shadow: inset 0 0 0 3px #fff;
+}
+
+.hero-banner__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right center;
+  transform: scale(1.06);
+  transition: transform 5s ease-out;
+  pointer-events: none;
+}
+
+.hero-banner.is-active .hero-banner__img {
+  transform: scale(1);
+}
+
+/* Matn o'qilishi uchun chap tomondan rangli soya */
+.hero-banner__shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    var(--hb-from) 0%,
+    color-mix(in srgb, var(--hb-from) 70%, transparent) 38%,
+    transparent 62%
+  );
+  pointer-events: none;
+}
+
+.hero-banner__text {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 56%;
+  padding: clamp(12px, 4vw, 32px) clamp(14px, 4.5vw, 40px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(4px, 1.2vw, 10px);
+  color: #fff;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.5s ease 0.15s, transform 0.5s ease 0.15s;
+}
+
+.hero-banner.is-active .hero-banner__text {
+  opacity: 1;
+  transform: none;
+}
+
+.hero-banner__badge {
+  align-self: flex-start;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: clamp(9px, 2.4vw, 12px);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.hero-banner__title {
+  margin: 0;
+  font-size: clamp(17px, 5.4vw, 34px);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.18);
+}
+
+.hero-banner__subtitle {
+  margin: 0;
+  font-size: clamp(11px, 3.1vw, 16px);
+  line-height: 1.3;
+  opacity: 0.92;
+}
+
+.hero-banner__cta {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: clamp(2px, 1vw, 8px);
+  padding: clamp(6px, 1.6vw, 10px) clamp(12px, 3vw, 18px);
+  border-radius: 999px;
+  font-size: clamp(11px, 3vw, 15px);
+  font-weight: 700;
+  color: var(--hb-from);
+  background: #fff;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.18);
+  transition: transform 0.2s ease;
+}
+
+.hero-banner:hover .hero-banner__cta {
+  transform: translateX(3px);
+}
+
+/* ---------- Nuqtalar (progress) ---------- */
+.hero-banners__dots {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  z-index: 2;
+}
+
+.hero-banners__dot {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  overflow: hidden;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.5);
+  transition: width 0.3s ease;
+}
+
+.hero-banners__dot.is-active {
+  width: 26px;
+}
+
+.hero-banners__dot span {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: #fff;
+}
+
+.hero-banners__dot.is-active span {
+  animation: hb-progress linear forwards;
+}
+
+.hero-banners__dot.is-active.is-paused span {
+  animation: none;
+  transform: scaleX(1);
+}
+
+@keyframes hb-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@media (min-width: 900px) {
+  .hero-banners {
+    aspect-ratio: 3.2 / 1;
+  }
+  .hero-banner__text {
+    width: 48%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-banners__track,
+  .hero-banner__img,
+  .hero-banner__text {
+    transition: none;
+  }
+  .hero-banners__dot.is-active span {
+    animation: none;
+    transform: scaleX(1);
+  }
+}
+
+/* ---------- Telefon ---------- */
+.hero-banner__cta { white-space: nowrap; }
+.hero-banner__subtitle {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+@media (max-width: 599px) {
+  .hero-banners { aspect-ratio: 1.75 / 1; border-radius: 18px; }
+  .hero-banner__img { object-position: 78% center; }
+  .hero-banner__text { width: 60%; padding: 12px 0 22px 14px; gap: 5px; }
+  .hero-banner__title { font-size: clamp(17px, 5.2vw, 22px); }
+  .hero-banner__subtitle { font-size: 11.5px; }
+  .hero-banner__badge { font-size: 9px; padding: 2px 8px; }
+  .hero-banner__cta { font-size: 12px; padding: 7px 12px; }
+}

@@ -2206,3 +2206,41 @@ html.dark .tg-bubble.sent .tg-voice__wave i.on { background: #fff; }
 @keyframes tg-pending-pulse { 50% { opacity: 0.35; } }
 .tg-check--failed { color: #ef4444 !important; }
 .tg-message-row.is-failed .tg-bubble { opacity: 0.7; }
+
+/* ===== Suhbatni butunlay o'chirish ===== */
+.tg-head-menu__list .tg-head-menu__danger { color: #ef4444; }
+.tg-confirm {
+  position: fixed; inset: 0; z-index: 10060;
+  display: grid; place-items: end center;
+  padding: 16px 12px calc(16px + env(safe-area-inset-bottom, 0px));
+  background: rgba(0, 0, 0, 0.45);
+  animation: tg-confirm-fade 0.2s ease;
+}
+@media (min-width: 769px) { .tg-confirm { place-items: center; } }
+.tg-confirm__card {
+  width: 100%; max-width: 400px;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  padding: 22px 18px 14px; border-radius: 24px; text-align: center;
+  background: var(--tg-sidebar, var(--card, #fff)); color: var(--tg-text, inherit);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+  animation: tg-confirm-up 0.38s cubic-bezier(0.34, 1.4, 0.64, 1);
+}
+.tg-confirm__icon {
+  display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px;
+  color: #ef4444; background: rgba(239, 68, 68, 0.12);
+}
+.tg-confirm__card h3 { margin: 4px 0 0; font-size: 18px; font-weight: 800; }
+.tg-confirm__card p { margin: 0 0 6px; font-size: 14px; line-height: 1.45; color: var(--tg-text-2, #8a94a6); }
+.tg-confirm__danger, .tg-confirm__cancel {
+  width: 100%; height: 48px; border-radius: 14px; border: 0;
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  font: inherit; font-size: 15px; font-weight: 700; cursor: pointer;
+}
+.tg-confirm__danger { background: #ef4444; color: #fff; }
+.tg-confirm__danger:disabled { opacity: 0.7; }
+.tg-confirm__cancel { background: var(--tg-hover, rgba(127, 127, 127, 0.12)); color: var(--tg-text, inherit); }
+@keyframes tg-confirm-fade { from { opacity: 0; } }
+@keyframes tg-confirm-up { from { transform: translateY(40px) scale(0.96); opacity: 0; } }
+
+/* iPhone: tasdiqlash oynasi shisha */
+html.is-ios-app .tg-confirm { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); background: rgba(0, 0, 0, 0.3); }

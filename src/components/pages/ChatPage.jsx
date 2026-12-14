@@ -28,6 +28,7 @@ import {
   replyMessage,
   editMessage,
   deleteMessage,
+  deleteConversation,
   getChatMe,
 } from '../services/chat';
 import { getAllUsers } from '../services/user';
@@ -42,6 +43,7 @@ import {
 import EmojiPicker from 'emoji-picker-react';
 import toast from 'react-hot-toast';
 import '../../styles/chat.css';
+import { useStoryFeed, StoryRow, StoryStack, StoryLayer } from '../chat/ChatStories.jsx';
 
 import { T } from '../utils/T';
 import { getImageUrl } from '../utils/imageUrl';
@@ -381,6 +383,51 @@ export default function ChatPage() {
   const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const targetUserId = searchParams.get('userId');
+  const storyFeed = useStoryFeed();
+  const sidebarRef = useRef(null);
+  // Telegram effekti (faqat iPhone): hikoyalar boshida sarlavha yonida yig'ilib turadi;
+  // ro'yxat tepadan pastga tortilsa — barmoqqa ergashib ochiladi, qo'yib yuborilsa silliq
+  // joyiga tushadi; ro'yxat pastga aylantirilsa yana yig'iladi.
+  const storyGesture = useRef({ p: 1, startY: null, dragging: false });
+  const isIosApp = () => document.documentElement.classList.contains('is-ios-app');
+  const setStoryP = useCallback((p, animate) => {
+    const el = sidebarRef.current;
+    if (!el) return;
+    storyGesture.current.p = p;
+    el.classList.toggle('is-story-dragging', !animate);
+    el.style.setProperty('--story-p', p.toFixed(3));
+    el.classList.toggle('is-stories-collapsed', p > 0.6);
+  }, []);
+  const onChatListTouchStart = useCallback((e) => {
+    if (!isIosApp()) return;
+    storyGesture.current.startY = e.currentTarget.scrollTop <= 0 ? e.touches[0].clientY : null;
+    storyGesture.current.dragging = false;
+  }, []);
+  const onChatListTouchMove = useCallback((e) => {
+    const g = storyGesture.current;
+    if (g.startY == null || g.p < 1 && !g.dragging) return;
+    const dy = e.touches[0].clientY - g.startY;
+    if (dy <= 0) return;
+    g.dragging = true;
+    setStoryP(Math.max(0, 1 - dy / 110), false);
+  }, [setStoryP]);
+  const onChatListTouchEnd = useCallback(() => {
+    const g = storyGesture.current;
+    g.startY = null;
+    if (!g.dragging) return;
+    g.dragging = false;
+    setStoryP(g.p < 0.65 ? 0 : 1, true);
+  }, [setStoryP]);
+  const onChatListScroll = useCallback((e) => {
+    const g = storyGesture.current;
+    if (!isIosApp() || g.dragging) return;
+    if (g.p < 1 && e.currentTarget.scrollTop > 30) setStoryP(1, true);
+  }, [setStoryP]);
+  // Kompyuterda (sinov uchun): ro'yxat tepasida g'ildirakni yuqoriga aylantirsa ochiladi
+  const onChatListWheel = useCallback((e) => {
+    if (!isIosApp()) return;
+    if (e.deltaY < -10 && e.currentTarget.scrollTop <= 0 && storyGesture.current.p > 0) setStoryP(0, true);
+  }, [setStoryP]);
   const listingDraft = searchParams.get('draft') || '';
   const listingAttachmentDraft = buildListingDraftMessage({
     type: searchParams.get('listingType'),
@@ -407,6 +454,10 @@ export default function ChatPage() {
   const [pendingListingMessage, setPendingListingMessage] = useState(listingAttachmentDraft);
   const [newMessage, setNewMessage] = useState('');
   const [loading, setLoading] = useState(true);
+  // iPhone: hikoyalar boshida yig'ilgan holda turadi
+  useEffect(() => {
+    if (!loading && isIosApp()) setStoryP(1, false);
+  }, [loading, setStoryP]);
   const [socket, setSocket] = useState(null);
   const [mediaPreview, setMediaPreview] = useState(null);
   const [typingUsers, setTypingUsers] = useState({});
@@ -795,7 +846,16 @@ export default function ChatPage() {
     socket.on('messages_read', onMessagesRead);
     socket.on('message_reacted', onReacted);
 
+    // Suhbat o'chirildi (o'zim boshqa qurilmada yoki suhbatdosh)
+    const onChatDeleted = ({ userId }) => {
+      const uid = String(userId);
+      setConversations((prev) => prev.filter((c) => c.userId !== uid));
+      setActiveChat((prev) => (prev?.userId === uid ? null : prev));
+    };
+    socket.on('chat_deleted', onChatDeleted);
+
     return () => {
+      socket.off('chat_deleted', onChatDeleted);
       socket.off('message_edited', onEdited);
       socket.off('message_deleted', onDeleted);
       socket.off('message_read', onRead);
@@ -1070,6 +1130,30 @@ export default function ChatPage() {
 
   // Suhbat boshqa sahifadan ochilgan bo'lsa (masalan, e'londagi "Sotuvchiga yozish") — yopilganda
   // ro'yxatga emas, o'sha sahifaga qaytamiz; chat ro'yxatidan ochilgan bo'lsa — ro'yxatga
+  // Suhbatni butunlay o'chirish — tasdiqlash oynasi bilan
+  const [chatToDelete, setChatToDelete] = useState(null);
+  const [deletingChat, setDeletingChat] = useState(false);
+  const confirmDeleteChat = async () => {
+    if (!chatToDelete || deletingChat) return;
+    setDeletingChat(true);
+    try {
+      await deleteConversation(chatToDelete.userId);
+      const uid = chatToDelete.userId;
+      setConversations((prev) => prev.filter((c) => c.userId !== uid));
+      if (activeChat?.userId === uid) {
+        setMessages([]);
+        closeChat();
+      }
+      window.dispatchEvent(new Event('chatRead'));
+      toast.success(T('Suhbat o‘chirildi'));
+      setChatToDelete(null);
+    } catch {
+      toast.error(T('Suhbat o‘chirilmadi'));
+    } finally {
+      setDeletingChat(false);
+    }
+  };
+
   const closeChat = () => {
     if (targetUserId && activeChat?.userId === targetUserId && window.history.state?.idx > 0) navigate(-1);
     else setActiveChat(null);
@@ -1551,9 +1635,27 @@ export default function ChatPage() {
 
   return (
     <>
+      <StoryLayer feed={storyFeed} />
+      {chatToDelete && (
+        <div className="tg-confirm" role="dialog" aria-modal="true" onClick={() => !deletingChat && setChatToDelete(null)}>
+          <div className="tg-confirm__card" onClick={(e) => e.stopPropagation()}>
+            <span className="tg-confirm__icon"><Trash2 size={24} /></span>
+            <h3>{T('Chatni o‘chirasizmi?')}</h3>
+            <p>
+              {T('{{name}} bilan barcha xabarlar ikkala tomonda ham butunlay o‘chadi. Buni qaytarib bo‘lmaydi.', { name: chatToDelete.name || '' })}
+            </p>
+            <button type="button" className="tg-confirm__danger" onClick={confirmDeleteChat} disabled={deletingChat}>
+              {deletingChat ? <Loader2 size={18} className="spin" /> : <Trash2 size={18} />} {T('Butunlay o‘chirish')}
+            </button>
+            <button type="button" className="tg-confirm__cancel" onClick={() => setChatToDelete(null)} disabled={deletingChat}>
+              {T('Bekor qilish')}
+            </button>
+          </div>
+        </div>
+      )}
       <div className={`tg-chat ${activeChat ? 'tg-chat--mobile-open' : ''}`}>
         {/* ===================== SIDEBAR ===================== */}
-        <aside className="tg-sidebar">
+        <aside className="tg-sidebar" ref={sidebarRef}>
           <header className="tg-sidebar__header">
             <button
               type="button"
@@ -1563,7 +1665,10 @@ export default function ChatPage() {
             >
               <ArrowLeft size={20} />
             </button>
-            <h2>{T('Suhbatlar')}</h2>
+            <div className="tg-title-wrap">
+              <StoryStack feed={storyFeed} />
+              <h2>{T('Suhbatlar')}</h2>
+            </div>
             <button
               type="button"
               className="tg-icon-btn"
@@ -1573,6 +1678,8 @@ export default function ChatPage() {
               {isMuted ? <VolumeX size={20} /> : <Volume2 size={20} />}
             </button>
           </header>
+
+          {!searchTerm && <StoryRow feed={storyFeed} />}
 
           <div className="tg-search">
             <Search size={16} />
@@ -1593,7 +1700,15 @@ export default function ChatPage() {
             )}
           </div>
 
-          <div className="tg-chatlist">
+          <div
+            className="tg-chatlist"
+            onScroll={onChatListScroll}
+            onTouchStart={onChatListTouchStart}
+            onTouchMove={onChatListTouchMove}
+            onTouchEnd={onChatListTouchEnd}
+            onTouchCancel={onChatListTouchEnd}
+            onWheel={onChatListWheel}
+          >
             {searchTerm ? (
               filteredUsers.length === 0 ? (
                 <div className="tg-empty">
@@ -1764,6 +1879,9 @@ export default function ChatPage() {
                         </button>
                         <button type="button" role="menuitem" onClick={() => { setHeaderMenuOpen(false); toggleMute(); }}>
                           {isMuted ? <Volume2 size={18} /> : <VolumeX size={18} />} {isMuted ? T('Ovozni yoqish') : T('Ovozni o‘chirish')}
+                        </button>
+                        <button type="button" role="menuitem" className="tg-head-menu__danger" onClick={() => { setHeaderMenuOpen(false); setChatToDelete({ userId: activeChat.userId, name: activeChat.fullName }); }}>
+                          <Trash2 size={18} /> {T('Chatni o‘chirish')}
                         </button>
                       </div>
                     </>

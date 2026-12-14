@@ -39,6 +39,8 @@ export const deleteMessage = (messageId) => api.delete(`/chat/messages/${message
 
 // 🔥 YANGI: shu odamdan kelgan hamma xabarni bir so'rovda o'qildi qilish
 export const markChatRead = (userId) => api.put(`/chat/read/${userId}`);
+// Suhbatni butunlay o'chirish (ikkala tomonda)
+export const deleteConversation = (userId) => api.delete(`/chat/conversations/${userId}`);
 
 // 🔥 YANGI: MongoDB'dagi o'z ID'im (xabarlar "men yozdim / u yozdi" ajratishi uchun)
 export const getChatMe = () => api.get('/chat/me');

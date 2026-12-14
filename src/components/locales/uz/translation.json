@@ -2484,5 +2484,31 @@
     "today": "Bugun",
     "tomorrow": "Ertaga",
     "week": "Shu hafta"
+  },
+  "hero": {
+    "newyear": {
+      "badge": "Yangi yil 2027",
+      "title": "Sovg‘alarni ZUMO’dan toping",
+      "subtitle": "Yaqinlaringizni xursand qiling",
+      "cta": "Tanlash"
+    },
+    "seller": {
+      "badge": "Sotuvchilar uchun",
+      "title": "Tovaringiz bormi?",
+      "subtitle": "ZUMO’da bepul joylang va soting",
+      "cta": "E’lon berish"
+    },
+    "provider": {
+      "badge": "Ustalar uchun",
+      "title": "Hunaringiz bormi?",
+      "subtitle": "Usta bo‘ling — mijozlar sizni topsin",
+      "cta": "Usta bo‘lish"
+    },
+    "services": {
+      "badge": "Uy xizmatlari",
+      "title": "Usta kerakmi?",
+      "subtitle": "Ishonchli ustani tez toping",
+      "cta": "Usta topish"
+    }
   }
 }

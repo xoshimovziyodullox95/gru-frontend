@@ -1,0 +1,61 @@
+/* ============================================================
+   YANGI YIL — qor + logoga qalpoqcha (faqat dekabrda)
+   ============================================================ */
+
+.ny-snow {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.ny-snow__flake {
+  position: absolute;
+  top: -12px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 6px rgba(160, 200, 255, 0.9);
+  animation-name: ny-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+
+@keyframes ny-fall {
+  0%   { transform: translate3d(0, -12px, 0) rotate(0deg); }
+  50%  { transform: translate3d(var(--ny-drift), 50vh, 0) rotate(180deg); }
+  100% { transform: translate3d(0, 105vh, 0) rotate(360deg); }
+}
+
+/* Logoga Qorbobo qalpoqchasi */
+/* zumo-topbar__brand allaqachon position:absolute — uni o'zgartirmaymiz */
+html.is-new-year .zumo-topbar__brand { overflow: visible; }
+html.is-new-year .mkt-navbar__logo,
+html.is-new-year .am-brand { position: relative; overflow: visible; }
+
+html.is-new-year .zumo-topbar__brand::before,
+html.is-new-year .mkt-navbar__logo::before,
+html.is-new-year .am-brand::before {
+  content: "";
+  position: absolute;
+  left: -11px;
+  top: -12px;
+  width: 30px;
+  height: 21px;
+  transform: rotate(-14deg);
+  background: url("/images/santa-hat.webp") no-repeat center / contain;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Marketplace sarlavhasi (Z 30px) va kirish sahifasi uchun o'lcham */
+html.is-new-year .mkt-navbar__logo::before { left: -10px; top: -11px; width: 32px; height: 23px; }
+html.is-new-year .am-brand::before { left: -12px; top: -14px; width: 38px; height: 27px; }
+/* Pastki menyudagi Z belgisi ustida ham kichkina qalpoqcha */
+html.is-new-year .mkt-tab { position: relative; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ny-snow { display: none; }
+}

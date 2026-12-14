@@ -21,7 +21,12 @@ import { useAuth } from '../context/AuthContext';
 import ProductCategoryGrid from '../common/ProductCategoryGrid';
 import MarketplaceReels from '../marketplace/MarketplaceReels';
 import ZumoQuickMenu from '../common/ZumoQuickMenu.jsx';
-import { RoleCarousel } from '../marketplace/MarketplaceHome.jsx';
+import HeroBanners from '../marketplace/HeroBanners.jsx';
+import HomeGreeting from '../home/HomeGreeting.jsx';
+import NewYearDecor from '../common/NewYearDecor.jsx';
+import HomeStories from '../home/HomeStories.jsx';
+import DealOfDay from '../home/DealOfDay.jsx';
+import HomeSkeleton from '../home/HomeSkeleton.jsx';
 import '../../styles/marketplaceLayout.css';
 import HomeListingCarousel from '../home/HomeListingCarousel.jsx';
 import { REEL_SOURCES, buildReels } from '../utils/reelBuilder';
@@ -401,6 +406,7 @@ export default function HomePage() {
     <main className="home-container">
       {/* Topbar (portal orqali body'ga chiqadi) */}
       <ZumoQuickMenu isOpen={isMenuOpen} onToggle={setIsMenuOpen} />
+      <NewYearDecor />
 
       {/* Topbar ostidan bo'sh joy */}
       <div className="home-container__spacer" aria-hidden="true" />
@@ -532,6 +538,12 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* ================= RASMLI BANNERLAR ================= */}
+
+      <HomeGreeting />
+      <HomeStories content={content} />
+      <div className="home-hero-banners"><HeroBanners /></div>
+
       {/* ================= KATEGORIYALAR ================= */}
 
       <section className="cats-section">
@@ -549,6 +561,10 @@ export default function HomePage() {
 
         <ProductCategoryGrid categories={categories} />
       </section>
+
+      {!homeContentLoaded && <HomeSkeleton rows={2} />}
+
+      {homeContentLoaded && <DealOfDay equipment={content.equipment} />}
 
       {homeContentLoaded && (
         <>
@@ -624,7 +640,7 @@ export default function HomePage() {
       {/* ================= 3 TA ROL BANNERI ================= */}
 
       {/* 3 ta katta banner o'rniga bitta aylanuvchi karusel (Bozor sahifasidagi bilan bir xil) */}
-      <div className="home-role-carousel"><RoleCarousel /></div>
+      {/* Rasmli bannerlar endi sahifa tepasida (HERO ostida) */}
 
       {/* ================= REELS ================= */}
 

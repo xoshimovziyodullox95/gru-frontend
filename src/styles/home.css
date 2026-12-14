@@ -1202,3 +1202,106 @@ html:not(.dark) body:has(.home-container) .zumo-topbar { background: #0050CC; bo
     -webkit-line-clamp: 2;
   }
 }
+.home-hero-banners { max-width: 1180px; margin: 16px auto 8px; padding: 0 16px; }
+
+/* ---------- Salomlashish ---------- */
+.home-greeting { max-width: 1180px; margin: 14px auto 0; padding: 0 16px; }
+.home-greeting__hello { margin: 0; font-size: 20px; font-weight: 800; color: var(--text, #0f172a); letter-spacing: -0.01em; }
+.home-greeting__ask { margin: 2px 0 0; font-size: 14px; color: var(--text-secondary, #64748b); }
+.home-greeting__wave { display: inline-block; transform-origin: 70% 80%; animation: hg-wave 2.4s ease-in-out 0.6s 2; }
+@keyframes hg-wave { 0%,60%,100% { transform: rotate(0) } 10%,30% { transform: rotate(16deg) } 20%,40% { transform: rotate(-8deg) } }
+
+/* ---------- Yangi e'lonlar lentasi (bildirishnoma kartasi) ---------- */
+.live-ticker {
+  display: block;
+  width: calc(100% - 32px); max-width: 1148px; margin: 12px auto 0; padding: 0;
+  border: 0; border-radius: 16px;
+  background: var(--bg, #fff); color: var(--text, #0f172a);
+  box-shadow: 0 1px 0 rgba(15, 23, 42, 0.04), 0 6px 18px rgba(21, 115, 255, 0.09);
+  font: inherit; text-align: left; cursor: pointer; overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+.live-ticker:active { transform: scale(0.99); }
+.live-ticker__item {
+  display: flex; align-items: center; gap: 11px; padding: 9px 10px 9px 9px;
+  animation: lt-in .45s cubic-bezier(.22,.9,.28,1);
+}
+.live-ticker__thumb {
+  position: relative; flex: none; width: 42px; height: 42px; border-radius: 12px;
+  display: grid; place-items: center; font-size: 20px;
+  background: linear-gradient(135deg, #e8f1ff, #d6e6ff);
+}
+.live-ticker__thumb img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; }
+.live-ticker__dot {
+  position: absolute; top: -2px; right: -2px; width: 11px; height: 11px; border-radius: 50%;
+  background: #22c55e; border: 2px solid var(--bg, #fff);
+  animation: lt-pulse 1.6s ease-out infinite;
+}
+@keyframes lt-pulse { 0% { box-shadow: 0 0 0 0 rgba(34,197,94,.5) } 100% { box-shadow: 0 0 0 7px rgba(34,197,94,0) } }
+.live-ticker__body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.live-ticker__meta { font-size: 11.5px; color: var(--text-secondary, #64748b); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.live-ticker__title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.live-ticker__arrow { flex: none; color: #94a3b8; }
+@keyframes lt-in { from { transform: translateY(40%); opacity: 0 } to { transform: none; opacity: 1 } }
+@media (prefers-reduced-motion: reduce) {
+  .live-ticker__item, .live-ticker__dot, .home-greeting__wave { animation: none; }
+}
+
+/* ---------- Salomlashish (ikonka bilan) ---------- */
+.home-greeting { display: flex; align-items: center; gap: 12px; }
+.home-greeting__icon {
+  flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; color: #fff;
+  box-shadow: 0 6px 16px rgba(21, 115, 255, 0.22);
+}
+.home-greeting__icon--morning { background: linear-gradient(135deg, #ffb020, #ff7a00); }
+.home-greeting__icon--day { background: linear-gradient(135deg, #38bdf8, #1573FF); }
+.home-greeting__icon--evening { background: linear-gradient(135deg, #fb7185, #f97316); }
+.home-greeting__icon--night { background: linear-gradient(135deg, #1573FF, #0A2A6B); }
+.home-greeting__text { min-width: 0; }
+.home-greeting__ask { margin-top: 1px; }
+.live-ticker__thumb { color: #1573FF; }
+
+/* ---------- Kun tovari (ZUMO uslubida) ---------- */
+.deal-day .home-listing-section__header { align-items: center; }
+.deal-day__timer {
+  flex: none; display: inline-flex; align-items: center; gap: 3px; padding: 6px 11px; border-radius: 999px;
+  font-size: 13px; font-variant-numeric: tabular-nums; color: #1573FF;
+  background: color-mix(in srgb, #1573FF 10%, transparent);
+  border: 1px solid color-mix(in srgb, #1573FF 22%, transparent);
+}
+.deal-day__timer svg { margin-right: 3px; }
+.deal-day__timer b { font-weight: 800; }
+.deal-day__card {
+  display: flex; align-items: stretch; gap: 14px; width: 100%; padding: 10px; border-radius: 18px;
+  border: 1px solid color-mix(in srgb, #1573FF 16%, transparent);
+  background: var(--bg, #fff); color: var(--text, #0f172a);
+  box-shadow: 0 6px 18px rgba(21, 115, 255, 0.08); font: inherit; text-align: left; cursor: pointer;
+  transition: transform .18s ease, box-shadow .18s ease;
+}
+.deal-day__card:active { transform: scale(0.99); }
+.deal-day__media { flex: none; width: 112px; height: 112px; border-radius: 14px; overflow: hidden; background: #eef4ff; }
+.deal-day__media img { width: 100%; height: 100%; object-fit: cover; }
+.deal-day__info { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+.deal-day__title { font-size: 15px; font-weight: 700; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.deal-day__price { font-size: 18px; font-weight: 900; color: #1573FF; }
+.deal-day__cta {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; padding: 7px 14px; border-radius: 999px;
+  font-size: 13px; font-weight: 700; color: #fff; background: linear-gradient(135deg, #1573FF, #0A4FD8);
+}
+
+/* ---------- Skeleton ---------- */
+.home-skeleton { max-width: 1180px; margin: 18px auto 0; padding: 0 16px; display: flex; flex-direction: column; gap: 22px; }
+.home-skeleton__cards { display: flex; gap: 12px; margin-top: 12px; overflow: hidden; }
+.home-skeleton__card { flex: 0 0 calc(50% - 6px); max-width: 220px; display: flex; flex-direction: column; gap: 8px; }
+.sk {
+  display: block; border-radius: 10px;
+  background: linear-gradient(90deg, #e9eef6 0%, #f6f8fc 45%, #e9eef6 90%);
+  background-size: 200% 100%; animation: sk-shine 1.3s linear infinite;
+}
+.sk--title { width: 46%; height: 20px; }
+.sk--sub { width: 68%; height: 12px; margin-top: 8px; }
+.sk--img { width: 100%; aspect-ratio: 1 / 1; border-radius: 16px; }
+.sk--line { width: 90%; height: 12px; }
+.sk--short { width: 55%; }
+@keyframes sk-shine { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
