@@ -1,0 +1,112 @@
+/* ============================================================
+   LIQUID GLASS — faqat iPhone ilovasi (html.is-ios-app)
+   iOS 26 uslubi: shaffof "shisha" panellar, orqa fon xiralashadi va
+   to'yinadi, chetlarida yorug'lik aksi; pastki menyu suzib turadigan kapsula.
+   Android va sayt ko'rinishi o'zgarmaydi.
+   ============================================================ */
+
+html.is-ios-app {
+  --lg-tint: rgba(255, 255, 255, 0.10);
+  --lg-tint-strong: rgba(255, 255, 255, 0.16);
+  --lg-edge: rgba(255, 255, 255, 0.22);
+  --lg-edge-soft: rgba(255, 255, 255, 0.08);
+  --lg-shadow: 0 10px 34px rgba(0, 0, 0, 0.38), 0 2px 8px rgba(0, 0, 0, 0.22);
+  --lg-blur: blur(26px) saturate(190%);
+  --lg-pill: rgba(255, 255, 255, 0.14);
+}
+html.is-ios-app:not(.dark) {
+  --lg-tint: rgba(255, 255, 255, 0.58);
+  --lg-tint-strong: rgba(255, 255, 255, 0.72);
+  --lg-edge: rgba(255, 255, 255, 0.95);
+  --lg-edge-soft: rgba(15, 30, 60, 0.08);
+  --lg-shadow: 0 10px 30px rgba(20, 40, 80, 0.16), 0 2px 8px rgba(20, 40, 80, 0.08);
+  --lg-pill: rgba(10, 91, 216, 0.12);
+}
+
+/* ---------- Yuqori panel: shisha, kontent ostidan xira ko'rinadi ---------- */
+html.is-ios-app .gru-navbar {
+  background: var(--lg-tint) !important;
+  -webkit-backdrop-filter: var(--lg-blur);
+  backdrop-filter: var(--lg-blur);
+  border-bottom: 0.5px solid var(--lg-edge-soft) !important;
+  box-shadow: inset 0 -0.5px 0 var(--lg-edge-soft);
+}
+html.is-ios-app .gru-navbar-scrolled {
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12), inset 0 -0.5px 0 var(--lg-edge-soft);
+}
+
+/* ---------- Pastki menyu: suzib turadigan shisha kapsula ---------- */
+@media (max-width: 1024px) {
+  html.is-ios-app .gru-bottom-nav {
+    left: 12px;
+    right: 12px;
+    bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+    height: 64px;
+    padding: 0 6px;
+    border-radius: 32px;
+    background: var(--lg-tint) !important;
+    -webkit-backdrop-filter: var(--lg-blur);
+    backdrop-filter: var(--lg-blur);
+    border: 0.5px solid var(--lg-edge) !important;
+    box-shadow: var(--lg-shadow), inset 0 1px 0 var(--lg-edge), inset 0 -1px 0 var(--lg-edge-soft);
+  }
+  /* Shisha yuzasidagi yorug'lik aksi (yuqori chetda yumshoq yaltirash) */
+  html.is-ios-app .gru-bottom-nav::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.04) 38%, transparent 60%);
+    mix-blend-mode: overlay;
+  }
+  html.is-ios-app .gru-bottom-nav-item {
+    flex: 1;
+    height: 52px;
+    border-radius: 26px;
+    transition: background-color 0.25s ease, transform 0.18s cubic-bezier(.3, 1.4, .5, 1), color 0.2s;
+  }
+  /* Faol bo'lim — ichida kichik shisha "linza" */
+  html.is-ios-app .gru-bottom-nav-item.active {
+    background: var(--lg-pill);
+    box-shadow: inset 0 1px 0 var(--lg-edge), inset 0 0 0 0.5px var(--lg-edge-soft);
+  }
+  html.is-ios-app .gru-bottom-nav-item.active svg { transform: none; }
+  html.is-ios-app .gru-bottom-nav-item:active { transform: scale(0.92); }
+  html.is-ios-app .gru-bottom-nav-item:hover { color: inherit; }
+  html.is-ios-app .gru-bottom-nav-item.active:hover { color: var(--cyan); }
+
+  /* Kontent suzuvchi menyu ostida qolmasin */
+  html.is-ios-app body.has-gru-bottom-nav {
+    padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* "Qo'shish" menyusi — kapsula ustida shisha karta */
+  html.is-ios-app .gru-add-menu {
+    bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+    border-radius: 24px;
+    background: var(--lg-tint-strong) !important;
+    -webkit-backdrop-filter: var(--lg-blur);
+    backdrop-filter: var(--lg-blur);
+    border: 0.5px solid var(--lg-edge) !important;
+    box-shadow: var(--lg-shadow), inset 0 1px 0 var(--lg-edge);
+  }
+  html.is-ios-app .gru-add-menu-item { border-radius: 16px; }
+}
+
+/* Orqa fon pardasi — qora emas, yengil xiralik */
+html.is-ios-app .gru-add-menu-overlay {
+  background: rgba(0, 0, 0, 0.18);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+/* Harakatni kamaytirish yoqilgan bo'lsa — animatsiyasiz, shaffoflikni kamaytirish yoqilsa — to'q fon */
+@media (prefers-reduced-motion: reduce) {
+  html.is-ios-app .gru-bottom-nav-item { transition: none; }
+}
+@media (prefers-reduced-transparency: reduce) {
+  html.is-ios-app .gru-navbar,
+  html.is-ios-app .gru-bottom-nav,
+  html.is-ios-app .gru-add-menu { background: var(--card) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+}

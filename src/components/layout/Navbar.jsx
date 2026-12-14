@@ -26,6 +26,7 @@ import {
 import ThemeToggle from '../common/ThemeToggle';
 import toast from 'react-hot-toast';
 import '../../styles/navbar.css';
+import '../../styles/liquidGlass.css';
 
 import { T } from '../utils/T';
 import { getImageUrl } from '../utils/imageUrl';
@@ -56,7 +57,7 @@ export default function Navbar() {
   const [langMenuOpen, setLangMenuOpen] = useState(false);
   const langMenuRef = useRef(null);
 
-  const role = user?.user_metadata?.role || 'user';
+  const role = user?.user_metadata?.role || 'user';
 
   /* Chat sahifasida bottom-navni yashiramiz */
   const hideBottomNav =
