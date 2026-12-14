@@ -278,7 +278,7 @@ html.is-ios-app .gru-bottom-nav-item.active { animation: lg-lens 0.55s var(--lg-
     position: fixed;
     left: 14px;
     right: 14px;
-    bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+    bottom: max(6px, calc(env(safe-area-inset-bottom, 0px) - 14px));
     z-index: 900;
     padding: var(--tb-pad) !important;
     gap: var(--tb-gap) !important;
@@ -324,7 +324,7 @@ html.is-ios-app .gru-bottom-nav-item.active { animation: lg-lens 0.55s var(--lg-
     -webkit-mask-composite: xor;
     mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   }
-  html.is-ios-app .mkt-shell > .mkt-tabbar { position: sticky; margin: 0 14px calc(8px + env(safe-area-inset-bottom, 0px)); }
+  html.is-ios-app .mkt-shell > .mkt-tabbar { position: sticky; margin: 0 14px max(6px, calc(env(safe-area-inset-bottom, 0px) - 14px)); }
 
   html.is-ios-app .mkt-tab {
     position: relative;

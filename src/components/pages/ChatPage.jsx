@@ -1348,7 +1348,7 @@ export default function ChatPage() {
     clearInterval(recordTimerRef.current);
     mr.onstop = async () => {
       mr.stream.getTracks().forEach((t) => t.stop());
-      const blob = new Blob(recordedChunksRef.current, { type: 'audio/webm' });
+      const blob = new Blob(recordedChunksRef.current, { type: mr.mimeType || recordedChunksRef.current[0]?.type || 'audio/webm' });
       recordedChunksRef.current = [];
       if (blob.size > 0 && chat) {
         const localUrl = URL.createObjectURL(blob);

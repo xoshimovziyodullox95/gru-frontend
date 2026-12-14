@@ -4,6 +4,7 @@
    takliflarni solishtirish va mutaxassisni tanlash.
    ============================================================ */
 
+import { createPortal } from 'react-dom';
 import { useState, useEffect, useMemo } from 'react';
 import { pollEvery } from '../utils/pollEvery';
 import { useNavigate } from 'react-router-dom';
@@ -230,7 +231,8 @@ export default function RequestTrackerModal({ isOpen, request: initialRequest, o
     closed: status === 'completed' ? t('tracker.title.completed', 'Ish yakunlandi') : t('tracker.title.closed', 'So‘rov yopildi'),
   };
 
-  return (
+  // body'ga portal: sahifa ichidagi stacking context pastki menyuni oyna ustiga chiqarib qo'ymasin
+  return createPortal(
     <div className="rt-overlay" onClick={onClose}>
       <div className="rt-sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
         {/* ---------- Panel ---------- */}
@@ -420,6 +422,7 @@ export default function RequestTrackerModal({ isOpen, request: initialRequest, o
         onClose={() => setCancelModalOpen(false)}
         onConfirm={confirmCancel}
       />
-    </div>
+    </div>,
+    document.body
   );
 }

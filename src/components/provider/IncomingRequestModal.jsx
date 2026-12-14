@@ -4,6 +4,7 @@
    pastda so'rov tafsilotlari. 30 soniyadan keyin o'zi yopiladi.
    ============================================================ */
 
+import { createPortal } from 'react-dom';
 import { lazy, Suspense, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -51,7 +52,8 @@ export default function IncomingRequestModal({
     onClose?.();
   };
 
-  return (
+  // body'ga portal: sahifa ichidagi stacking context pastki menyuni oyna ustiga chiqarib qo'ymasin
+  return createPortal(
     <div className="rt-overlay" onClick={onClose}>
       <div className="rt-sheet" onClick={(e) => e.stopPropagation()} role="dialog" aria-modal="true">
         <div className="rt-map">
@@ -99,6 +101,7 @@ export default function IncomingRequestModal({
           </footer>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

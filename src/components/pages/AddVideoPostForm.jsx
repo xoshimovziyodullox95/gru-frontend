@@ -26,6 +26,18 @@ const MAX_TOTAL_SIZE = 220 * 1024 * 1024; // serverdagi umumiy chegara bilan bir
 // iPhone ba'zan fayl turini bo'sh beradi — kengaytma bo'yicha ham tekshiramiz
 const isVideoFile = (f) => f.type?.startsWith('video/') || /\.(mov|mp4|m4v|webm|3gp)$/i.test(f.name || '');
 
+// iPhone (WKWebView) turi bo'sh yoki noto'g'ri blob'dagi videoni o'ynamaydi (qora ekran, chizilgan ▶).
+// Kengaytmaga qarab to'g'ri MIME turini qo'yib, faylni qayta o'raymiz.
+const VIDEO_TYPES = { mov: 'video/quicktime', qt: 'video/quicktime', mp4: 'video/mp4', m4v: 'video/mp4', webm: 'video/webm', '3gp': 'video/3gpp' };
+function withVideoType(f) {
+  if (f.type?.startsWith('video/')) return f;
+  if (f.type && f.type !== 'application/octet-stream') return f; // rasm, pdf va h.k. — tekshiruv rad etadi
+  const ext = (f.name || '').split('.').pop().toLowerCase();
+  const type = VIDEO_TYPES[ext] || 'video/mp4';
+  const name = VIDEO_TYPES[ext] ? f.name : `${f.name || 'video'}.mp4`;
+  try { return new File([f], name, { type, lastModified: f.lastModified }); } catch { return f; }
+}
+
 // Fayl davomiyligini (soniya) aniqlaydi; aniqlab bo'lmasa 0
 function readDuration(url, tag) {
   return new Promise((resolve) => {
@@ -127,9 +139,10 @@ export default function AddVideoPostForm() {
   const pickFile = () => !uploading && fileInputRef.current?.click();
 
   const onFile = (e) => {
-    const f = e.target.files?.[0];
+    const raw = e.target.files?.[0];
     e.target.value = '';
-    if (!f) return;
+    if (!raw) return;
+    const f = withVideoType(raw);
     if (!isVideoFile(f)) return setError(T('Faqat video fayl yuklash mumkin'));
     if (f.size > MAX_VIDEO_SIZE) return setError(T('Video hajmi 150 MB dan oshmasligi kerak'));
     setError('');
@@ -151,7 +164,8 @@ export default function AddVideoPostForm() {
 
   const totalBytes = (file?.size || 0) + clips.reduce((n, c) => n + c.file.size, 0) + (music?.file.size || 0);
 
-  const addClip = async (f) => {
+  const addClip = async (rawClip) => {
+    const f = withVideoType(rawClip);
     if (!isVideoFile(f)) return setError(T('Faqat video fayl yuklash mumkin'));
     if (f.size > MAX_VIDEO_SIZE) return setError(T('Video hajmi 150 MB dan oshmasligi kerak'));
     if (clips.length >= MAX_EXTRA_CLIPS) return setError(T('Eng ko‘pi bilan {{n}} ta klip qo‘shish mumkin', { n: MAX_EXTRA_CLIPS + 1 }));

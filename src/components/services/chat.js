@@ -21,7 +21,8 @@ export const sendMedia = (userId, file, { onProgress, signal } = {}) => {
 
 export const sendVoice = (userId, blob, duration) => {
   const formData = new FormData();
-  formData.append('media', blob, 'voice.webm');
+  const ext = /mp4|m4a|aac/.test(blob.type) ? 'm4a' : /ogg/.test(blob.type) ? 'ogg' : 'webm';
+  formData.append('media', blob, `voice.${ext}`);
   formData.append('duration', String(Math.round(duration || 0)));
   return api.post(`/chat/media/${userId}`, formData, {
     headers: { 'Content-Type': 'multipart/form-data' }
