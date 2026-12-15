@@ -9,7 +9,7 @@ import { SERVICE_ICONS, POPULAR_SERVICES } from '../utils/serviceImages';
 import urgent from '../../assets/svc/urgent.webp';
 import '../../styles/serviceCats.css';
 
-const TINT = { santexnik: '#cfe6ff', elektrik: '#ffe9a8', konditsioner: '#c9f0e8', 'maishiy-texnika': '#e2d9ff', 'tamirlash-remont': '#ffd9c4', 'tozalash-klining': '#cdf2d8', 'yuk-tashish': '#ffd6d6', 'mebel-montaj-va-tamirlash': '#d9e2ff', 'qulf-ustasi': '#f8d9ee', elektronika: '#cdeefa', 'bir-soatga-usta': '#cfe6ff' };
+const TINT = { santexnik: '#cfe6ff', elektrik: '#ffe9a8', konditsioner: '#c9f0e8', 'maishiy-texnika': '#e2d9ff', 'tamirlash-remont': '#ffd9c4', 'tozalash-klining': '#cdf2d8', 'yuk-tashish': '#ffd6d6', 'mebel-montaj-va-tamirlash': '#d9e2ff', 'qulf-ustasi': '#f8d9ee', elektronika: '#cdeefa', 'bir-soatga-usta': '#cfe6ff', 'kunlik-ishchi-mardikor': '#ffe3b8' };
 
 // info[0] ishlatilmaydi (narx ko'rsatilmaydi); vaqt TAXMINIY
 const INFO = {
@@ -24,12 +24,14 @@ const INFO = {
   'qulf-ustasi': ['80 000 so‘mdan', '~20 daq', 'Qulf almashtirish, eshik ochish'],
   elektronika: ['70 000 so‘mdan', '~60 daq', 'Kompyuter, telefon, televizor ta’miri'],
   'bir-soatga-usta': ['Soatiga', '~60 daq', 'Mayda ishlar uchun usta: osish, mahkamlash, yig‘ish'],
+  'kunlik-ishchi-mardikor': ['Kunbay', '~60 daq', 'Bir kunga ishchi: yuk ko‘tarish, qazish, tozalash, qurilishda yordam'],
 };
 const QUICK = [
   ['santexnik', 'Kran oqyapti', 'Kran oqyapti, ko‘rib tuzatish kerak'],
   ['elektrik', 'Rozetka ishlamayapti', 'Rozetka ishlamayapti, tekshirish kerak'],
   ['konditsioner', 'Konditsioner sovutmayapti', 'Konditsioner sovutmayapti, tekshirish kerak'],
   ['maishiy-texnika', 'Kir mashina ishlamayapti', 'Kir yuvish mashinasi ishlamayapti'],
+  ['kunlik-ishchi-mardikor', 'Mardikor kerak', 'Bir kunga ishchi (mardikor) kerak'],
 ];
 
 const avgRating = (p) => {

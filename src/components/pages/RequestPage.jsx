@@ -8,12 +8,14 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
-import { ArrowLeft, Building2, CalendarClock, CalendarDays, Check, CheckCircle2, ChevronRight, ClipboardList, LayoutGrid, MapPin, Sun, Sunrise, User, Wrench, X, Zap } from 'lucide-react';
+import { ArrowLeft, Building2, Camera, Loader2, CalendarClock, CalendarDays, Check, CheckCircle2, ChevronRight, ClipboardList, LayoutGrid, MapPin, Sun, Sunrise, User, Wrench, X, Zap } from 'lucide-react';
 
 import LocationMapPicker from '../forms/LocationMapPicker';
 import RequestTrackerModal from '../client/RequestTrackerModal';  // ✅ YANGI
 import { getServiceTaxonomy, getServiceProviderById } from '../services/serviceProviders';
 import { createServiceRequest } from '../services/serviceRequests';
+import { uploadFile } from '../services/upload';
+import { getImageUrl } from '../utils/imageUrl';
 import { getUserProfile } from '../services/user';
 import { getServiceTaxonomyLabel } from '../utils/serviceTaxonomyLabels';
 import { serviceStyle, DIRECTION_STYLE } from '../utils/serviceIcons';
@@ -51,6 +53,24 @@ export default function RequestPage({ defaultCategory = '' }) {
   const [activeDir, setActiveDir] = useState('all');
   const [search, setSearch] = useState('');
   const [description, setDescription] = useState('');
+  // Muammo rasmlari (ixtiyoriy, 5 tagacha) — usta muammoni oldindan ko'radi
+  const [photos, setPhotos] = useState([]);
+  const [photoUploading, setPhotoUploading] = useState(false);
+  const addPhotos = async (fileList) => {
+    const files = [...fileList].filter((f) => f.type.startsWith('image/')).slice(0, 5 - photos.length);
+    if (!files.length) return;
+    setPhotoUploading(true);
+    try {
+      for (const file of files) {
+        const url = await uploadFile(file);
+        setPhotos((prev) => [...prev, url].slice(0, 5));
+      }
+    } catch (err) {
+      toast.error(err.response?.data?.error || T('Rasmni yuklab bo‘lmadi'));
+    } finally {
+      setPhotoUploading(false);
+    }
+  };
   const [when, setWhen] = useState('now');
   // Mutaxassis tanlangach siz bilan bog'lanishi uchun (profildan to'ldiriladi)
   const [phone, setPhone] = useState(() => {
@@ -256,6 +276,7 @@ export default function RequestPage({ defaultCategory = '' }) {
         ...(targetProvider ? { targetProviderId: targetProvider.id } : {}),
         category,
         description: description.trim(),
+        photos,
         when,
         contactPhone: phone.trim(),
         location: {
@@ -574,6 +595,27 @@ export default function RequestPage({ defaultCategory = '' }) {
                   + {p}
                 </button>
               ))}
+            </div>
+
+            <div className="rq-group rq-photos">
+              <span className="rq-legend">{T('Muammo rasmi')} <small>{T('(ixtiyoriy, 5 tagacha)')}</small></span>
+              <div className="rq-photos__row">
+                {photos.map((url) => (
+                  <span key={url} className="rq-photo">
+                    <img src={getImageUrl(url)} alt="" />
+                    <button type="button" aria-label={T('O‘chirish')} onClick={() => setPhotos((p) => p.filter((u) => u !== url))}><X size={14} /></button>
+                  </span>
+                ))}
+                {photos.length < 5 && (
+                  <label className={`rq-photo rq-photo--add ${photoUploading ? 'is-busy' : ''}`}>
+                    {photoUploading ? <Loader2 size={22} className="rq-spin" /> : <Camera size={22} />}
+                    <span>{T('Rasm qo‘shish')}</span>
+                    <input type="file" accept="image/*" multiple hidden disabled={photoUploading}
+                      onChange={(e) => { addPhotos(e.target.files); e.target.value = ''; }} />
+                  </label>
+                )}
+              </div>
+              <p className="rq-photos__hint">{T('Usta muammoni oldindan ko‘radi. Rasmlar ish tugagach yoki so‘rov bekor qilinganda avtomatik o‘chiriladi.')}</p>
             </div>
           </section>
         )}

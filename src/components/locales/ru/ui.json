@@ -1968,5 +1968,14 @@
   "Ona kema": "Материнский корабль",
   "Zumik kemasini barmog‘ingiz bilan boshqaring — u o‘zi otadi. Samolyotlar sizga o‘q uzadi, bombardimonchilar bomba tashlaydi: qizil doiradan qoching! Har to‘lqinda qiyinlashadi, oxirida ona kema keladi.": "Управляйте кораблём Зумика пальцем — он стреляет сам. Истребители стреляют в вас, бомбардировщики сбрасывают бомбы: уходите из красного круга! С каждой волной сложнее, а потом прилетает материнский корабль.",
   "Zumik o‘yini": "Игра с Зумиком",
-  "Kosmik kemada Zumik bilan o‘ynang": "Играйте с Зумиком на космическом корабле"
+  "Kosmik kemada Zumik bilan o‘ynang": "Играйте с Зумиком на космическом корабле",
+  "Kunbay": "Посуточно",
+  "Bir kunga ishchi: yuk ko‘tarish, qazish, tozalash, qurilishda yordam": "Рабочий на день: погрузка, земляные работы, уборка, помощь на стройке",
+  "Mardikor kerak": "Нужен разнорабочий",
+  "Bir kunga ishchi (mardikor) kerak": "Нужен разнорабочий на день",
+  "Muammo rasmi": "Фото проблемы",
+  "(ixtiyoriy, 5 tagacha)": "(необязательно, до 5)",
+  "Rasmni yuklab bo‘lmadi": "Не удалось загрузить фото",
+  "Usta muammoni oldindan ko‘radi. Rasmlar ish tugagach yoki so‘rov bekor qilinganda avtomatik o‘chiriladi.": "Мастер заранее увидит проблему. Фото удаляются автоматически после завершения работы или отмены заявки.",
+  "{{n}} ta rasm": "{{n}} фото"
 }

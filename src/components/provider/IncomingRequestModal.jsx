@@ -4,6 +4,7 @@
    pastda so'rov tafsilotlari. 30 soniyadan keyin o'zi yopiladi.
    ============================================================ */
 
+import { getImageUrl } from '../utils/imageUrl';
 import { createPortal } from 'react-dom';
 import { lazy, Suspense, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -79,6 +80,15 @@ export default function IncomingRequestModal({
 
           <div className="rt-content">
             {description && <p className="rt-desc">{description}</p>}
+            {request.photos?.length > 0 && (
+              <div className="rd-photos rt-photos">
+                {request.photos.map((url) => (
+                  <a key={url} href={getImageUrl(url)} target="_blank" rel="noopener noreferrer">
+                    <img src={getImageUrl(url)} alt="" />
+                  </a>
+                ))}
+              </div>
+            )}
 
             <ul className="rt-facts">
               {location?.address && (

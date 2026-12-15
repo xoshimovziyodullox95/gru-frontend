@@ -1965,5 +1965,14 @@
   "Ona kema": "Mothership",
   "Zumik kemasini barmog‘ingiz bilan boshqaring — u o‘zi otadi. Samolyotlar sizga o‘q uzadi, bombardimonchilar bomba tashlaydi: qizil doiradan qoching! Har to‘lqinda qiyinlashadi, oxirida ona kema keladi.": "Steer Zumik’s ship with your finger — it fires on its own. Fighters shoot back and bombers drop bombs: get out of the red circle! Each wave gets harder, and then the mothership arrives.",
   "Zumik o‘yini": "Zumik game",
-  "Kosmik kemada Zumik bilan o‘ynang": "Play with Zumik in a spaceship"
+  "Kosmik kemada Zumik bilan o‘ynang": "Play with Zumik in a spaceship",
+  "Kunbay": "Per day",
+  "Bir kunga ishchi: yuk ko‘tarish, qazish, tozalash, qurilishda yordam": "Day worker: loading, digging, cleaning, construction help",
+  "Mardikor kerak": "Need a day labourer",
+  "Bir kunga ishchi (mardikor) kerak": "Need a day labourer for a day",
+  "Muammo rasmi": "Problem photo",
+  "(ixtiyoriy, 5 tagacha)": "(optional, up to 5)",
+  "Rasmni yuklab bo‘lmadi": "Could not upload photo",
+  "Usta muammoni oldindan ko‘radi. Rasmlar ish tugagach yoki so‘rov bekor qilinganda avtomatik o‘chiriladi.": "The pro will see the problem in advance. Photos are deleted automatically when the job is done or the request is cancelled.",
+  "{{n}} ta rasm": "{{n}} photos"
 }

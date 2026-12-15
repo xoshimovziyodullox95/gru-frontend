@@ -14,6 +14,7 @@ import { ArrowLeft, Clock, MapPin, RefreshCw, Inbox, ChevronRight, Loader2 } fro
 import { getProviderServiceRequests } from '../services/serviceRequests';
 import { safeGoBack } from '../utils/navigation.js';
 import { serviceLabel, timeAgo, formatSum, whenLabel } from '../utils/i18nHelpers';
+import { T } from '../utils/T';
 
 import '../../styles/requestTracker.css';
 import '../../styles/providerRequests.css';
@@ -130,6 +131,7 @@ export default function ProviderRequestsPage() {
                 </span>
 
                 {request.description && <span className="prq-card__desc">{request.description}</span>}
+                {request.photos?.length > 0 && <span className="prq-card__desc">📷 {T('{{n}} ta rasm', { n: request.photos.length })}</span>}
                 {request.when && request.when !== 'now' && (
                   <span className="prq-card__addr"><Clock size={13} /> {t('requestDetail.whenNeeded', 'Kerak: {{when}}', { when: whenLabel(request.when) })}</span>
                 )}

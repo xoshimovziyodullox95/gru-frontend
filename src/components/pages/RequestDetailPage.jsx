@@ -26,6 +26,7 @@ import {
   declineServiceRequest,
 } from '../services/serviceRequests';
 import { uploadFile } from '../services/upload';
+import { T } from '../utils/T';
 import { getImageUrl } from '../utils/imageUrl';
 import { getRouteLinks, openRoute } from '../utils/routeLinks';
 import { safeGoBack } from '../utils/navigation.js';
@@ -680,6 +681,17 @@ export default function RequestDetailPage() {
               <li><Clock size={16} /><span>{t('requestDetail.whenNeeded', 'Kerak: {{when}}', { when: whenLabel(request.when) })}</span></li>
             )}
             {request.description && <li><FileText size={16} /><span>{request.description}</span></li>}
+            {request.photos?.length > 0 && (
+              <li className="rd-problem-photos">
+                <div className="rd-photos">
+                  {request.photos.map((url) => (
+                    <a key={url} href={getImageUrl(url)} target="_blank" rel="noopener noreferrer">
+                      <img src={getImageUrl(url)} alt={T('Muammo rasmi')} />
+                    </a>
+                  ))}
+                </div>
+              </li>
+            )}
             {request.location?.address && <li><MapPin size={16} /><span>{request.location.address}</span></li>}
             <li>
               <Clock size={16} />
