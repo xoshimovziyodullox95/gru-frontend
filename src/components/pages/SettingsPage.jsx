@@ -13,7 +13,7 @@ import { toast } from 'react-toastify';
 import {
   ArrowLeft, ChevronRight, Pencil, QrCode, Crown, Copy, Package, Wrench, Heart, Inbox,
   MessageCircle, ShoppingBag, MessageSquare, ThumbsUp, Megaphone, BellRing, Volume2,
-  Globe, Sparkles, Bot, Palette, LogOut, MonitorSmartphone, Trash2, X, Loader2, LogIn, UserPlus, ShieldCheck, FileText, Shield,
+  Globe, Sparkles, Bot, Gamepad2, Palette, LogOut, MonitorSmartphone, Trash2, X, Loader2, LogIn, UserPlus, ShieldCheck, FileText, Shield,
 } from 'lucide-react';
 
 import api from '../services/api';
@@ -28,6 +28,7 @@ import { supabase } from '../lib/supabase';
 import { IS_IOS_APP, PREMIUM_ENABLED } from '../utils/platform';
 import { safeGoBack } from '../utils/navigation.js';
 import { getImageUrl } from '../utils/imageUrl';
+import { openZumikGame } from '../common/zumikGameEvents.js';
 import { openZumoGuide } from '../common/zumoGuideEvents.js';
 import QRCodeGenerator from './QRCodeGenerator';
 
@@ -460,6 +461,7 @@ export default function SettingsPage() {
         <Group title={t('settingsPage.group.help', 'Yordam')}>
           <Row icon={Sparkles} label={t('settingsPage.guide', 'ZUMO bilan tanishuv')} hint={t('settingsPage.guideHint', 'Ilova imkoniyatlari qisqacha')} onClick={() => openZumoGuide('welcome')} />
           <Row icon={Bot} label={t('settingsPage.ai', 'ZUMO AI yordamchi')} hint={t('settingsPage.aiHint', 'Savolingizni yozing')} onClick={() => navigate('/ai-assistant')} />
+          <Row icon={Gamepad2} label={T('Zumik o‘yini')} hint={T('Kosmik kemada Zumik bilan o‘ynang')} onClick={openZumikGame} />
         </Group>
 
         <Group title={T('Huquqiy ma’lumotlar')}>

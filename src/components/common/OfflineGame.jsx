@@ -4,7 +4,8 @@
 // yetib kelsa yoki Zumikka urilsa — bitta yurak ketadi. Ochko va rekord telefonda saqlanadi.
 import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Heart, RotateCcw, Wifi, WifiOff, X } from 'lucide-react';
+import { Gamepad2, Heart, RotateCcw, Wifi, WifiOff, X } from 'lucide-react';
+import { ZUMIK_GAME_EVENT } from './zumikGameEvents.js';
 import ZumoBot from './ZumoBot.jsx';
 import { T } from '../utils/T';
 import '../../styles/offlineGame.css';
@@ -261,11 +262,19 @@ export default function OfflineGame() {
     return () => clearTimeout(id);
   }, [use2D]);
 
+  // Menyudan "Zumik o'yini" bosilganda — internet bo'lsa ham ochiladi
+  const [manual, setManual] = useState(false);
+  useEffect(() => {
+    const openGame = () => { setManual(true); setOpen(true); setPhase('intro'); };
+    window.addEventListener(ZUMIK_GAME_EVENT, openGame);
+    return () => window.removeEventListener(ZUMIK_GAME_EVENT, openGame);
+  }, []);
+
   // Internet uzilsa o'yin oynasi ochiladi (yopib qo'yilgan bo'lsa ham keyingi uzilishda yana)
   const [prevOnline, setPrevOnline] = useState(online);
   if (prevOnline !== online) {
     setPrevOnline(online);
-    if (!online) { setOpen(true); setPhase((p) => (p === 'play' ? p : 'intro')); }
+    if (!online) { setManual(false); setOpen(true); setPhase((p) => (p === 'play' ? p : 'intro')); }
   }
 
   const onEnd = useCallback((score) => {
@@ -281,13 +290,21 @@ export default function OfflineGame() {
 
   return createPortal(
     <div className="og-root" role="dialog" aria-label={T('Zumik bilan o‘yin')}>
-      <div className={`og-bar ${online ? 'is-online' : ''}`}>
-        {online ? <Wifi size={16} /> : <WifiOff size={16} />}
-        <span>{online ? T('Internet qaytdi!') : T('Internet yo‘q — ulanguncha Zumik bilan kosmosni himoya qiling')}</span>
-        {online
-          ? <button type="button" className="og-bar__btn" onClick={() => setOpen(false)}>{T('Ilovaga qaytish')}</button>
-          : <button type="button" className="og-x" onClick={() => setOpen(false)} aria-label={T('Yopish')}><X size={18} /></button>}
-      </div>
+      {manual && online ? (
+        <div className="og-bar is-online">
+          <Gamepad2 size={16} />
+          <span>{T('Zumik o‘yini')}</span>
+          <button type="button" className="og-x" onClick={() => { setOpen(false); setManual(false); }} aria-label={T('Yopish')}><X size={18} /></button>
+        </div>
+      ) : (
+        <div className={`og-bar ${online ? 'is-online' : ''}`}>
+          {online ? <Wifi size={16} /> : <WifiOff size={16} />}
+          <span>{online ? T('Internet qaytdi!') : T('Internet yo‘q — ulanguncha Zumik bilan kosmosni himoya qiling')}</span>
+          {online
+            ? <button type="button" className="og-bar__btn" onClick={() => setOpen(false)}>{T('Ilovaga qaytish')}</button>
+            : <button type="button" className="og-x" onClick={() => setOpen(false)} aria-label={T('Yopish')}><X size={18} /></button>}
+        </div>
+      )}
 
       {phase === 'play' ? (
         use2D ? <Game key={round} onEnd={onEnd} /> : (

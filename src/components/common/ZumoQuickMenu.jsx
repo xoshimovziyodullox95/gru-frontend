@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   Bell,
+  Gamepad2,
   Heart,
   Menu,
   Plus,
@@ -16,6 +17,7 @@ import {
 } from 'lucide-react';
 import '../../styles/zumoQuickMenu.css';
 import { openZumoGuide } from './zumoGuideEvents.js';
+import { openZumikGame } from './zumikGameEvents.js';
 import { useAuth } from '../context/AuthContext';
 import { getUnreadCount as getNotifUnreadCount } from '../services/notifications';
 
@@ -25,6 +27,7 @@ const ACTIONS = [
   { label: T('E’lon joylash'), icon: Plus, path: '/add-listing' },
   { label: T('Video post qo‘shish'), icon: Video, path: '/add-video' },
   { label: T('ZUMO AI yordamchisi'), icon: Sparkles, path: '/ai-assistant' },
+  { label: T('Zumik o‘yini'), icon: Gamepad2, game: true },
   { label: T('Saqlangan e’lonlar'), icon: Heart, path: '/saved' },
   { label: T('Bildirishnomalar'), icon: Bell, path: '/notifications' },
   { label: T('Profil'), icon: UserRound, path: '/profile' },
@@ -119,7 +122,7 @@ export default function ZumoQuickMenu({ isOpen, onToggle }) {
               <strong>{T('Tezkor amallar')}</strong>
               <span>{T('Kerakli bo‘limni tanlang')}</span>
             </div>
-            {ACTIONS.map(({ label, icon: Icon, path, guide }) => (
+            {ACTIONS.map(({ label, icon: Icon, path, guide, game }) => (
               <button
                 key={label}
                 type="button"
@@ -128,6 +131,7 @@ export default function ZumoQuickMenu({ isOpen, onToggle }) {
                 onClick={() => {
                   onToggle(false);
                   if (guide) openZumoGuide('welcome');
+                  else if (game) openZumikGame();
                   else navigate(path);
                 }}
               >
