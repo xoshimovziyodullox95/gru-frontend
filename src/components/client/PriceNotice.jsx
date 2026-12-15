@@ -1,4 +1,4 @@
-// Usta chaqirish sahifasiga har kirganda: ilovadagi narx taxminiy, aniq narxni usta joyida ko'rib aytadi.
+// So'rov yuborishdan oldin: ilovadagi narx taxminiy, aniq narxni usta joyida ko'rib aytadi.
 // Mijoz muammoning hajmini o'zi bilmasligi mumkin — keyin "narx boshqa chiqdi" deb norozi bo'lmasin.
 import { createPortal } from 'react-dom';
 import { Wrench, Eye, MessageCircleQuestion } from 'lucide-react';
@@ -6,7 +6,7 @@ import ZumoBot from '../common/ZumoBot.jsx';
 import { T } from '../utils/T';
 import '../../styles/priceNotice.css';
 
-export default function PriceNotice({ onClose }) {
+export default function PriceNotice({ onClose, onConfirm }) {
   return createPortal(
     <div className="pn-wrap" onClick={onClose}>
       <div className="pn" role="dialog" aria-modal="true" aria-labelledby="pn-title" onClick={(e) => e.stopPropagation()}>
@@ -26,7 +26,12 @@ export default function PriceNotice({ onClose }) {
             <span>{T('Ba’zan muammo kutilganidan kattaroq chiqadi — buni oldindan bilish qiyin. Usta yangi narxni ilovada taklif qiladi, siz rozi bo‘lsangizgina ish davom etadi.')}</span>
           </li>
         </ul>
-        <button type="button" className="pn__ok" onClick={onClose}>{T('Tushunarli')}</button>
+        <button type="button" className="pn__ok" onClick={onConfirm || onClose}>
+          {onConfirm ? T('Tushunarli, yuborish') : T('Tushunarli')}
+        </button>
+        {onConfirm && (
+          <button type="button" className="pn__back" onClick={onClose}>{T('Ortga')}</button>
+        )}
       </div>
     </div>,
     document.body,

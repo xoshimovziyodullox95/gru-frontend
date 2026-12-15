@@ -5,7 +5,7 @@
    ============================================================ */
 
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useSearchParams, useNavigationType, useLocation } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import { ArrowLeft, Building2, Camera, Loader2, CalendarClock, CalendarDays, Check, CheckCircle2, ChevronRight, ClipboardList, LayoutGrid, MapPin, Sun, Sunrise, User, Wrench, X, Zap } from 'lucide-react';
@@ -43,12 +43,9 @@ export default function RequestPage({ defaultCategory = '' }) {
   // /request?provider=ID — mutaxassis sahifasidagi "Buyurtma berish": so'rov faqat shu mutaxassisga boradi
   const targetProviderId = searchParams.get('provider') || '';
   const [targetProvider, setTargetProvider] = useState(null);
-  // Har kirganda: narx taxminiy, aniq narxni usta joyida aytadi
-  // Har kirganda chiqadi; faqat boshqa sahifadan "orqaga" qaytganda (POP) chiqmaydi
-  const navType = useNavigationType();
-  const routeLoc = useLocation();
-  const [priceNotice, setPriceNotice] = useState(() => !(navType === 'POP' && routeLoc.key !== 'default'));
-  const closePriceNotice = () => setPriceNotice(false);
+  // Narx ogohlantirishi — sahifaga kirganda emas, har bir so'rovni YUBORISHDAN OLDIN chiqadi
+  // (umumiy so'rovda ham, aniq ustaga ?provider= so'rovda ham bir xil)
+  const [priceNotice, setPriceNotice] = useState(false);
 
   /* ============ STATE ============ */
 
@@ -254,7 +251,7 @@ export default function RequestPage({ defaultCategory = '' }) {
 
   /* ============ SUBMIT ============ */
 
-  const handleSubmit = async () => {
+  const handleSubmit = async (priceAccepted = false) => {
     if (!category) {
       setError(T('Xizmat turini tanlang'));
       setStep(1);
@@ -271,6 +268,10 @@ export default function RequestPage({ defaultCategory = '' }) {
     }
     if (!phoneOk) {
       setError(T('Telefon raqamingizni yozing — mutaxassis siz bilan bog‘lanadi'));
+      return;
+    }
+    if (priceAccepted !== true) {
+      setPriceNotice(true);
       return;
     }
 
@@ -341,7 +342,12 @@ export default function RequestPage({ defaultCategory = '' }) {
 
   return (
     <div className={`rq rq--s${step} ${category ? '' : 'rq--nosel'}`}>
-      {priceNotice && <PriceNotice onClose={closePriceNotice} />}
+      {priceNotice && (
+        <PriceNotice
+          onClose={() => setPriceNotice(false)}
+          onConfirm={() => { setPriceNotice(false); handleSubmit(true); }}
+        />
+      )}
       {svcSheet && (
         <ServiceSheet
           slug={svcSheet}
@@ -721,7 +727,7 @@ export default function RequestPage({ defaultCategory = '' }) {
               type="button"
               className="rq-btn"
               disabled={!canNext}
-              onClick={handleSubmit}
+              onClick={() => handleSubmit()}
             >
               {submitting ? T('Yuborilmoqda...') : targetProvider ? T('Mutaxassisga yuborish') : T('Mutaxassislarga yuborish')}
             </button>

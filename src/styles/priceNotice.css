@@ -62,3 +62,14 @@
 html.dark .pn__list li { background: rgba(80, 150, 255, 0.12); }
 @keyframes pn-fade { from { opacity: 0; } }
 @keyframes pn-up { from { transform: translateY(40px); opacity: 0; } }
+.pn__back {
+  width: 100%;
+  height: 44px;
+  margin-top: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted, #64748b);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
