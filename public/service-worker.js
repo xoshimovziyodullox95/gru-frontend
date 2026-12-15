@@ -31,7 +31,15 @@ self.addEventListener('push', (event) => {
     },
   };
 
-  event.waitUntil(self.registration.showNotification(title, options));
+  event.waitUntil((async () => {
+    // Chat xabari: sayt ochiq va ko'rinib turgan bo'lsa ilova o'zi ovoz + oynacha chiqaradi —
+    // tizim bildirishnomasini ham ko'rsatsak ikki xil ovoz chalinadi
+    if (data.type === 'chat_message') {
+      const list = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+      if (list.some((c) => c.visibilityState === 'visible')) return;
+    }
+    await self.registration.showNotification(title, options);
+  })());
 });
 
 self.addEventListener('notificationclick', (event) => {

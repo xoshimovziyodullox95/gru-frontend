@@ -54,7 +54,12 @@ function playSample(name) {
 }
 
 // Chat va umumiy bildirishnoma ovozi — jarangdor qo'ng'iroqcha "tiling-ling"
+// Ilova orqa fonda (yoki brauzer oynasi yashirin) bo'lsa ovozni telefon bildirishnomasi o'zi chaladi —
+// ilova ichida ham chalsak ikki xil ovoz eshitiladi. Shuning uchun faqat ekran ko'rinib turganda chalamiz.
+const appHidden = () => typeof document !== 'undefined' && document.visibilityState === 'hidden';
+
 export function playDing() {
+  if (appHidden()) return;
   // Sozlamalardagi "Ovozli signal" o'chirilgan bo'lsa hech qayerda chalinmaydi
   if (isChatMuted()) return;
   playSample('message').then((ok) => { if (!ok) synthBell([1760, 2217.5, 2637], 0.09, 0.32); });
@@ -62,12 +67,14 @@ export function playDing() {
 
 // Usta chaqirish jarayoni (taklif, qabul, yo'lda, yetib keldi, tugadi) — uzunroq jarangdor qo'ng'iroq
 export function playService() {
+  if (appHidden()) return;
   if (isChatMuted()) return;
   playSample('service').then((ok) => { if (!ok) synthBell([1046.5, 1318.5, 1568, 2093], 0.14, 0.32); });
 }
 
 // Buyurtma, reklama va boshqa umumiy bildirishnomalar — chat ovozidan alohida
 export function playAlert() {
+  if (appHidden()) return;
   if (isChatMuted()) return;
   playSample('order').then((ok) => { if (!ok) synthBell([1318.5, 1568, 2093], 0.12, 0.3); });
 }
@@ -102,6 +109,7 @@ function synthBell(freqs, gap, vol) {
 // Layk, izoh, obuna — buyurtma "ding"idan ajralib turadigan yengil marimba "ding-dong"
 // (telefondagi push ovozi res/raw/zumo_social bilan bir xil ohang: E6 → B5)
 export function playSocial() {
+  if (appHidden()) return;
   if (isChatMuted()) return;
   playSample('social').then((ok) => { if (!ok) synthSocial(); });
 }
