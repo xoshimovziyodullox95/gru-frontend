@@ -44,7 +44,19 @@ export default function RequestPage({ defaultCategory = '' }) {
   const targetProviderId = searchParams.get('provider') || '';
   const [targetProvider, setTargetProvider] = useState(null);
   // Har kirganda: narx taxminiy, aniq narxni usta joyida aytadi
-  const [priceNotice, setPriceNotice] = useState(true);
+  // Bildirishnoma/chatga chiqib orqaga qaytganda qayta chiqmasin: 30 daqiqada bir marta
+  const [priceNotice, setPriceNotice] = useState(() => {
+    try {
+      const last = Number(sessionStorage.getItem('zumo_price_notice_at') || 0);
+      return Date.now() - last > 30 * 60 * 1000;
+    } catch {
+      return true;
+    }
+  });
+  const closePriceNotice = () => {
+    try { sessionStorage.setItem('zumo_price_notice_at', String(Date.now())); } catch { /* yo'q */ }
+    setPriceNotice(false);
+  };
 
   /* ============ STATE ============ */
 
@@ -337,7 +349,7 @@ export default function RequestPage({ defaultCategory = '' }) {
 
   return (
     <div className={`rq rq--s${step} ${category ? '' : 'rq--nosel'}`}>
-      {priceNotice && <PriceNotice onClose={() => setPriceNotice(false)} />}
+      {priceNotice && <PriceNotice onClose={closePriceNotice} />}
       {svcSheet && (
         <ServiceSheet
           slug={svcSheet}
