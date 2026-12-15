@@ -22,6 +22,7 @@ import { useAuth } from '../context/AuthContext';
 import { useProductCategories, categoryPath } from '../utils/productCategories';
 import ProductCategoryGrid from '../common/ProductCategoryGrid';
 import { getEquipment } from '../services/equipment';
+import { rankForYou, equipmentFeatures } from '../utils/interests';
 import { getLocations } from '../services/locations';
 import { getServiceProviders } from '../services/serviceProviders';
 import { getPosts } from '../services/videos';
@@ -401,7 +402,7 @@ export default function MarketplaceHome() {
 
     async function loadData() {
       const results = await Promise.allSettled([
-        getEquipment({ limit: 50 }),
+        getEquipment({ limit: 200 }),
         getLocations({ limit: 50 }),
         getServiceProviders({ limit: 50 }),
         getPosts(),
@@ -417,7 +418,8 @@ export default function MarketplaceHome() {
         return [];
       };
 
-      const equipment = pick(results[0], 'Tovarlar');
+      // "Siz uchun": qiziqqan bo'limlar tepada, bitta sotuvchining ko'p e'loni lentani bosib ketmaydi
+      const equipment = rankForYou(pick(results[0], 'Tovarlar'), equipmentFeatures);
 
       setProducts(
         equipment

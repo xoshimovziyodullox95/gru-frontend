@@ -2,6 +2,7 @@
    ZUMO HOME PAGE
    ============================================================ */
 
+import { rankForYou, equipmentFeatures } from '../utils/interests';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -262,7 +263,7 @@ export default function HomePage() {
     async function loadHomeContent() {
       const results = await shareHomeRead(`home-content:${userId || 'guest'}`, () => Promise.allSettled([
         getLocations({ limit: 24 }),
-        getEquipment({ limit: 24 }),
+        getEquipment({ limit: 200 }),
         getServiceProviders({ limit: 24 }),
         getPosts({ limit: 30 }),
       ]));
@@ -280,7 +281,7 @@ export default function HomePage() {
 
       setContent({
         locations: pick(results[0], 'Joylar'),
-        equipment: pick(results[1], 'Tovarlar'),
+        equipment: rankForYou(pick(results[1], 'Tovarlar'), equipmentFeatures).slice(0, 36),
         services: pick(results[2], 'Xizmatlar'),
         posts: pick(results[3], 'Postlar'),
       });

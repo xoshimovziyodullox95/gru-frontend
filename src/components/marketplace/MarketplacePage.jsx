@@ -1,5 +1,6 @@
 import { createPortal } from 'react-dom';
 // src/pages/MarketplacePage.jsx
+import { rankForYou } from '../utils/interests';
 import { useEffect, useState, useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useUrlParam, useUrlSet, useScrollRestore } from '../hooks/useUrlState';
@@ -32,7 +33,7 @@ const priceNumber = (value) => {
   const match = String(value || '').replace(/\s/g, '').match(/\d+(?:[.,]\d+)?/);
   return match ? parseFloat(match[0].replace(',', '.')) : null;
 };
-const SORTS = ['new', 'cheap', 'expensive'];
+const SORTS = ['foryou', 'new', 'cheap', 'expensive'];
 
 export default function MarketplacePage() {
   const { t } = useTranslation();
@@ -106,6 +107,7 @@ export default function MarketplacePage() {
           type: 'equipment',
           level1: item.level1,
           sub: item.category,
+          sellerId: String(item.userId?._id || item.userId || ''),
           title: item.title,
           description: item.description || T('Texnika haqida ma\'lumot'),
           price: formatPrice(item.price, item.currency) || 'Narxi mavjud emas',
@@ -227,7 +229,11 @@ const services = asArray(servRes).map(item => ({
       result = exact.sort((a, b) => titleHits(b) - titleHits(a));
     }
 
-    // 5. Saralash — narxi yo'qlar oxirida
+    // 5. "Siz uchun" (standart): qiziqqan bo'limlar tepada, bir sotuvchi ketma-ket to'planmaydi
+    if ((!sort || sort === 'foryou') && !words.length) {
+      result = rankForYou(result, (x) => ({ id: x.id, level1: x.level1, category: x.sub || x.serviceTags?.[0], sellerId: x.sellerId || x.id, createdAt: x.createdAt }));
+    }
+    // Saralash — narxi yo'qlar oxirida
     if (sort === 'cheap' || sort === 'expensive') {
       const dir = sort === 'cheap' ? 1 : -1;
       result = [...result].sort((a, b) => {
@@ -272,14 +278,15 @@ const services = asArray(servRes).map(item => ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedLevel1s, selectedSubs, selectedTypes, selectedConds, selectedGenders, selectedSizes, categories]);
   const sortLabels = {
+    foryou: T('Siz uchun'),
     new: t('marketplacePage.sortNew', 'Avval yangilari'),
     cheap: t('marketplacePage.sortCheap', 'Avval arzonlari'),
     expensive: t('marketplacePage.sortExpensive', 'Avval qimmatlari'),
   };
-  const currentSort = SORTS.includes(sort) ? sort : 'new';
+  const currentSort = SORTS.includes(sort) ? sort : 'foryou';
   const cycleSort = () => {
     const next = SORTS[(SORTS.indexOf(currentSort) + 1) % SORTS.length];
-    setSort(next === 'new' ? '' : next);
+    setSort(next === 'foryou' ? '' : next);
   };
   const typeChips = [
     { value: '', label: t('marketplacePage.all', 'Hammasi') },

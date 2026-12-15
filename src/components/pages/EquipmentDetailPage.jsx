@@ -43,6 +43,7 @@ import ReviewsSection from '../reviews/ReviewsSection';
 import '../../styles/detailModern.css';
 
 import { T } from '../utils/T';
+import { trackInterest } from '../utils/interests';
 import { describeAttrs } from '../utils/listingSpec';
 import { ReportLink } from '../common/SafetySheet';
 
@@ -193,6 +194,7 @@ export default function EquipmentDetailPage() {
     if (inCart) {
       removeItem(equipment._id);
     } else {
+      trackInterest(equipment.level1, equipment.category, 3);
       increment({
         id: equipment._id,
         title: equipment.title,
@@ -233,6 +235,7 @@ export default function EquipmentDetailPage() {
           return;
         }
         setEquipment(res.data);
+        trackInterest(res.data.level1, res.data.category, 1);
         recordRecentlyViewed(user?._id || user?.id, {
           id: res.data._id || id,
           type: 'equipment',

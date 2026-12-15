@@ -1974,5 +1974,6 @@
   "(ixtiyoriy, 5 tagacha)": "(optional, up to 5)",
   "Rasmni yuklab bo‘lmadi": "Could not upload photo",
   "Usta muammoni oldindan ko‘radi. Rasmlar ish tugagach yoki so‘rov bekor qilinganda avtomatik o‘chiriladi.": "The pro will see the problem in advance. Photos are deleted automatically when the job is done or the request is cancelled.",
-  "{{n}} ta rasm": "{{n}} photos"
+  "{{n}} ta rasm": "{{n}} photos",
+  "Siz uchun": "For you"
 }
