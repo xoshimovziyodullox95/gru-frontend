@@ -5,7 +5,7 @@
    ============================================================ */
 
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams, useNavigationType, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import toast from 'react-hot-toast';
 import { ArrowLeft, Building2, Camera, Loader2, CalendarClock, CalendarDays, Check, CheckCircle2, ChevronRight, ClipboardList, LayoutGrid, MapPin, Sun, Sunrise, User, Wrench, X, Zap } from 'lucide-react';
@@ -44,19 +44,11 @@ export default function RequestPage({ defaultCategory = '' }) {
   const targetProviderId = searchParams.get('provider') || '';
   const [targetProvider, setTargetProvider] = useState(null);
   // Har kirganda: narx taxminiy, aniq narxni usta joyida aytadi
-  // Bildirishnoma/chatga chiqib orqaga qaytganda qayta chiqmasin: 30 daqiqada bir marta
-  const [priceNotice, setPriceNotice] = useState(() => {
-    try {
-      const last = Number(sessionStorage.getItem('zumo_price_notice_at') || 0);
-      return Date.now() - last > 30 * 60 * 1000;
-    } catch {
-      return true;
-    }
-  });
-  const closePriceNotice = () => {
-    try { sessionStorage.setItem('zumo_price_notice_at', String(Date.now())); } catch { /* yo'q */ }
-    setPriceNotice(false);
-  };
+  // Har kirganda chiqadi; faqat boshqa sahifadan "orqaga" qaytganda (POP) chiqmaydi
+  const navType = useNavigationType();
+  const routeLoc = useLocation();
+  const [priceNotice, setPriceNotice] = useState(() => !(navType === 'POP' && routeLoc.key !== 'default'));
+  const closePriceNotice = () => setPriceNotice(false);
 
   /* ============ STATE ============ */
 
