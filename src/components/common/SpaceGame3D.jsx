@@ -660,7 +660,7 @@ export default function SpaceGame3D({ onEnd, onFail }) {
       camera.updateProjectionMatrix();
       const p = new Vector3(0, 0, 0).project(camera);
       const edge = ndcToGround(0.94, p.y);
-      s.limitX = edge ? Math.max(3, Math.abs(edge.x) - 1.2) : 6;
+      s.limitX = edge ? Math.max(2.5, Math.abs(edge.x) - 2.3) : 5;
     };
     resize();
     const ro = new ResizeObserver(resize);
