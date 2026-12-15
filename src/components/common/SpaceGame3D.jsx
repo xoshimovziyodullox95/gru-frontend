@@ -17,7 +17,7 @@ const MAX_LIVES = 5;
 const FIRE = 0.17;
 const LASER_V = 48;
 const SPAWN_Z = -64;
-const BOSS_EVERY = 50;
+const BOSS_EVERY = 35;
 
 const { Vector2, Vector3 } = THREE;
 
@@ -574,12 +574,12 @@ export default function SpaceGame3D({ onEnd, onFail }) {
       obj.position.set(ex, 0, kind === 'boss' ? SPAWN_Z - 10 : SPAWN_Z);
       scene.add(obj);
       const lvl = s.wave;
-      const hp = kind === 'boss' ? def.hp + (lvl - 1) * 18 : def.hp + (kind === 'bomber' ? Math.floor(lvl / 2) : 0);
+      const hp = kind === 'boss' ? def.hp + (lvl - 1) * 25 : def.hp + (kind === 'bomber' ? lvl : kind === 'fighter' ? Math.floor(lvl / 3) : 0);
       const e = {
         kind, obj, hp, maxHp: hp, r: def.r, pts: def.pts, flash: 0, t: 0,
-        v: kind === 'missile' ? 19 + lvl * 1.6 : kind === 'fighter' ? 6.5 + lvl * 0.5 : kind === 'bomber' ? 4.2 + lvl * 0.25 : 5,
+        v: kind === 'missile' ? 22 + lvl * 2.2 : kind === 'fighter' ? 7.5 + lvl * 0.7 : kind === 'bomber' ? 4.8 + lvl * 0.35 : 5,
         phase: Math.random() * Math.PI * 2, baseX: ex,
-        cd: kind === 'fighter' ? 1 + Math.random() : kind === 'bomber' ? 1.8 : kind === 'boss' ? 2 : 0,
+        cd: kind === 'fighter' ? 0.6 + Math.random() * 0.6 : kind === 'bomber' ? 1.2 : kind === 'boss' ? 1.5 : 0,
       };
       e.flameObj = obj.getObjectByName('flame');
       e.ringObj = obj.getObjectByName('ring');
@@ -606,7 +606,7 @@ export default function SpaceGame3D({ onEnd, onFail }) {
       const fill = new THREE.Mesh(ringFillGeo, M.ringFill);
       fill.position.copy(ring.position);
       scene.add(ring, fill);
-      s.bombs.push({ bomb, ring, fill, from: from.clone(), to: target, t: 0, dur: Math.max(1.15, 1.9 - s.wave * 0.08) });
+      s.bombs.push({ bomb, ring, fill, from: from.clone(), to: target, t: 0, dur: Math.max(0.9, 1.6 - s.wave * 0.1) });
     };
 
     const spawnPowerup = (pos) => {
@@ -627,7 +627,7 @@ export default function SpaceGame3D({ onEnd, onFail }) {
         return;
       }
       s.lives -= 1;
-      s.invul = 1.6;
+      s.invul = 1.1;
       s.shake = 0.6;
       setMood('sad', 1);
       explode(player.position.clone(), 0.9, 0xff5060);
@@ -704,7 +704,7 @@ export default function SpaceGame3D({ onEnd, onFail }) {
       s.t += dt;
 
       // To'lqin (qiyinlik) — har 25 soniyada oshadi
-      const wave = 1 + Math.floor(s.t / 25);
+      const wave = 1 + Math.floor(s.t / 18);
       if (wave !== s.wave) { s.wave = wave; showBanner(T('{{n}}-to‘lqin', { n: wave })); }
       s.bannerT -= dt;
 
@@ -772,22 +772,22 @@ export default function SpaceGame3D({ onEnd, onFail }) {
           s.nextBoss = s.t + BOSS_EVERY + 20;
           spawnEnemy('boss', 0);
         } else if (s.spawn <= 0) {
-          s.spawn = Math.max(0.38, 1.35 - s.t * 0.011) * (0.75 + Math.random() * 0.5);
+          s.spawn = Math.max(0.26, 1.05 - s.t * 0.014) * (0.75 + Math.random() * 0.5);
           const r = Math.random();
-          const pBomber = s.t > 14 ? Math.min(0.24, 0.08 + s.t * 0.0015) : 0;
-          const pFighter = s.t > 4 ? Math.min(0.5, 0.25 + s.t * 0.003) : 0;
+          const pBomber = s.t > 8 ? Math.min(0.3, 0.12 + s.t * 0.002) : 0;
+          const pFighter = s.t > 1.5 ? Math.min(0.55, 0.32 + s.t * 0.004) : 0;
           if (r < pBomber) spawnEnemy('bomber');
           else if (r < pBomber + pFighter) spawnEnemy('fighter');
           else {
             // raketalar ba'zan to'da bo'lib keladi
-            const pack = s.wave >= 3 && Math.random() < 0.35 ? 3 : 1;
+            const pack = s.wave >= 2 && Math.random() < 0.45 ? (s.wave >= 4 ? 5 : 3) : 1;
             const cx = (Math.random() * 2 - 1) * (s.limitX - 1.5);
             for (let i = 0; i < pack; i += 1) spawnEnemy('missile', cx + (i - (pack - 1) / 2) * 1.6);
           }
         }
       } else {
         s.spawn -= dt;
-        if (s.spawn <= 0) { s.spawn = 2.4; spawnEnemy('missile'); }
+        if (s.spawn <= 0) { s.spawn = 1.4; spawnEnemy(Math.random() < 0.4 ? 'fighter' : 'missile'); }
       }
 
       // --- Dushmanlar ---
@@ -797,7 +797,7 @@ export default function SpaceGame3D({ onEnd, onFail }) {
         const o = e.obj;
         if (e.kind === 'missile') {
           o.position.z += e.v * dt;
-          if (o.position.z < s.z - 3) o.position.x += Math.sign(s.x - o.position.x) * Math.min(Math.abs(s.x - o.position.x), (2.2 + s.wave * 0.35) * dt);
+          if (o.position.z < s.z - 3) o.position.x += Math.sign(s.x - o.position.x) * Math.min(Math.abs(s.x - o.position.x), (3.2 + s.wave * 0.5) * dt);
           o.rotation.z += dt * 6;
           const fl = e.flameObj;
           if (fl) fl.scale.z = 0.8 + Math.random() * 0.5;
@@ -807,8 +807,14 @@ export default function SpaceGame3D({ onEnd, onFail }) {
           o.rotation.z = -Math.cos(e.t * 1.4 + e.phase) * 0.45;
           e.cd -= dt;
           if (e.cd <= 0 && o.position.z > -52 && o.position.z < s.z - 6) {
-            e.cd = Math.max(0.9, 2.1 - s.wave * 0.12) + Math.random() * 0.6;
-            fireBolt(o.position.clone().setY(0.3), pz.clone().sub(o.position), 15 + s.wave * 0.9);
+            e.cd = Math.max(0.6, 1.6 - s.wave * 0.13) + Math.random() * 0.5;
+            const aim = pz.clone().sub(o.position);
+            fireBolt(o.position.clone().setY(0.3), aim, 17 + s.wave * 1.1);
+            // 3-to'lqindan: ikki yonga ham o'q (qochish qiyinroq)
+            if (s.wave >= 3) {
+              const a = Math.atan2(aim.x, aim.z);
+              [-0.22, 0.22].forEach((d) => fireBolt(o.position.clone().setY(0.3), new Vector3(Math.sin(a + d), 0, Math.cos(a + d)), 17 + s.wave * 1.1));
+            }
           }
         } else if (e.kind === 'bomber') {
           o.position.z += e.v * dt;
@@ -816,7 +822,7 @@ export default function SpaceGame3D({ onEnd, onFail }) {
           o.rotation.z = Math.sin(e.t * 0.6 + e.phase) * 0.08;
           e.cd -= dt;
           if (e.cd <= 0 && o.position.z > -48 && o.position.z < s.z - 10) {
-            e.cd = Math.max(1.4, 2.8 - s.wave * 0.15);
+            e.cd = Math.max(0.9, 2.2 - s.wave * 0.18);
             dropBomb(o.position.clone().setY(1));
           }
         } else if (e.kind === 'boss') {
@@ -827,15 +833,16 @@ export default function SpaceGame3D({ onEnd, onFail }) {
           o.rotation.z = Math.cos(e.t * 0.5) * 0.08;
           e.cd -= dt;
           if (e.cd <= 0 && o.position.z >= -37) {
-            e.cd = Math.max(1.1, 2.2 - s.wave * 0.08);
+            e.cd = Math.max(0.75, 1.7 - s.wave * 0.1);
             const base = pz.clone().sub(o.position);
             const ang = Math.atan2(base.x, base.z);
-            const n = 5 + Math.min(4, Math.floor(s.wave / 2));
+            const n = 7 + Math.min(6, s.wave);
             for (let i = 0; i < n; i += 1) {
               const a = ang + (i - (n - 1) / 2) * 0.16;
-              fireBolt(o.position.clone().setY(0.3).add(new Vector3(0, 0, 3.4)), new Vector3(Math.sin(a), 0, Math.cos(a)), 13 + s.wave * 0.6);
+              fireBolt(o.position.clone().setY(0.3).add(new Vector3(0, 0, 3.4)), new Vector3(Math.sin(a), 0, Math.cos(a)), 15 + s.wave * 0.8);
             }
-            if (Math.random() < 0.45) dropBomb(o.position.clone().setY(1.5));
+            dropBomb(o.position.clone().setY(1.5));
+            if (s.wave >= 3) dropBomb(o.position.clone().setY(1.5));
           }
         }
         // urilganda oqarib "sakraydi"
@@ -866,8 +873,8 @@ export default function SpaceGame3D({ onEnd, onFail }) {
             spawnPowerup(o.position.clone().add(new Vector3(2, 0, 1)));
           } else if (e.kind === 'bomber') {
             setMood('love');
-            if (Math.random() < 0.6) spawnPowerup(o.position.clone());
-          } else if (e.kind === 'fighter' && Math.random() < 0.08) {
+            if (Math.random() < 0.4) spawnPowerup(o.position.clone());
+          } else if (e.kind === 'fighter' && Math.random() < 0.04) {
             spawnPowerup(o.position.clone());
           }
           removeObj(o);
@@ -932,7 +939,7 @@ export default function SpaceGame3D({ onEnd, onFail }) {
         if (!s.over && dx * dx + dz * dz < 2.2) {
           if (p.kind === 'heart') s.lives = Math.min(MAX_LIVES, s.lives + 1);
           else if (p.kind === 'shield') s.shield = true;
-          else s.double = 9;
+          else s.double = 7;
           setMood('love', 0.8);
           explode(p.o.position.clone(), 0.5, p.kind === 'heart' ? 0xff4d6d : p.kind === 'shield' ? 0x33ff99 : 0x33ccff);
           removeObj(p.o);
