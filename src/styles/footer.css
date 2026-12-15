@@ -448,3 +448,5 @@
     display: none;   /* Mobilda butunlay yashiriladi */
   }
 }
+.footer-contact a { color: inherit; text-decoration: none; word-break: break-all; }
+.footer-contact a:hover { text-decoration: underline; }

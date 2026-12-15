@@ -1,7 +1,7 @@
 // Footer.jsx
 import {
-  FiHeart, FiMail, FiPhone, FiMapPin,
-  FiSend, FiInstagram, FiYoutube, FiLinkedin, FiGithub, FiTwitter,
+  FiHeart, FiMail, FiPhone,
+  FiSend, FiInstagram, FiYoutube,
   FiHome, FiGrid, FiInfo, FiHelpCircle,
   FiFileText, FiShield, FiArrowUp
 } from 'react-icons/fi';
@@ -46,12 +46,9 @@ export default function Footer() {
               {t('footer.description')}
             </p>
             <div className="footer-socials">
-              <a href="#" aria-label={T('Telegram')}><FaTelegramPlane size={18} /></a>
-              <a href="#" aria-label={T('Instagram')}><FiInstagram size={18} /></a>
-              <a href="#" aria-label="YouTube"><FiYoutube size={18} /></a>
-              <a href="#" aria-label="GitHub"><FiGithub size={18} /></a>
-              <a href="#" aria-label="LinkedIn"><FiLinkedin size={18} /></a>
-              <a href="#" aria-label={T('Twitter')}><FiTwitter size={18} /></a>
+              <a href="https://t.me/Zumo_Uz" target="_blank" rel="noopener noreferrer" aria-label="Telegram"><FaTelegramPlane size={18} /></a>
+              <a href="https://www.instagram.com/zumo.uz" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><FiInstagram size={18} /></a>
+              <a href="https://www.youtube.com/@ZumoCorporation" target="_blank" rel="noopener noreferrer" aria-label="YouTube"><FiYoutube size={18} /></a>
             </div>
           </div>
 
@@ -88,7 +85,7 @@ export default function Footer() {
                   {t('footer.apps.appStore')}
                 </span>
               </a>
-              <a href="#">
+              <a href="https://play.google.com/store/apps/details?id=uz.zumo.marketplace" target="_blank" rel="noopener noreferrer">
                 <FaGooglePlay size={16} />
                 <span>
                   <small>{t('footer.apps.download')}</small>
@@ -97,9 +94,9 @@ export default function Footer() {
               </a>
             </div>
             <div className="footer-contact">
-              <p><FiMail size={14} /> {t('footer.contact.email')}</p>
-              <p><FiPhone size={14} /> {t('footer.contact.phone')}</p>
-              <p><FiMapPin size={14} /> {t('footer.contact.address')}</p>
+              <p><FiMail size={14} /> <a href="mailto:zumocorporationuz@gmail.com">zumocorporationuz@gmail.com</a></p>
+              <p><FiPhone size={14} /> <a href="tel:+998954351511">+998 95 435 15 11</a></p>
+              <p><FiPhone size={14} /> <a href="tel:+998946631600">+998 94 663 16 00</a></p>
             </div>
           </div>
         </div>

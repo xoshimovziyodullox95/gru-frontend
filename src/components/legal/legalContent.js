@@ -2,7 +2,7 @@
 // Kompaniya rekvizitlari bitta joyda — yuridik shaxs ochilgach shu yerda yangilang.
 export const LEGAL_INFO = {
   company: 'ZUMO',
-  email: 'support@gru.uz',
+  email: 'zumocorporationuz@gmail.com',
   updated: '2026-11-02',
 };
 
