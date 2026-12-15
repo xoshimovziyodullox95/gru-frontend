@@ -1,4 +1,4 @@
-import { lazy, Suspense, useLayoutEffect } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect } from 'react';
 // App.jsx
 import {
   BrowserRouter,
@@ -28,6 +28,7 @@ import { PREMIUM_ENABLED } from './components/utils/platform';
 import ActiveOrderBar from './components/common/ActiveOrderBar';
 import NotificationListener from './components/common/NotificationListener';
 import OfflineGame from './components/common/OfflineGame';
+import { startUsageTracking, maybeAskForReview } from './components/utils/appReview';
 import ZumoGuide from './components/common/ZumoGuide.jsx';
 import ProtectedRoute from './components/common/ProtectedRoute.jsx';
 import ScrollToTop from './components/common/ScrollToTop';
@@ -288,6 +289,14 @@ function PageLoader() {
 function MainRoutes() {
   const location = useLocation();
   const { loading } = useAuth();
+
+  // Ilovani baholash: ~1 soat faol foydalanishdan keyin, bosh sahifa/tablarda (ish o'rtasida emas)
+  useEffect(() => { startUsageTracking(); }, []);
+  useEffect(() => {
+    if (loading || !['/home', '/marketplace', '/chat', '/marketplace/profile'].includes(location.pathname)) return undefined;
+    const id = setTimeout(() => { maybeAskForReview(); }, 2500);
+    return () => clearTimeout(id);
+  }, [location.pathname, loading]);
 
   if (loading) {
     // Sessiya tekshirilguncha — landing bilan bir xil fon va logo (burchakda yalang'och matn chiqmasin)

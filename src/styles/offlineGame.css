@@ -96,3 +96,18 @@
 }
 @keyframes og-boom { from { transform: scale(.3); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
 .og-space .og-bot { z-index: 1; filter: drop-shadow(0 0 10px rgba(63, 230, 255, .55)); }
+
+/* ---------- 3D versiya ---------- */
+.og3d { margin-top: .4rem; background: #03050f; }
+.og3d-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.og3d .og-hud { z-index: 3; }
+.og3d-status { display: inline-flex; align-items: center; gap: .5rem; }
+.og3d-ico--shield { color: #33ff99; filter: drop-shadow(0 0 6px #33ff99); }
+.og3d-pill { display: inline-flex; align-items: center; gap: .2rem; padding: .1rem .45rem; border-radius: 999px; font-size: .8rem; font-weight: 800; background: rgba(0, 200, 255, .2); color: #8ff0ff; border: 1px solid rgba(0, 200, 255, .5); }
+.og3d-boss { position: absolute; z-index: 3; top: 2.6rem; left: 50%; transform: translateX(-50%); width: min(70%, 320px); text-align: center; pointer-events: none; font-size: .75rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #ffb3c0; }
+.og3d-boss i { display: block; height: 8px; margin-top: .25rem; border-radius: 999px; background: rgba(255, 255, 255, .12); overflow: hidden; box-shadow: 0 0 0 1px rgba(255, 80, 110, .4); }
+.og3d-boss b { display: block; height: 100%; background: linear-gradient(90deg, #ff2a4a, #ff8a3a); transition: width .2s; }
+.og3d-banner { position: absolute; z-index: 3; top: 38%; left: 0; right: 0; text-align: center; pointer-events: none; font-size: 1.6rem; font-weight: 900; color: #fff; text-shadow: 0 0 18px rgba(63, 230, 255, .8), 0 2px 6px rgba(0, 0, 0, .6); animation: og3d-banner 2.2s ease forwards; }
+@keyframes og3d-banner { 0% { opacity: 0; transform: scale(.7); } 15% { opacity: 1; transform: scale(1.05); } 25% { transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; } }
+.og3d.is-hit { animation: og-shake .3s; }
+.og3d.is-hit::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; box-shadow: inset 0 0 80px rgba(255, 40, 70, .55); }

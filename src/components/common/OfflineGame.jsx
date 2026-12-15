@@ -2,12 +2,22 @@
 // Zumik pastda turadi (barmoq bilan surish / ← →) va o'zi yuqoriga lazer otadi. Tepadan raketa va
 // samolyotlar tushadi: urib tushirsangiz ochko. Biror dushman pastdagi Zumik hududiga (yashil chiziq)
 // yetib kelsa yoki Zumikka urilsa — bitta yurak ketadi. Ochko va rekord telefonda saqlanadi.
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Heart, RotateCcw, Wifi, WifiOff, X } from 'lucide-react';
 import ZumoBot from './ZumoBot.jsx';
 import { T } from '../utils/T';
 import '../../styles/offlineGame.css';
+
+// 3D o'yin (three.js) alohida bo'lak — internet bor paytda oldindan yuklab qo'yiladi
+const loadSpace3D = () => import('./SpaceGame3D.jsx');
+const SpaceGame3D = lazy(loadSpace3D);
+const hasWebGL = () => {
+  try {
+    const c = document.createElement('canvas');
+    return Boolean(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')));
+  } catch { return false; }
+};
 
 const BEST_KEY = 'zumik_game_best';
 const COINS_KEY = 'zumik_game_coins';
@@ -226,6 +236,13 @@ function Game({ onEnd }) {
   );
 }
 
+class Space3DBoundary extends Component {
+  constructor(props) { super(props); this.state = { failed: false }; }
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch() { this.props.onFail?.(); }
+  render() { return this.state.failed ? null : this.props.children; }
+}
+
 export default function OfflineGame() {
   const online = useOnline();
   const [open, setOpen] = useState(false);
@@ -234,6 +251,15 @@ export default function OfflineGame() {
   const [best, setBest] = useState(() => readNum(BEST_KEY));
   const [coins, setCoins] = useState(() => readNum(COINS_KEY));
   const [round, setRound] = useState(0);
+  const [use2D, setUse2D] = useState(() => typeof document !== 'undefined' && !hasWebGL());
+  const on3DFail = useCallback(() => setUse2D(true), []);
+
+  // Internet bor paytda 3D o'yin bo'lagini keshga olib qo'yamiz (uzilganda yuklab bo'lmaydi)
+  useEffect(() => {
+    if (use2D) return undefined;
+    const id = setTimeout(() => { loadSpace3D().catch(() => {}); }, 6000);
+    return () => clearTimeout(id);
+  }, [use2D]);
 
   // Internet uzilsa o'yin oynasi ochiladi (yopib qo'yilgan bo'lsa ham keyingi uzilishda yana)
   const [prevOnline, setPrevOnline] = useState(online);
@@ -264,14 +290,22 @@ export default function OfflineGame() {
       </div>
 
       {phase === 'play' ? (
-        <Game key={round} onEnd={onEnd} />
+        use2D ? <Game key={round} onEnd={onEnd} /> : (
+          <Suspense fallback={<div className="og-arena og3d" />}>
+            <Space3DBoundary onFail={on3DFail}>
+              <SpaceGame3D key={round} onEnd={onEnd} onFail={on3DFail} />
+            </Space3DBoundary>
+          </Suspense>
+        )
       ) : (
         <div className="og-card">
           <ZumoBot size={110} emotion={phase === 'over' ? (last >= best && last > 0 ? 'love' : 'happy') : online ? 'happy' : 'sad'} />
           {phase === 'intro' ? (
             <>
               <h2>{online ? T('Zumik bilan o‘ynaymizmi?') : T('Internet uzildi')}</h2>
-              <p>{T('Zumikni barmog‘ingiz bilan suring — u o‘zi otadi. Raketa va samolyotlarni urib tushiring, ular pastdagi hududga o‘tib ketmasin!')}</p>
+              <p>{use2D
+                ? T('Zumikni barmog‘ingiz bilan suring — u o‘zi otadi. Raketa va samolyotlarni urib tushiring, ular pastdagi hududga o‘tib ketmasin!')
+                : T('Zumik kemasini barmog‘ingiz bilan boshqaring — u o‘zi otadi. Samolyotlar sizga o‘q uzadi, bombardimonchilar bomba tashlaydi: qizil doiradan qoching! Har to‘lqinda qiyinlashadi, oxirida ona kema keladi.')}</p>
             </>
           ) : (
             <>

@@ -4,7 +4,7 @@
    ============================================================ */
 
 import { onAvatarError } from '../utils/avatar.js';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { pollEvery } from '../utils/pollEvery';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -102,6 +102,67 @@ export default function MarketplaceTabbar({ homePath = '/marketplace', floating 
   // Bosilgan zahoti linza siljiydi; o'tish bo'lmasa (bekor qilinsa) joyiga qaytadi
   const lensPress = (i) => () => { setPressIdx(i); setTimeout(() => setPressIdx(null), 900); };
 
+  // iOS 26 kabi: linzani barmoq bilan ushlab chap-o'ngga surish, qo'yib yuborilganda eng yaqin tabga o'tadi
+  const navRef = useRef(null);
+  const lensRef = useRef(null);
+  const dragRef = useRef(null); // { startX, active, step, max, idx }
+  const suppressClickRef = useRef(false);
+  const [dragX, setDragX] = useState(null);
+  const isIosApp = typeof document !== 'undefined' && document.documentElement.classList.contains('is-ios-app');
+
+  const onNavPointerDown = (e) => {
+    if (!isIosApp || (e.button !== undefined && e.button !== 0)) return;
+    const nav = navRef.current;
+    if (!nav) return;
+    const cs = getComputedStyle(nav);
+    const pad = parseFloat(cs.getPropertyValue('--tb-pad')) || 6;
+    const gap = parseFloat(cs.getPropertyValue('--tb-gap')) || 4;
+    const rect = nav.getBoundingClientRect();
+    const lensW = (rect.width - 2 * pad - 4 * gap) / 5;
+    dragRef.current = {
+      startX: e.clientX, active: false, rectLeft: rect.left, pad, lensW,
+      step: lensW + gap, max: rect.width - 2 * pad - lensW, pointerId: e.pointerId,
+    };
+  };
+  const onNavPointerMove = (e) => {
+    const d = dragRef.current;
+    if (!d || d.pointerId !== e.pointerId) return;
+    if (!d.active) {
+      if (Math.abs(e.clientX - d.startX) < 8) return;
+      d.active = true;
+      try { navRef.current.setPointerCapture(e.pointerId); } catch { /* yo'q */ }
+      setPressIdx(null);
+    }
+    const x = Math.min(d.max, Math.max(0, e.clientX - d.rectLeft - d.pad - d.lensW / 2));
+    const idx = Math.round(x / d.step);
+    if (idx !== d.idx) { d.idx = idx; navigator.vibrate?.(8); }
+    setDragX(x);
+  };
+  const runTab = (i) => {
+    if (i === 0) goTab(homePath);
+    else if (i === 1) goTab('/cart', { from: location.pathname + location.search, fromHome: homePath });
+    else if (i === 2) setAddMenuOpen(true);
+    else if (i === 3) goTab('/chat');
+    else if (i === 4) goTab('/marketplace/profile');
+  };
+  const onNavPointerUp = (e) => {
+    const d = dragRef.current;
+    dragRef.current = null;
+    if (!d || !d.active) return;
+    suppressClickRef.current = true;
+    setTimeout(() => { suppressClickRef.current = false; }, 400);
+    const idx = d.idx ?? routeIdx;
+    setDragX(null);
+    if (e.type === 'pointercancel') return;
+    if (idx === 2) { setAddMenuOpen(true); return; }
+    setPressIdx(idx);
+    setTimeout(() => setPressIdx(null), 900);
+    if (idx !== routeIdx) runTab(idx);
+  };
+  const onNavClickCapture = (e) => {
+    if (suppressClickRef.current) { e.preventDefault(); e.stopPropagation(); suppressClickRef.current = false; }
+  };
+
   // Instagram/YouTube kabi: tablar orasida yurish tarixni to'ldirmaydi — istalgan tabdan
   // "orqaga" Bosh sahifaga qaytaradi. Bosh sahifadan ochilgan tab buni history state'da eslab qoladi.
   const TAB_ROOTS = [homePath, '/cart', '/chat', '/marketplace/profile', '/profile'];
@@ -134,10 +195,23 @@ export default function MarketplaceTabbar({ homePath = '/marketplace', floating 
 
   return (
     <>
-      <nav className={`mkt-tabbar ${floating ? 'mkt-tabbar--floating' : ''}`}>
-        {lensIdx >= 0 && (
-          <span className="mkt-tab-lens" style={{ '--lens-i': lensIdx }} aria-hidden="true">
-            <span key={lensIdx} className="mkt-tab-lens__drop" />
+      <nav
+        ref={navRef}
+        className={`mkt-tabbar ${floating ? 'mkt-tabbar--floating' : ''} ${dragX != null ? 'is-lens-dragging' : ''}`}
+        onPointerDown={onNavPointerDown}
+        onPointerMove={onNavPointerMove}
+        onPointerUp={onNavPointerUp}
+        onPointerCancel={onNavPointerUp}
+        onClickCapture={onNavClickCapture}
+      >
+        {(lensIdx >= 0 || dragX != null) && (
+          <span
+            ref={lensRef}
+            className={`mkt-tab-lens ${dragX != null ? 'is-dragging' : ''}`}
+            style={dragX != null ? { transform: `translateX(${dragX}px)` } : { '--lens-i': lensIdx }}
+            aria-hidden="true"
+          >
+            <span key={dragX != null ? 'drag' : lensIdx} className="mkt-tab-lens__drop" />
           </span>
         )}
         {/* Asosiy — ZUMO logo */}

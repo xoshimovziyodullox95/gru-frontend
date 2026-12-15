@@ -1958,5 +1958,10 @@
   "{{name}} bilan barcha xabarlar ikkala tomonda ham butunlay o‘chadi. Buni qaytarib bo‘lmaydi.": "All messages with {{name}} will be deleted for both of you. This can’t be undone.",
   "Butunlay o‘chirish": "Delete for everyone",
   "Suhbat o‘chirildi": "Chat deleted",
-  "Suhbat o‘chirilmadi": "Couldn’t delete chat"
+  "Suhbat o‘chirilmadi": "Couldn’t delete chat",
+  "Ona kema keldi!": "Mothership incoming!",
+  "{{n}}-to‘lqin": "Wave {{n}}",
+  "Ona kema yo‘q qilindi! +{{n}}": "Mothership destroyed! +{{n}}",
+  "Ona kema": "Mothership",
+  "Zumik kemasini barmog‘ingiz bilan boshqaring — u o‘zi otadi. Samolyotlar sizga o‘q uzadi, bombardimonchilar bomba tashlaydi: qizil doiradan qoching! Har to‘lqinda qiyinlashadi, oxirida ona kema keladi.": "Steer Zumik’s ship with your finger — it fires on its own. Fighters shoot back and bombers drop bombs: get out of the red circle! Each wave gets harder, and then the mothership arrives."
 }
