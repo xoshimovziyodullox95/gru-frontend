@@ -1,4 +1,6 @@
 ﻿import { safeGoBack } from '../utils/navigation.js';
+import VisitFeeField from '../forms/VisitFeeField';
+import { visitFeeToPayload } from '../utils/visitFee';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -193,6 +195,7 @@ const INITIAL_FORM = {
   description: '',
   phone: '',
   price_range: '',
+  visit_fee: '',
   area: '',
   email: '',
   website: '',
@@ -405,6 +408,7 @@ export default function BecomeProviderPage() {
         description: formData.description.trim(),
         phone: formData.phone.trim(),
         price_range: formData.price_range.trim(),
+        visit_fee: visitFeeToPayload(formData.visit_fee),
         location: { address: formData.area.trim() },
         email: formData.email.trim(),
         website:
@@ -760,6 +764,12 @@ export default function BecomeProviderPage() {
           />
         </div>
       </div>
+
+      <VisitFeeField
+        id="bp-visit-fee"
+        value={formData.visit_fee}
+        onChange={(v) => setFormData((prev) => ({ ...prev, visit_fee: v }))}
+      />
 
       <div className="bp-field">
         <label htmlFor="bp-area">

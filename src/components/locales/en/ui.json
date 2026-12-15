@@ -1981,5 +1981,16 @@
   "Aniq narxni usta kelib, muammoni o‘z ko‘zi bilan ko‘rgandan keyin aytadi.": "The pro will give the exact price after arriving and seeing the problem.",
   "Ba’zan muammo kutilganidan kattaroq chiqadi — buni oldindan bilish qiyin. Usta yangi narxni ilovada taklif qiladi, siz rozi bo‘lsangizgina ish davom etadi.": "Sometimes the problem turns out bigger than expected — that is hard to know in advance. The pro will propose a new price in the app, and work continues only if you agree.",
   "Tushunarli, yuborish": "Got it, send",
-  "Ortga": "Back"
+  "Ortga": "Back",
+  "Kelish va ko‘rik narxi": "Call-out & inspection fee",
+  "Mijoz ishni qildirmasa ham, kelib ko‘rganingiz uchun oladigan summa. Mijoz buni usta chaqirishdan oldin ko‘radi.": "What you charge for coming out and inspecting, even if the client declines the job. Clients see it before calling you.",
+  "Masalan: 50 000": "e.g. 50 000",
+  "Kelish va ko‘rik": "Call-out & inspection",
+  "Bu usta kelib ko‘rishni bepul qiladi.": "This pro comes out and inspects for free.",
+  "Usta kelib ko‘rgani uchun {{fee}} oladi — ishni qildirmasangiz ham shu summani to‘laysiz.": "The pro charges {{fee}} for coming out and inspecting — you pay it even if you decline the job.",
+  "Ko‘p ustalar kelib ko‘rgani uchun alohida haq oladi — ishni qildirmasangiz ham. Bu summa usta profilida va taklifida ko‘rsatiladi.": "Many pros charge a separate call-out & inspection fee — even if you decline the job. It is shown in the pro's profile and offer.",
+  "Kelish narxingizni yozing": "Set your call-out fee",
+  "Mijoz sizni chaqirib, narxni eshitgach ishdan voz kechsa ham, kelganingiz uchun shu summani oladi. Mijoz uni chaqirishdan oldin ko‘radi — tortishuv bo‘lmaydi.": "If a client calls you out and declines after hearing the price, you still get this amount for coming. Clients see it before calling — no disputes.",
+  "Summani yozing yoki «Bepul» ni belgilang": "Enter an amount or tick «Free»",
+  "Saqlab bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.": "Couldn't save. Check your connection and try again."
 }

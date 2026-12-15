@@ -5,6 +5,7 @@
    ============================================================ */
 
 import { useState } from 'react';
+import VisitFeeTag from './VisitFeeTag';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { X, Star, Loader2 } from 'lucide-react';
@@ -81,6 +82,7 @@ export default function IncomingOfferModal({
                   <span>· {offer.arrivalMinutes || 30} {t('common.min', 'daq')}</span>
                 </span>
                 {offer.message && <span className="rt-row__msg">{offer.message}</span>}
+                <VisitFeeTag fee={offer.provider?.visitFee} />
               </span>
               <span className="rt-row__price">
                 {formatSum(offer.price)}

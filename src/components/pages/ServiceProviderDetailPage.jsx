@@ -1,4 +1,5 @@
 ﻿import { safeGoBack } from '../utils/navigation.js';
+import { formatVisitFee } from '../utils/visitFee';
 // src/components/pages/ServiceProviderDetailPage.jsx
 import { useEffect, useState, useCallback, useRef } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
@@ -215,6 +216,7 @@ export default function ServiceProviderDetailPage() {
   const owner = provider.userId && typeof provider.userId === 'object' ? provider.userId : null;
   const ownerName = owner?.fullName || owner?.full_name || owner?.companyName || provider.company || '';
   const price = provider.price_range || T('Kelishiladi');
+  const visitFee = formatVisitFee(provider.visit_fee);
   // speciality ko'pincha kategoriya slug'i bilan bir xil ("santexnik") — bir marta, chiroyli nom bilan
   const categoryName = provider.service_category ? serviceLabel(provider.service_category) : '';
   const specialityName = provider.speciality && provider.speciality !== provider.service_category ? serviceLabel(provider.speciality) : '';
@@ -252,6 +254,12 @@ export default function ServiceProviderDetailPage() {
                 <span>{t('serviceProvider.priceRange')}</span>
                 <strong>{price}</strong>
               </div>
+              {visitFee && (
+                <div className="dp-price dp-price--visit">
+                  <span>{T('Kelish va ko‘rik')}</span>
+                  <strong>{visitFee}</strong>
+                </div>
+              )}
               <div className="dp-stats">
                 <div><strong>{provider.completedJobs || 0}</strong><span>{T('bajarilgan ish')}</span></div>
                 <div><strong>{provider.views || 0}</strong><span>{T('ko‘rishlar')}</span></div>
@@ -348,6 +356,9 @@ export default function ServiceProviderDetailPage() {
             <div className="dp-card dp-aside__box">
               <span className="dp-aside__label">{t('serviceProvider.priceRange')}</span>
               <strong className="dp-aside__price">{price}</strong>
+              {visitFee && (
+                <span className="dp-aside__label">{T('Kelish va ko‘rik')}: <b>{visitFee}</b></span>
+              )}
               {showVisitorActions && (
                 <button type="button" className="dp-btn dp-btn--primary" onClick={handleOrder}>
                   <Send size={17} /> {T('Buyurtma berish')}

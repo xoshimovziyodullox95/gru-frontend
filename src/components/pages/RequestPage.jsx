@@ -12,7 +12,9 @@ import { ArrowLeft, Building2, Camera, Loader2, CalendarClock, CalendarDays, Che
 
 import LocationMapPicker from '../forms/LocationMapPicker';
 import RequestTrackerModal from '../client/RequestTrackerModal';
-import PriceNotice from '../client/PriceNotice';  // ✅ YANGI
+import PriceNotice from '../client/PriceNotice';
+import { formatVisitFee, hasVisitFee } from '../utils/visitFee';
+import '../../styles/visitFee.css';  // ✅ YANGI
 import { getServiceTaxonomy, getServiceProviderById } from '../services/serviceProviders';
 import { createServiceRequest } from '../services/serviceRequests';
 import { uploadFile } from '../services/upload';
@@ -130,7 +132,7 @@ export default function RequestPage({ defaultCategory = '' }) {
       .then((res) => {
         const p = res.data?.provider || res.data;
         if (!mounted || !p?.service_category) return;
-        setTargetProvider({ id: p._id, name: p.company ? `${p.name} · ${p.company}` : p.name });
+        setTargetProvider({ id: p._id, name: p.company ? `${p.name} · ${p.company}` : p.name, visitFee: p.visit_fee ?? null });
         setCategory(p.service_category);
         setStep((st) => (st === 1 ? 2 : st));
       })
@@ -346,6 +348,8 @@ export default function RequestPage({ defaultCategory = '' }) {
         <PriceNotice
           onClose={() => setPriceNotice(false)}
           onConfirm={() => { setPriceNotice(false); handleSubmit(true); }}
+          targeted={Boolean(targetProvider)}
+          visitFee={targetProvider?.visitFee ?? null}
         />
       )}
       {svcSheet && (
@@ -401,6 +405,9 @@ export default function RequestPage({ defaultCategory = '' }) {
           <p className="rq-target">
             {T('Buyurtma: {{name}}', { name: targetProvider.name })}
             <span>{T('So‘rov faqat shu mutaxassisga yuboriladi')}</span>
+            {hasVisitFee(targetProvider.visitFee) && (
+              <span className="vf-badge">{T('Kelish va ko‘rik')}: {formatVisitFee(targetProvider.visitFee)}</span>
+            )}
           </p>
         )}
 

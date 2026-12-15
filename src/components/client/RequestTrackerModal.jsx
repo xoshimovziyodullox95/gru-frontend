@@ -5,6 +5,7 @@
    ============================================================ */
 
 import { createPortal } from 'react-dom';
+import VisitFeeTag from './VisitFeeTag';
 import { useState, useEffect, useMemo } from 'react';
 import { pollEvery } from '../utils/pollEvery';
 import { useNavigate } from 'react-router-dom';
@@ -317,6 +318,7 @@ export default function RequestTrackerModal({ isOpen, request: initialRequest, o
                               <span>· {offer.arrivalMinutes || 30} {t('common.min', 'daq')}</span>
                             </span>
                             {offer.message && <span className="rt-row__msg">{offer.message}</span>}
+                            <VisitFeeTag fee={offer.provider?.visitFee} />
                           </span>
                           <span className="rt-row__price">
                             {formatPrice(offer.price)}

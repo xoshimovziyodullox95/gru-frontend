@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getServiceProviderById, updateServiceProvider, uploadServiceMedia } from '../services/serviceProviders';
+import VisitFeeField from './VisitFeeField';
+import { visitFeeToPayload } from '../utils/visitFee';
 import { getLevel1, getLevel2 } from '../services/categories';
 import { Upload, X } from 'lucide-react';
 import '../../styles/forms.css';
@@ -23,6 +25,7 @@ export default function EditServiceForm() {
     description: '',
     phone: '',
     price_range: '',
+    visit_fee: '',
     service_category: '',
     level1: '',
     company: '',
@@ -45,6 +48,7 @@ export default function EditServiceForm() {
         description: data.description || '',
         phone: data.phone || '',
         price_range: data.price_range || '',
+        visit_fee: data.visit_fee === null || data.visit_fee === undefined ? '' : String(data.visit_fee),
         service_category: data.service_category || '',
         level1: data.level1 || '',
         company: data.company || '',
@@ -100,7 +104,7 @@ export default function EditServiceForm() {
     setSubmitting(true);
     setUploadProgress(0);
     try {
-      const payload = { ...formData };
+      const payload = { ...formData, visit_fee: visitFeeToPayload(formData.visit_fee) };
       const res = await updateServiceProvider(id, payload);
       if (mediaFiles.length) {
         const formDataMedia = new FormData();
@@ -165,6 +169,12 @@ export default function EditServiceForm() {
           </div>
         </div>
         
+        <VisitFeeField
+          id="edit-visit-fee"
+          value={formData.visit_fee}
+          onChange={(v) => setFormData((prev) => ({ ...prev, visit_fee: v }))}
+        />
+
         <div className="form-group">
           <label>{T('Telefon raqam *')}</label>
           <input type="tel" name="phone" value={formData.phone} onChange={handleChange} required />

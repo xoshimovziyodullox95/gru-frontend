@@ -4,6 +4,7 @@
    ============================================================ */
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import VisitFeeTag from '../client/VisitFeeTag';
 import { pollEvery } from '../utils/pollEvery';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -418,6 +419,7 @@ export default function RequestDetailPage() {
                             {t('requestDetail.viewProfile', 'Profil va sharhlarni ko‘rish')}
                           </span>
                         )}
+                        <VisitFeeTag fee={offer.provider?.visitFee} />
                       </span>
                       <span className="rt-row__price">{price(offer.price)}<small>{t('common.sum', 'so‘m')}</small></span>
                     </button>

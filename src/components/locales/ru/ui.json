@@ -1984,5 +1984,16 @@
   "Aniq narxni usta kelib, muammoni o‘z ko‘zi bilan ko‘rgandan keyin aytadi.": "Точную цену мастер назовёт, когда приедет и увидит проблему своими глазами.",
   "Ba’zan muammo kutilganidan kattaroq chiqadi — buni oldindan bilish qiyin. Usta yangi narxni ilovada taklif qiladi, siz rozi bo‘lsangizgina ish davom etadi.": "Иногда проблема оказывается серьёзнее, чем казалось, — заранее это сложно знать. Мастер предложит новую цену в приложении, и работа продолжится, только если вы согласны.",
   "Tushunarli, yuborish": "Понятно, отправить",
-  "Ortga": "Назад"
+  "Ortga": "Назад",
+  "Kelish va ko‘rik narxi": "Цена выезда и осмотра",
+  "Mijoz ishni qildirmasa ham, kelib ko‘rganingiz uchun oladigan summa. Mijoz buni usta chaqirishdan oldin ko‘radi.": "Сумма, которую вы берёте за выезд и осмотр, даже если клиент откажется от работы. Клиент увидит её до вызова мастера.",
+  "Masalan: 50 000": "Например: 50 000",
+  "Kelish va ko‘rik": "Выезд и осмотр",
+  "Bu usta kelib ko‘rishni bepul qiladi.": "Этот мастер приезжает и осматривает бесплатно.",
+  "Usta kelib ko‘rgani uchun {{fee}} oladi — ishni qildirmasangiz ham shu summani to‘laysiz.": "За выезд и осмотр мастер берёт {{fee}} — эту сумму вы оплачиваете, даже если откажетесь от работы.",
+  "Ko‘p ustalar kelib ko‘rgani uchun alohida haq oladi — ishni qildirmasangiz ham. Bu summa usta profilida va taklifida ko‘rsatiladi.": "Многие мастера берут отдельную плату за выезд и осмотр — даже если вы откажетесь от работы. Эта сумма указана в профиле и предложении мастера.",
+  "Kelish narxingizni yozing": "Укажите цену выезда",
+  "Mijoz sizni chaqirib, narxni eshitgach ishdan voz kechsa ham, kelganingiz uchun shu summani oladi. Mijoz uni chaqirishdan oldin ko‘radi — tortishuv bo‘lmaydi.": "Если клиент вызовет вас и откажется от работы, узнав цену, вы всё равно получите эту сумму за выезд. Клиент видит её до вызова — споров не будет.",
+  "Summani yozing yoki «Bepul» ni belgilang": "Укажите сумму или отметьте «Бесплатно»",
+  "Saqlab bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.": "Не удалось сохранить. Проверьте интернет и попробуйте снова."
 }

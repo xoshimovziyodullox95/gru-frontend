@@ -1,0 +1,43 @@
+.vf-field { display: grid; gap: 6px; margin: 4px 0 12px; }
+.vf-field > label { font-weight: 700; }
+.vf-hint { margin: 0; font-size: 0.82rem; line-height: 1.35; color: var(--text-muted, #64748b); }
+.vf-row { display: flex; gap: 10px; align-items: center; }
+.vf-input {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  border: 1px solid var(--border, #d6dde8);
+  border-radius: 12px;
+  background: var(--card, #fff);
+}
+.vf-input input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+.vf-input span { color: var(--text-muted, #64748b); font-size: 0.9rem; }
+.vf-input.is-disabled { opacity: 0.5; }
+.vf-free { display: flex; align-items: center; gap: 6px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+
+/* Mijozga ko'rinadigan belgi: "Kelish: 50 000 so'm" */
+.vf-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(0, 108, 255, 0.1);
+  color: #0057d9;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+html.dark .vf-badge { background: rgba(80, 150, 255, 0.16); color: #8dbcff; }
+.rt-row__visit { margin-top: 4px; align-self: flex-start; }
