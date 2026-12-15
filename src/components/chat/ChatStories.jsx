@@ -88,7 +88,7 @@ export function useStoryFeed() {
     setDraft(file);
   };
 
-  const isSeen = (s) => !s.own && seen[s.id] === s.version;
+  const isSeen = (s) => seen[s.id] === s.version;
 
   return {
     user, ordered, isSeen, markSeen, reload, open, setOpen, draft, setDraft, fileRef, pickFile, onFile, navigate,

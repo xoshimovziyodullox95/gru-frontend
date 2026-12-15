@@ -212,7 +212,7 @@ export default function HomeStories({ content }) {
         )}
 
         {ordered.map((s, index) => {
-          const isSeen = !s.own && seen[s.id] === s.version;
+          const isSeen = seen[s.id] === s.version;
           const cover = s.avatar || s.slides[0].image || '/images/user-default.svg';
           return (
             <div key={s.id} role="listitem" className={`home-story${isSeen ? ' is-seen' : ''}`}>
@@ -377,6 +377,11 @@ export function StoryViewer({ stories, startIndex, onSeen, onClose, onGo, onDele
 
   const story = stories[storyIdx];
   const slide = story?.slides[slideIdx];
+
+  // Instagram kabi: hikoya ekranda ochilishi bilan "ko'rildi" — yopib chiqsa ham halqa kulrang bo'ladi
+  useEffect(() => {
+    if (story) onSeen(story);
+  }, [story, onSeen]);
 
   const next = useCallback(() => {
     if (!story) return;
