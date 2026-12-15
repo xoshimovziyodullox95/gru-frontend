@@ -796,3 +796,6 @@ body:has(.gru-navbar) .pf-top { top: 70px; height: 56px; padding-top: 0; }
   mask-composite: exclude;
   pointer-events: none;
 }
+/* Ko'rilgan hikoya — kulrang halqa */
+.pf-hero__story-ring.is-seen { background: #cbd5e1; }
+html.dark .pf-hero__story-ring.is-seen { background: rgba(140, 150, 170, 0.55); }
