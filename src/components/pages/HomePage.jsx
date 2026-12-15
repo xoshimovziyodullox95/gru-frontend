@@ -2,6 +2,7 @@
    ZUMO HOME PAGE
    ============================================================ */
 
+import SearchOverlay from '../common/SearchOverlay';
 import { rankForYou, equipmentFeatures } from '../utils/interests';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -188,7 +189,7 @@ export default function HomePage() {
 
   const [content, setContent] = useState(EMPTY_CONTENT);
   const [homeContentLoaded, setHomeContentLoaded] = useState(false);
-  const [heroQuery, setHeroQuery] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
   const [playHeroVideo] = useState(shouldPlayHeroVideo);
   const [heroVideoFailed, setHeroVideoFailed] = useState(false);
   const [nearbyPosition, setNearbyPosition] = useState(null);
@@ -450,27 +451,36 @@ export default function HomePage() {
             </h1>
           </div>
 
-          {/* Qidiruv — mutaxassis, tovar va joy bir joydan */}
-          <form
+          {/* Qidiruv — bosilganda to'liq qidiruv oynasi ochiladi (oxirgi qidiruvlar, takliflar) */}
+          <button
+            type="button"
             className="hero-search"
-            role="search"
-            onSubmit={(event) => {
-              event.preventDefault();
-              const q = heroQuery.trim();
-              navigate(q ? `/marketplace/all?q=${encodeURIComponent(q)}` : '/marketplace/all');
-            }}
+            onClick={() => setSearchOpen(true)}
+            aria-label={T('Qidirish')}
           >
             <Search size={18} aria-hidden="true" />
-            <input
-              type="search"
-              value={heroQuery}
-              maxLength={120}
-              onChange={(event) => setHeroQuery(event.target.value)}
-              placeholder={T('Mutaxassis, tovar yoki joy qidiring')}
-              aria-label={T('Qidirish')}
-            />
-            <button type="submit">{T('Qidirish')}</button>
-          </form>
+            <span className="hero-search__placeholder">{T('Mutaxassis, tovar yoki joy qidiring')}</span>
+            <span className="hero-search__btn">{T('Qidirish')}</span>
+          </button>
+          <SearchOverlay
+            isOpen={searchOpen}
+            onClose={() => setSearchOpen(false)}
+            onSearch={(query) => {
+              const q = String(query || '').trim();
+              setSearchOpen(false);
+              navigate(q ? `/marketplace/all?q=${encodeURIComponent(q)}` : '/marketplace/all');
+            }}
+            storageKey="zumo_recent_search_marketplace"
+            placeholder={T('Mutaxassis, tovar yoki joy qidiring')}
+            suggestions={[
+              ...content.equipment.map((e) => ({ id: e._id || e.id, label: e.title || '', kind: 'listing', hint: T('Tovar') })),
+              ...content.services.map((s) => ({ id: s._id || s.id, label: s.name || '', kind: 'listing', hint: T('Usta') })),
+            ].filter((x) => x.id && x.label)}
+            onSelectSuggestion={(suggestion) => {
+              setSearchOpen(false);
+              navigate(`/marketplace/all?q=${encodeURIComponent(suggestion.label.trim())}`);
+            }}
+          />
 
           <div className="hero-cta-grid">
             <button

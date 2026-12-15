@@ -1018,7 +1018,22 @@ html:has(.home-container) body,
 }
 .hero-search input::placeholder { color: rgba(214, 236, 255, 0.6); }
 .hero-search input::-webkit-search-cancel-button { filter: invert(1); }
+/* Hero qidiruv endi tugma: bosilganda to'liq qidiruv oynasi ochiladi */
+button.hero-search { font: inherit; cursor: pointer; text-align: left; }
+.hero-search__placeholder {
+  flex: 1;
+  min-width: 0;
+  line-height: 40px;
+  font-size: 0.95rem;
+  color: rgba(214, 236, 255, 0.6);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hero-search__btn,
 .hero-search button {
+  display: inline-flex;
+  align-items: center;
   flex: 0 0 auto;
   height: 40px;
   padding: 0 16px;
@@ -1137,7 +1152,7 @@ html:has(.home-container) body,
 }
 
 @media (max-width: 420px) {
-  .hero-search input { font-size: 0.82rem; text-overflow: ellipsis; }
+  .hero-search input, .hero-search__placeholder { font-size: 0.82rem; text-overflow: ellipsis; }
 }
 
 /* ===== Bosh sahifani jonlantirish (telefon) ===== */
@@ -1177,7 +1192,8 @@ html:not(.dark) .home-container .hero-title { color: #fff; background: none; -we
 html:not(.dark) .home-container .hero-search { background: #fff; border-color: transparent; box-shadow: 0 12px 28px rgba(0, 30, 100, 0.28); }
 html:not(.dark) .home-container .hero-search > svg { color: #6B7487; }
 html:not(.dark) .home-container .hero-search input { color: #171A24; }
-html:not(.dark) .home-container .hero-search input::placeholder { color: #8791a5; }
+html:not(.dark) .home-container .hero-search input::placeholder,
+html:not(.dark) .home-container .hero-search__placeholder { color: #8791a5; }
 html:not(.dark) .home-container .hero-search input::-webkit-search-cancel-button { filter: none; }
 html:not(.dark) .home-container .hero-cta-btn { background: #fff; border-color: transparent; box-shadow: 0 10px 22px rgba(0, 30, 100, 0.22); }
 html:not(.dark) .home-container .hero-cta-btn .hero-cta-btn__text strong { color: #14213d; }

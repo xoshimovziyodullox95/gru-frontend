@@ -5,9 +5,11 @@
    ============================================================ */
 
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useTranslation } from 'react-i18next';
 import { Search, X, Clock, Tag, Package } from 'lucide-react';
 import '../../styles/searchOverlay.css';
+import { normalizeSearch } from '../utils/searchMatch';
 
 import { T } from '../utils/T';
 const MAX_RECENT = 10;
@@ -102,11 +104,20 @@ export default function SearchOverlay({
     writeRecent(storageKey, []);
   };
 
-  const normalizedQuery = value.trim().toLocaleLowerCase('uz-UZ');
+  // Kirill/lotin va xato yozuv ham mos keladi: «самсунг» → Samsung. Avval so'z boshi bilan boshlanganlar.
+  const normalizedQuery = normalizeSearch(value.trim());
   const matchingSuggestions = normalizedQuery
     ? suggestions
-      .filter((item) => typeof item?.label === 'string' && item.label.toLocaleLowerCase('uz-UZ').startsWith(normalizedQuery))
+      .filter((item) => typeof item?.label === 'string')
+      .map((item) => {
+        const label = normalizeSearch(item.label);
+        const rank = label.startsWith(normalizedQuery) ? 0 : label.includes(` ${normalizedQuery}`) ? 1 : label.includes(normalizedQuery) ? 2 : 9;
+        return { item, rank };
+      })
+      .filter((x) => x.rank < 9)
+      .sort((a, b) => a.rank - b.rank)
       .slice(0, 8)
+      .map((x) => x.item)
     : [];
 
   const selectSuggestion = (suggestion) => {
@@ -121,7 +132,8 @@ export default function SearchOverlay({
     onClose();
   };
 
-  return (
+  // Portal: ota-elementdagi transform/overflow oynani kesib qo'ymasin — har doim to'liq ekran
+  return createPortal(
     <div className="search-overlay" role="dialog" aria-modal="true">
       {/* ===== Yuqori panel: input + Bekor qilish ===== */}
       <div className="search-overlay__header">
@@ -217,5 +229,5 @@ export default function SearchOverlay({
         )}
       </div>
     </div>
-  );
+  , document.body);
 }
