@@ -1978,5 +1978,9 @@
   "Rasmni yuklab bo‘lmadi": "Не удалось загрузить фото",
   "Usta muammoni oldindan ko‘radi. Rasmlar ish tugagach yoki so‘rov bekor qilinganda avtomatik o‘chiriladi.": "Мастер заранее увидит проблему. Фото удаляются автоматически после завершения работы или отмены заявки.",
   "{{n}} ta rasm": "{{n}} фото",
-  "Siz uchun": "Для вас"
+  "Siz uchun": "Для вас",
+  "Narx haqida muhim": "Важно о цене",
+  "Ilovada ko‘rsatilgan narx — taxminiy. U ish turiga qarab o‘rtacha hisoblangan.": "Цена в приложении — примерная. Она рассчитана в среднем по виду работ.",
+  "Aniq narxni usta kelib, muammoni o‘z ko‘zi bilan ko‘rgandan keyin aytadi.": "Точную цену мастер назовёт, когда приедет и увидит проблему своими глазами.",
+  "Ba’zan muammo kutilganidan kattaroq chiqadi — buni oldindan bilish qiyin. Usta yangi narxni ilovada taklif qiladi, siz rozi bo‘lsangizgina ish davom etadi.": "Иногда проблема оказывается серьёзнее, чем казалось, — заранее это сложно знать. Мастер предложит новую цену в приложении, и работа продолжится, только если вы согласны."
 }

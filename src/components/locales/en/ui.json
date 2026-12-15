@@ -1975,5 +1975,9 @@
   "Rasmni yuklab bo‘lmadi": "Could not upload photo",
   "Usta muammoni oldindan ko‘radi. Rasmlar ish tugagach yoki so‘rov bekor qilinganda avtomatik o‘chiriladi.": "The pro will see the problem in advance. Photos are deleted automatically when the job is done or the request is cancelled.",
   "{{n}} ta rasm": "{{n}} photos",
-  "Siz uchun": "For you"
+  "Siz uchun": "For you",
+  "Narx haqida muhim": "Important about the price",
+  "Ilovada ko‘rsatilgan narx — taxminiy. U ish turiga qarab o‘rtacha hisoblangan.": "The price shown in the app is an estimate, based on the average for this type of work.",
+  "Aniq narxni usta kelib, muammoni o‘z ko‘zi bilan ko‘rgandan keyin aytadi.": "The pro will give the exact price after arriving and seeing the problem.",
+  "Ba’zan muammo kutilganidan kattaroq chiqadi — buni oldindan bilish qiyin. Usta yangi narxni ilovada taklif qiladi, siz rozi bo‘lsangizgina ish davom etadi.": "Sometimes the problem turns out bigger than expected — that is hard to know in advance. The pro will propose a new price in the app, and work continues only if you agree."
 }
