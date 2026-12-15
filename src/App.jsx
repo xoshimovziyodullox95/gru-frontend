@@ -20,6 +20,7 @@ const OrderHistoryPage = lazy(() => import('./components/pages/OrderHistoryPage'
 
 
 import Navbar from './components/layout/Navbar';
+import ChatMessageAlert from './components/common/ChatMessageAlert';
 import Footer from './components/layout/Footer';
 
 import AIChat from './components/common/AIChat';
@@ -529,6 +530,7 @@ function App() {
               <ScrollToTop />
               <EntryGate>
                 <NotificationListener />
+                <ChatMessageAlert />
                 <MainRoutes />
               </EntryGate>
 
