@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
-import { X, ArrowRight, Plus, Eye, Trash2, Loader2, Send, Heart } from 'lucide-react';
+import { X, ArrowRight, Plus, Eye, Trash2, Loader2, Send, Heart, MapPin } from 'lucide-react';
+import { getImageUrl } from '../utils/imageUrl';
 import { formatPrice } from '../utils/formatPrice';
 import { T } from '../utils/T';
 import { isNewYearSeason } from '../common/NewYearDecor.jsx';
@@ -17,7 +18,8 @@ import '../../styles/homeStories.css';
  */
 
 const SLIDE_MS = 5000;
-const SEEN_KEY = 'zumo_stories_seen_v1';
+const SEEN_KEY = 'zumo_stories_seen_v2';
+const SEEN_MAX = 600;
 const MAX_FILE_MB = 100;
 
 function firstImage(item) {
@@ -40,12 +42,36 @@ function newest(items, n) {
     .slice(0, n);
 }
 
+// Ko'rilganlar: { at: { [storyId]: ko'rilgan vaqt }, keys: { [slaydKaliti]: vaqt } }
 function readSeen() {
   try {
-    return JSON.parse(localStorage.getItem(SEEN_KEY) || '{}') || {};
+    const v = JSON.parse(localStorage.getItem(SEEN_KEY) || '{}') || {};
+    return { at: v.at || {}, keys: v.keys || {} };
   } catch {
-    return {};
+    return { at: {}, keys: {} };
   }
+}
+
+const slideKey = (sl) => sl.storyId || sl.link || sl.image || '';
+
+// Instagram kabi: halqa faqat haqiqatan yangi narsa qo'shilganda rangli bo'ladi.
+// Slayd ko'rilgan (kalit eslab qolingan) yoki oxirgi ko'rishdan oldin yaratilgan bo'lsa — yangi emas.
+// Bu ro'yxat tartibi o'zgarsa ham ("siz uchun" saralash) story qayta "yangi" bo'lib qolmasligi uchun.
+function isStorySeen(story, seen) {
+  const viewedAt = seen.at[story.id];
+  if (!viewedAt) return false;
+  return story.slides.every((sl) => seen.keys[slideKey(sl)] || (sl.at && sl.at <= viewedAt));
+}
+
+// Joylashuv (Instagram'dagi kabi ism ostida)
+function placeOf(x) {
+  const loc = x?.location;
+  const parts = [
+    x?.attributes?.region, x?.region, x?.city, x?.district,
+    typeof loc === 'string' ? loc : loc?.address || loc?.city || loc?.region,
+    x?.address,
+  ].filter((v) => typeof v === 'string' && v.trim());
+  return parts[0] ? parts[0].trim().slice(0, 60) : '';
 }
 
 function timeAgo(date) {
@@ -69,8 +95,8 @@ function buildAutoStories(content) {
 
   const sources = [
     { id: 'new-items', key: 'equipment', label: T('Yangi tovarlar'), title: (x) => x.title || x.name, text: (x) => formatPrice(x.price, x.currency) || '', link: (id) => `/equipment/${id}`, cta: T('Ko‘rish') },
-    { id: 'masters', key: 'services', label: T('Ustalar'), title: (x) => x.name || x.title, text: (x) => x.price_range || x.location?.address || '', link: (id) => `/service-provider/${id}`, cta: T('Bog‘lanish') },
-    { id: 'places', key: 'locations', label: T('Joylar'), title: (x) => x.title || x.name, text: (x) => formatPrice(x.price, x.currency) || x.address || '', link: (id) => `/location/${id}`, cta: T('Ko‘rish') },
+    { id: 'masters', key: 'services', label: T('Ustalar'), title: (x) => x.name || x.title, text: (x) => x.price_range || '', link: (id) => `/service-provider/${id}`, cta: T('Bog‘lanish') },
+    { id: 'places', key: 'locations', label: T('Joylar'), title: (x) => x.title || x.name, text: (x) => formatPrice(x.price, x.currency) || '', link: (id) => `/location/${id}`, cta: T('Ko‘rish') },
   ];
   sources.forEach((src) => {
     const items = newest(content?.[src.key], 8);
@@ -79,7 +105,9 @@ function buildAutoStories(content) {
       id: src.id,
       label: src.label,
       slides: items.map((x) => ({
-        image: firstImage(x),
+        image: getImageUrl(firstImage(x)),
+        at: Date.parse(x.createdAt) || 0,
+        place: placeOf(x),
         title: src.title(x),
         text: src.text(x),
         link: src.link(x._id || x.id),
@@ -109,11 +137,12 @@ export function toUserStory(group, myId) {
     own,
     label: own ? T('Siz') : String(group.name || 'ZUMO').split(/\s+/)[0],
     name: group.name,
-    avatar: group.avatar,
+    avatar: group.avatar ? getImageUrl(group.avatar) : '',
     slides: group.items.map((it) => ({
       storyId: it.id,
-      image: it.isVideo ? '' : it.mediaUrl,
-      video: it.isVideo ? it.mediaUrl : '',
+      image: it.isVideo ? '' : getImageUrl(it.mediaUrl),
+      video: it.isVideo ? getImageUrl(it.mediaUrl) : '',
+      at: Date.parse(it.createdAt) || 0,
       title: it.caption || '',
       text: timeAgo(it.createdAt),
       link: it.link || '',
@@ -150,13 +179,18 @@ export default function HomeStories({ content }) {
   const stories = useMemo(() => {
     const userStories = groups.map((g) => toUserStory(g, myId));
     const list = [...userStories, ...buildAutoStories(content)];
-    return list.map((s) => ({ ...s, version: s.slides.map((x) => x.storyId || x.link).join('|') }));
+    return list;
   }, [content, groups, myId]);
 
   const markSeen = useCallback((story) => {
     setSeen((prev) => {
-      if (prev[story.id] === story.version) return prev;
-      const next = { ...prev, [story.id]: story.version };
+      if (isStorySeen(story, prev)) return prev;
+      const now = Date.now();
+      const keys = { ...prev.keys };
+      story.slides.forEach((sl) => { const k = slideKey(sl); if (k) keys[k] = now; });
+      // Xotira o'smasin: eng eski kalitlarni tashlaymiz
+      const trimmed = Object.entries(keys).sort((a, b) => b[1] - a[1]).slice(0, SEEN_MAX);
+      const next = { at: { ...prev.at, [story.id]: now }, keys: Object.fromEntries(trimmed) };
       try {
         localStorage.setItem(SEEN_KEY, JSON.stringify(next));
       } catch {
@@ -171,7 +205,7 @@ export default function HomeStories({ content }) {
     const own = stories.filter((s) => s.own);
     const rest = stories
       .filter((s) => !s.own)
-      .sort((a, b) => Number(seen[a.id] === a.version) - Number(seen[b.id] === b.version));
+      .sort((a, b) => Number(isStorySeen(a, seen)) - Number(isStorySeen(b, seen)));
     return [...own, ...rest];
   }, [stories, seen]);
 
@@ -212,7 +246,7 @@ export default function HomeStories({ content }) {
         )}
 
         {ordered.map((s, index) => {
-          const isSeen = seen[s.id] === s.version;
+          const isSeen = isStorySeen(s, seen);
           const cover = s.avatar || s.slides[0].image || '/images/user-default.svg';
           return (
             <div key={s.id} role="listitem" className={`home-story${isSeen ? ' is-seen' : ''}`}>
@@ -557,8 +591,13 @@ export function StoryViewer({ stories, startIndex, onSeen, onClose, onGo, onDele
             <img src={avatar} alt="" />
           </span>
           <span className="story-viewer__who">
-            <strong>{story.own ? T('Sizning hikoyangiz') : story.name || story.label}</strong>
-            {slide.storyId && <small>{slide.text}</small>}
+            <strong>
+              {story.own ? T('Sizning hikoyangiz') : story.name || story.label}
+              {slide.storyId && <small className="story-viewer__time">{slide.text}</small>}
+            </strong>
+            {slide.place && (
+              <small className="story-viewer__place"><MapPin size={12} strokeWidth={2.4} /> {slide.place}</small>
+            )}
           </span>
           <button type="button" className="story-viewer__close" onClick={onClose} aria-label={T('Yopish')}>
             <X size={24} />

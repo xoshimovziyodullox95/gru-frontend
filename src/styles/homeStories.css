@@ -276,3 +276,11 @@
 .story-viewer__cta:disabled { opacity: 0.85; cursor: default; }
 .story-composer__spin { animation: sc-spin 0.9s linear infinite; }
 @keyframes sc-spin { to { transform: rotate(360deg); } }
+
+/* Instagram kabi: ism yonida vaqt, ostida joylashuv */
+.story-viewer__who strong .story-viewer__time { font-weight: 500; margin-left: 8px; opacity: 0.75; }
+.story-viewer__place {
+  display: inline-flex; align-items: center; gap: 3px; margin-top: 2px;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis; max-width: 100%;
+}
+.story-viewer__place svg { flex: none; }
