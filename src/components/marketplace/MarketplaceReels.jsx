@@ -58,6 +58,7 @@ import { Flag } from 'lucide-react';
    ============================================================ */
 
 const AVATAR_PLACEHOLDER = '/images/user-default.svg';
+const DOUBLE_TAP_MS = 300;
 
 const REEL_TYPE_NAMES = {
   post: 'Post',
@@ -328,6 +329,22 @@ function LocalReelPlayer({ reel, slideDirection, isMuted, onToggleMute }) {
     }, 480);
   };
 
+  // Bitta bosish — pauza/davom; ikki marta tez bosish — layk (ReelModal'da). Shuning uchun bitta
+  // bosish biroz kutadi: ikkinchisi kelsa pauza qilinmaydi va video to'xtab-o'ynab "adashmaydi".
+  const tapTimerRef = useRef(null);
+  useEffect(() => () => window.clearTimeout(tapTimerRef.current), []);
+  const handleSurfaceTap = () => {
+    if (tapTimerRef.current) {
+      window.clearTimeout(tapTimerRef.current);
+      tapTimerRef.current = null;
+      return;
+    }
+    tapTimerRef.current = window.setTimeout(() => {
+      tapTimerRef.current = null;
+      togglePlayback();
+    }, DOUBLE_TAP_MS);
+  };
+
   const togglePlayback = () => {
     const video = videoRef.current;
     if (!video) return;
@@ -426,7 +443,7 @@ function LocalReelPlayer({ reel, slideDirection, isMuted, onToggleMute }) {
         onPlay={() => setIsPlaying(true)}
         onPause={() => setIsPlaying(false)}
         onError={() => setVideoFailed(true)}
-        onClick={togglePlayback}
+        onClick={handleSurfaceTap}
       />
       <VideoTexts edit={reel?.edit} time={ranged ? tl : undefined} />
       {videoFailed && (
@@ -461,7 +478,7 @@ function LocalReelPlayer({ reel, slideDirection, isMuted, onToggleMute }) {
         <button
           type="button"
           className="reel-player-paused"
-          onClick={togglePlayback}
+          onClick={handleSurfaceTap}
           aria-label={T('Videoni davom ettirish')}
         >
           <Play size={33} fill="currentColor" />
@@ -655,7 +672,6 @@ function ReelViewer({
         [
           '.reel-player-progress',
           '.reel-player-sound',
-          '.reel-player-paused',
           '.reel-actions',
           '.reel-comments-sheet',
           '.reel-modal-close',
@@ -732,7 +748,7 @@ function ReelViewer({
   const handlePlayerTap = (event) => {
     if (shouldIgnoreNavigation(event.target) || event.target.closest?.('.reel-modal-info')) return;
     const now = Date.now();
-    if (now - lastTapRef.current < 300) {
+    if (now - lastTapRef.current < DOUBLE_TAP_MS) {
       lastTapRef.current = 0;
       setHeartBurst((n) => n + 1);
       if (!reel.liked) onToggleLike(reel.id);
