@@ -18,7 +18,7 @@ function readRecent(storageKey) {
   try {
     const raw = localStorage.getItem(storageKey);
     const parsed = JSON.parse(raw);
-    return Array.isArray(parsed).filter((item) => typeof item === 'string' && item.trim()).slice(0, MAX_RECENT);
+    return (Array.isArray(parsed) ? parsed : []).filter((item) => typeof item === 'string' && item.trim()).slice(0, MAX_RECENT);
   } catch {
     return [];
   }

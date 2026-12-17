@@ -5,7 +5,7 @@
 .search-overlay {
   position: fixed;
   inset: 0;
-  z-index: 300;
+  z-index: 12000; /* marketplace qobig'i (2000) va pastki menyu (2100) ustida */
   background: var(--bg);
   display: flex;
   flex-direction: column;
