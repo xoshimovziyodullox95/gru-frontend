@@ -1,7 +1,7 @@
 // Usta xizmatlari uchun ikonka va rang: har bir yo'nalishning o'z rangi, har bir xizmatning o'z ikonkasi
 import {
   Snowflake, Hammer, Droplets, Zap, WashingMachine, ArrowUpDown, KeyRound, Sofa, Fish, Fan, Cpu,
-  Sparkles, Shirt, Grid3x3, Wind, SprayCan, Trash2, Wrench, HardHat, PaintRoller, Users, BookOpen,
+  Sparkles, Shirt, Grid3x3, Wind, SprayCan, Trash2, Recycle, Wrench, HardHat, PaintRoller, Users, BookOpen,
   Languages, Brain, Dumbbell, Baby, PawPrint, Truck, Tractor, Forklift, Car, Code, Megaphone, Scale,
   Calculator, Stamp, Home, Printer, Mic, PartyPopper, Scissors, Camera, Palette, Sprout, Trees,
   DraftingCompass, Plane, Package, GraduationCap, Heart, Briefcase, LayoutGrid,
@@ -37,7 +37,7 @@ const SERVICE_ICONS = {
   'gilam-tozalash': Grid3x3,
   'gilam-va-fasad-tozalash': Wind,
   dezinfeksiya: SprayCan,
-  'chiqindilarni-olib-tashlash': Trash2,
+  'chiqindilarni-olib-tashlash': Recycle,
   'tamirlash-remont': Wrench,
   'qurilish-ishlari': HardHat,
   molyarchi: PaintRoller,
