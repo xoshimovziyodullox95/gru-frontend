@@ -1,7 +1,7 @@
 ﻿// src/components/forms/AddEquipmentForm.jsx
 // "Narsa sotaman" — OLX uslubidagi qisqa forma: rasm, sarlavha, kategoriya, holat, narx, tavsif, joy, telefon.
 // Kategoriya = marketplace tovar kategoriyasi (level1) + ichki bo'lim (category), ro'yxat backend'dan.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Loader2 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
@@ -15,6 +15,7 @@ import { Field, FormSection, PhotoPicker, Segmented } from './listingKit';
 import { REGIONS } from './listingConstants';
 import { getListingFields } from '../utils/listingSpec';
 import { useProductCategories } from '../utils/productCategories';
+import { guessProductCategory } from '../services/categories';
 import '../../styles/aienhance.css';
 
 const TITLE_MAX = 70;
@@ -48,6 +49,10 @@ export default function AddEquipmentForm() {
   const [saving, setSaving] = useState(false);
   const [progress, setProgress] = useState(0);
   const [doneId, setDoneId] = useState(null);
+  // Sarlavhaga qarab kategoriya avtomatik tanlanadi (OLX kabi), odam o'zi tanlagach — tegmaymiz
+  const [autoPicked, setAutoPicked] = useState(false);
+  const manualCat = useRef(false);
+  const lastGuess = useRef('');
 
   // Telefonni profildan oldindan to'ldiramiz
   useEffect(() => {
@@ -55,6 +60,30 @@ export default function AddEquipmentForm() {
       .then((res) => setForm((f) => (f.phone ? f : { ...f, phone: res.data?.phone || '' })))
       .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    const q = form.title.trim();
+    if (manualCat.current || q.length < 3) return undefined;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => {
+      guessProductCategory(q, { signal: ctrl.signal })
+        .then(({ data }) => {
+          if (manualCat.current || !data?.level1) return;
+          const cat = categories.find((c) => c.id === data.level1);
+          if (!cat) return;
+          const sub = cat.subs.some((x) => x.id === data.sub) ? data.sub : '';
+          const key = `${data.level1}/${sub}`;
+          if (lastGuess.current === key) return;
+          lastGuess.current = key;
+          setExtra({});
+          setForm((f) => ({ ...f, level1: data.level1, sub }));
+          setErrors((e) => ({ ...e, level1: undefined }));
+          setAutoPicked(true);
+        })
+        .catch(() => {});
+    }, 800);
+    return () => { clearTimeout(timer); ctrl.abort(); };
+  }, [form.title, categories]);
 
   const set = (name, value) => {
     setForm((f) => ({ ...f, [name]: value }));
@@ -82,12 +111,16 @@ export default function AddEquipmentForm() {
   const isFree = form.level1 === 'otdam-darom'; // narx so'ralmaydi
 
   const chooseCategory = (id) => {
+    manualCat.current = true;
+    setAutoPicked(false);
     setForm((f) => ({ ...f, level1: id, sub: f.level1 === id ? f.sub : '' }));
     if (form.level1 !== id) setExtra({});
     setErrors((e) => ({ ...e, level1: undefined }));
   };
 
   const chooseSub = (id) => {
+    manualCat.current = true;
+    setAutoPicked(false);
     if (form.sub !== id) setExtra({});
     set('sub', id);
   };
@@ -202,6 +235,9 @@ export default function AddEquipmentForm() {
               </button>
             ))}
           </div>
+          {autoPicked && activeCategory && (
+            <span className="lf-field__hint">{T('Sarlavhaga qarab avtomatik tanlandi — kerak bo‘lsa o‘zgartiring')}</span>
+          )}
           {!activeCategory && errors.level1 && <span className="lf-field__error">{errors.level1}</span>}
         </div>
 
