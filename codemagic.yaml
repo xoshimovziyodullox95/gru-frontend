@@ -143,3 +143,39 @@ workflows:
         auth: integration
         # Ichki testerlar uchun tashqi beta tekshiruviga yuborish shart emas (test info talab qiladi)
         submit_to_testflight: false
+
+  # ios-submit: qayta yig'masdan, App Store Connect'dagi tayyor buildni App Store tekshiruviga yuboradi.
+  # Versiya va "What's New" matni pastdagi vars'da. Kalit — yuqoridagi zumo_asc integratsiyasi.
+  ios-submit:
+    name: App Store'ga yuborish (buildsiz)
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    integrations:
+      app_store_connect: zumo_asc
+    environment:
+      groups:
+        - zumo
+      vars:
+        SUBMIT_VERSION: "1.6"
+        WHATS_NEW: |
+          Категория объявления выбирается автоматически по заголовку
+          Исправлен поиск в маркетплейсе
+          Истории: просмотренные больше не показываются как новые, добавлена локация
+          Исправления и улучшения
+    triggering:
+      events: []
+    scripts:
+      - name: Hozirgi App Store versiyalari
+        script: app-store-connect apps app-store-versions "$APP_STORE_APPLE_ID" --platform IOS || true
+      - name: Buildni topish va tekshiruvga yuborish
+        script: |
+          set -e
+          app-store-connect builds list --app-id "$APP_STORE_APPLE_ID" --pre-release-version "$SUBMIT_VERSION" --processing-state VALID --json > builds.json
+          BUILD_ID=$(jq -r 'sort_by(.attributes.version|tonumber) | last | .id' builds.json)
+          BUILD_NO=$(jq -r 'sort_by(.attributes.version|tonumber) | last | .attributes.version' builds.json)
+          if [ -z "$BUILD_ID" ] || [ "$BUILD_ID" = "null" ]; then echo "XATO: $SUBMIT_VERSION uchun tayyor build yo'q"; exit 1; fi
+          echo "Build: $SUBMIT_VERSION ($BUILD_NO) id=$BUILD_ID"
+          app-store-connect builds submit-to-app-store "$BUILD_ID" \
+            --version-string "$SUBMIT_VERSION" \
+            --release-type AFTER_APPROVAL \
+            --whats-new "$WHATS_NEW"
