@@ -100,7 +100,7 @@ export function useProductCategories() {
     subs: (cat.subs || []).map((sub) => ({ id: sub.id, name: pickName(sub.name, lang) })),
   })), [raw, lang]);
 
-  return { categories, loading };
+  return { categories, loading, raw };
 }
 
 // Kategoriya (va ixtiyoriy ichki bo'lim) bo'yicha marketplace ro'yxati

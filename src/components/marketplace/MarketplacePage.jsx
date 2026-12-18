@@ -25,8 +25,7 @@ import '../../styles/marketplace.css';
 import '../../styles/marketplaceResults.css';
 
 import { T } from '../utils/T';
-import { searchWords, wordHits } from '../utils/searchMatch';
-const searchableText = (value) => (typeof value === 'string' ? value.toLocaleLowerCase('uz-UZ') : '');
+import { createSearch } from '../utils/searchMatch';
 // Saralash uchun narxning birinchi sonini olamiz ("100 000 - 300 000 so'm" → 100000)
 const priceNumber = (value) => {
   if (typeof value === 'number') return value;
@@ -41,7 +40,7 @@ export default function MarketplacePage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const [items, setItems] = useState([]);
   // Tovar kategoriyalari (OLX kabi) — filtr, ichki bo'limlar va qidiruv uchun
-  const { categories } = useProductCategories();
+  const { categories, raw: rawCategories } = useProductCategories();
   const [loading, setLoading] = useState(true);
   // Filtrlar URL'da — e'londan orqaga qaytganda saqlanib qoladi
   const [searchTerm, setSearchTerm] = useUrlParam('q');
@@ -203,22 +202,28 @@ const services = asArray(servRes).map(item => ({
       result = result.filter((item) => item.type === 'service' && selectedServiceCats.has(item.level1));
     }
 
-    // 4. Qidiruv: hamma so'z mos kelgani — aniq natija. Hech biri yo'q bo'lsa — o'xshashlari (pastda)
+    // 4. Qidiruv (OLX kabi): «телефон» → Telefonlar bo'limidagi hamma e'lonlar, «наушники» → hamma quloqchinlar.
+    // Hamma so'z mos kelgani — aniq natija (ball bo'yicha). Hech biri yo'q bo'lsa — o'xshashlari (pastda)
     let similar = [];
     let similarKind = 'similar';
-    const words = searchWords(searchTerm);
-    if (words.length) {
-      const haystack = (item) => [
-        item.title, item.description, item.level1, categoryNames.get(item.level1),
-        categoryNames.get(`${item.level1}/${item.sub}`), ...(item.serviceTags || []),
-        ...((item.meta || []).map((meta) => meta.text)),
-      ].map(searchableText).join(' ');
-      const titleHits = (item, fuzzy) => wordHits(item.title, words, fuzzy);
-      const exact = result.filter((item) => wordHits(haystack(item), words) === words.length);
+    const search = createSearch(searchTerm, rawCategories);
+    const words = search.words;
+    if (!search.empty) {
+      const toSearchItem = (item) => ({
+        title: item.title,
+        text: [item.description, item.company, item.subtitle, categoryNames.get(item.level1),
+          categoryNames.get(`${item.level1}/${item.sub}`), ...(item.serviceTags || []),
+          ...((item.meta || []).map((meta) => meta.text))].filter((x) => typeof x === 'string').join(' '),
+        cats: item.type === 'equipment' ? [item.level1, `${item.level1}/${item.sub}`] : [],
+      });
+      const scored = result.map((item) => ({ item, s: toSearchItem(item) }))
+        .map((x) => ({ ...x, r: search.score(x.s) }));
+      const exact = scored.filter((x) => x.r.strict)
+        .sort((a, b) => b.r.score - a.r.score || new Date(b.item.createdAt || 0) - new Date(a.item.createdAt || 0));
       if (!exact.length) {
         // Hech bo'lmasa bitta so'z (xato yozilganini ham — so'z boshi bo'yicha) mos kelganlar, ko'p moslari oldinda
-        similar = result
-          .map((item) => ({ item, score: wordHits(haystack(item), words, true) * 2 + titleHits(item, true) }))
+        similar = scored
+          .map((x) => ({ item: x.item, score: x.r.score * 2 + search.fuzzy(x.s) }))
           .filter((x) => x.score > 0)
           .sort((a, b) => b.score - a.score)
           .slice(0, 24)
@@ -226,7 +231,7 @@ const services = asArray(servRes).map(item => ({
         // O'xshashi ham yo'q — bo'sh sahifa o'rniga shu bo'limdagi eng yangi e'lonlar
         if (!similar.length) { similar = result.slice(0, 12); similarKind = 'latest'; }
       }
-      result = exact.sort((a, b) => titleHits(b) - titleHits(a));
+      result = exact.map((x) => x.item);
     }
 
     // 5. "Siz uchun" (standart): qiziqqan bo'limlar tepada, bir sotuvchi ketma-ket to'planmaydi
@@ -244,7 +249,7 @@ const services = asArray(servRes).map(item => ({
     }
 
     return { list: result, similar, similarKind };
-  }, [items, searchTerm, selectedTypes, selectedLevel1s, selectedSubs, selectedServiceCats, selectedConds, selectedGenders, selectedSizes, categoryNames, sort]);
+  }, [items, searchTerm, selectedTypes, selectedLevel1s, selectedSubs, selectedServiceCats, selectedConds, selectedGenders, selectedSizes, categoryNames, rawCategories, sort]);
 
   const activeFilterCount = selectedTypes.size + selectedLevel1s.size + selectedSubs.size + selectedServiceCats.size
     + selectedConds.size + selectedGenders.size + selectedSizes.size;
