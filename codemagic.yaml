@@ -156,12 +156,12 @@ workflows:
       groups:
         - zumo
       vars:
-        SUBMIT_VERSION: "1.6"
+        SUBMIT_VERSION: "1.7"
         WHATS_NEW: |
+          Приложение сообщает о выходе новой версии
           Категория объявления выбирается автоматически по заголовку
           Исправлен поиск в маркетплейсе
           Истории: просмотренные больше не показываются как новые, добавлена локация
-          Исправления и улучшения
     triggering:
       events: []
     scripts:
@@ -178,4 +178,5 @@ workflows:
           app-store-connect builds submit-to-app-store "$BUILD_ID" \
             --version-string "$SUBMIT_VERSION" \
             --release-type AFTER_APPROVAL \
+            --cancel-previous-submissions \
             --whats-new "$WHATS_NEW"
