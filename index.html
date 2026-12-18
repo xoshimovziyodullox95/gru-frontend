@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="uz">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="preload" as="image" href="/logo.jpg" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="ZUMO Biznes" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a1120" />
+    <script>
+      // Tema sahifa chizilishidan oldin qo'llanadi (oq "miltillash" bo'lmasin)
+      try {
+        var u = JSON.parse(localStorage.getItem('zb_ui') || '{}');
+        var th = u.theme || 'system';
+        if (th === 'system') th = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        var r = document.documentElement;
+        r.dataset.theme = th; r.dataset.accent = u.accent || 'blue'; r.dataset.font = u.font || 'md';
+        r.dataset.motion = u.motion === false ? 'off' : 'on';
+      } catch (e) {}
+    </script>
+    <title>ZUMO Biznes</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

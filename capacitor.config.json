@@ -1,0 +1,17 @@
+{
+  "appId": "uz.zumo.biznes",
+  "appName": "ZUMO Biznes",
+  "webDir": "dist",
+  "android": {
+    "allowMixedContent": false,
+    "backgroundColor": "#0a1120"
+  },
+  "plugins": {
+    "StatusBar": {
+      "backgroundColor": "#0a1120",
+      "style": "DARK",
+      "overlaysWebView": false
+    }
+  },
+  "backgroundColor": "#0a1120"
+}

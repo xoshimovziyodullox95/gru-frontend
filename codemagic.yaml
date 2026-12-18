@@ -1,0 +1,102 @@
+# ZUMO Biznes — iOS (TestFlight). Kod GitHub'da gru-frontend reposining `biznes-app` branchida.
+# Kalit: ZUMO bilan bir xil App Store Connect integratsiyasi (zumo_asc).
+workflows:
+  # 1-qadam (bir marta): Apple Developer'da uz.zumo.biznes Bundle ID va App Store profilini yaratadi
+  ios-setup:
+    name: Biznes iOS sozlash (Bundle ID + profil)
+    instance_type: mac_mini_m2
+    max_build_duration: 15
+    integrations:
+      app_store_connect: zumo_asc
+    triggering:
+      events: []
+    scripts:
+      - name: Bundle ID
+        script: |
+          set -e
+          pick() { python3 -c "import json,sys; d=json.load(sys.stdin); d=d if isinstance(d,list) else [d]; print(d[0]['id'] if d else '')"; }
+          BID=$(app-store-connect bundle-ids list --bundle-id-identifier uz.zumo.biznes --strict-match-identifier --platform IOS --json | pick)
+          if [ -z "$BID" ]; then
+            BID=$(app-store-connect bundle-ids create uz.zumo.biznes --name "ZUMO Biznes" --platform IOS --json | pick)
+            echo "Bundle ID yaratildi: $BID"
+          else
+            echo "Bundle ID bor: $BID"
+          fi
+          echo "BID=$BID" >> $CM_ENV
+      - name: App Store profili
+        script: |
+          set -e
+          app-store-connect profiles list --profile-type IOS_APP_STORE --json > profiles.json || echo "[]" > profiles.json
+          if python3 -c "import json; d=json.load(open('profiles.json')); exit(0 if any(p['attributes']['name']=='ZUMO Biznes App Store' and p['attributes']['profileState']=='ACTIVE' for p in d) else 1)"; then
+            echo "Profil allaqachon bor"
+            exit 0
+          fi
+          CERTS=$( (app-store-connect certificates list --type DISTRIBUTION --json; app-store-connect certificates list --type IOS_DISTRIBUTION --json) 2>/dev/null \
+            | python3 -c "import json,sys
+          ids=[]
+          for chunk in sys.stdin.read().replace('][', ']\n[').split('\n'):
+              chunk=chunk.strip()
+              if not chunk: continue
+              try: ids += [c['id'] for c in json.loads(chunk)]
+              except Exception: pass
+          print(' '.join(dict.fromkeys(ids)))")
+          if [ -z "$CERTS" ]; then echo "XATO: tarqatish sertifikati topilmadi"; exit 1; fi
+          echo "Sertifikatlar: $CERTS"
+          app-store-connect profiles create "$BID" --certificate-ids $CERTS --type IOS_APP_STORE --name "ZUMO Biznes App Store"
+      - name: App Store Connect'dagi ilova
+        script: app-store-connect apps list --bundle-id-identifier uz.zumo.biznes || true
+
+  # 2-qadam: yig'ib TestFlight'ga yuklaydi
+  ios-testflight:
+    name: Biznes TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: zumo_asc
+    environment:
+      groups:
+        - zumo   # VITE_SUPABASE_URL va VITE_SUPABASE_ANON_KEY (ZUMO bilan bir xil Supabase)
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: uz.zumo.biznes
+      node: 22
+      xcode: latest
+    triggering:
+      events: []
+    scripts:
+      - name: Sozlamalar (.env.android — kalitlar repoda emas, Codemagic'dan)
+        script: |
+          for v in VITE_SUPABASE_URL VITE_SUPABASE_ANON_KEY; do
+            if [ -z "${!v}" ]; then echo "XATO: $v berilmagan ('zumo' guruhi)"; exit 1; fi
+          done
+          {
+            echo "VITE_AUTH=sms"
+            echo "VITE_BIZ_API=https://zumo-backend.onrender.com/api/biz"
+            echo "VITE_ASSET_BASE=https://zumo-backend.onrender.com"
+            echo "VITE_SUPABASE_URL=$VITE_SUPABASE_URL"
+            echo "VITE_SUPABASE_ANON_KEY=$VITE_SUPABASE_ANON_KEY"
+          } > .env.android
+      - name: Paketlar
+        script: npm ci
+      - name: Web qismini yig'ish va iOS'ga ko'chirish
+        script: |
+          npx vite build --mode android
+          npx cap sync ios
+      - name: Imzolash
+        script: xcode-project use-profiles
+      - name: Build raqami (TestFlight'dagi oxirgisidan +1)
+        script: |
+          APP_ID=$(app-store-connect apps list --bundle-id-identifier uz.zumo.biznes --strict-match-identifier --json | python3 -c "import json,sys; d=json.load(sys.stdin); print(d[0]['id'] if d else '')")
+          if [ -z "$APP_ID" ]; then echo "XATO: App Store Connect'da uz.zumo.biznes ilovasi yo'q — avval ilova yozuvini yarating"; exit 1; fi
+          LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_ID" 2>/dev/null || echo 0)
+          NEXT=$((LATEST + 1))
+          echo "Build raqami: $NEXT"
+          sed -i '' "s/CURRENT_PROJECT_VERSION = [0-9]*;/CURRENT_PROJECT_VERSION = $NEXT;/g" ios/App/App.xcodeproj/project.pbxproj
+      - name: .ipa yig'ish
+        script: xcode-project build-ipa --project ios/App/App.xcodeproj --scheme App
+    artifacts:
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: false

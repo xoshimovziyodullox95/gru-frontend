@@ -1,0 +1,17 @@
+{
+  "name": "ZUMO Biznes",
+  "short_name": "ZUMO Biznes",
+  "description": "Do‘kon va dilerlar uchun ulgurji buyurtma",
+  "start_url": "/biznes/",
+  "scope": "/biznes/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0a1120",
+  "theme_color": "#0a1120",
+  "lang": "uz",
+  "icons": [
+    { "src": "/biznes/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/biznes/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/biznes/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
