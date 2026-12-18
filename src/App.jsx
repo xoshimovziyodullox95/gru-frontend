@@ -22,6 +22,7 @@ const OrderHistoryPage = lazy(() => import('./components/pages/OrderHistoryPage'
 import Navbar from './components/layout/Navbar';
 import ChatMessageAlert from './components/common/ChatMessageAlert';
 import VisitFeePrompt from './components/common/VisitFeePrompt';
+import UpdatePrompt from './components/common/UpdatePrompt';
 import Footer from './components/layout/Footer';
 
 import AIChat from './components/common/AIChat';
@@ -533,6 +534,7 @@ function App() {
                 <NotificationListener />
                 <ChatMessageAlert />
                 <VisitFeePrompt />
+                <UpdatePrompt />
                 <MainRoutes />
               </EntryGate>
 
