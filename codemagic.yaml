@@ -26,20 +26,9 @@ workflows:
       - name: App Store profili
         script: |
           set -e
-          app-store-connect profiles list --profile-type IOS_APP_STORE --json > profiles.json || echo "[]" > profiles.json
-          if python3 -c "import json; d=json.load(open('profiles.json')); exit(0 if any(p['attributes']['name']=='ZUMO Biznes App Store' and p['attributes']['profileState']=='ACTIVE' for p in d) else 1)"; then
-            echo "Profil allaqachon bor"
-            exit 0
-          fi
-          CERTS=$( (app-store-connect certificates list --type DISTRIBUTION --json; app-store-connect certificates list --type IOS_DISTRIBUTION --json) 2>/dev/null \
-            | python3 -c "import json,sys
-          ids=[]
-          for chunk in sys.stdin.read().replace('][', ']\n[').split('\n'):
-              chunk=chunk.strip()
-              if not chunk: continue
-              try: ids += [c['id'] for c in json.loads(chunk)]
-              except Exception: pass
-          print(' '.join(dict.fromkeys(ids)))")
+          N=$(app-store-connect profiles list --type IOS_APP_STORE --state ACTIVE --name "ZUMO Biznes App Store" --json | python3 -c "import json,sys; print(len(json.load(sys.stdin)))")
+          if [ "$N" != "0" ]; then echo "Profil allaqachon bor"; exit 0; fi
+          CERTS=$(app-store-connect certificates list --type DISTRIBUTION IOS_DISTRIBUTION --json | python3 -c "import json,sys; print(' '.join(c['id'] for c in json.load(sys.stdin)))")
           if [ -z "$CERTS" ]; then echo "XATO: tarqatish sertifikati topilmadi"; exit 1; fi
           echo "Sertifikatlar: $CERTS"
           app-store-connect profiles create "$BID" --certificate-ids $CERTS --type IOS_APP_STORE --name "ZUMO Biznes App Store"
