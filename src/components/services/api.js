@@ -7,12 +7,13 @@ import axios from 'axios';
 import { supabase } from '../lib/supabase';
 import { installBlockFilter, installSellerNames } from './moderation';
 import { T } from '../utils/T';
+import { getApiUrl, probeApiBase, switchApiBase } from '../utils/apiBase';
 
-const API_URL =
-  import.meta.env.VITE_API_URL || 'http://localhost:5000/api';
+// Asosiy manzil ishlamasa zaxiraga o'tadi (utils/apiBase.js)
+probeApiBase();
 
 const api = axios.create({
-  baseURL: API_URL,
+  baseURL: getApiUrl(),
   headers: {
     'Content-Type': 'application/json',
   },
@@ -71,6 +72,7 @@ async function getAccessToken() {
 
 api.interceptors.request.use(
   async (config) => {
+    config.baseURL = getApiUrl();
     try {
       if (typeof FormData !== 'undefined' && config.data instanceof FormData) {
         // JSON defaulti FormData'ni buzadi; browser multipart boundary'ni o'zi qo'yishi kerak.
@@ -111,6 +113,12 @@ api.interceptors.response.use(
   async (error) => {
     const status = error.response?.status;
     const url = error.config?.url;
+
+    /* Server umuman javob bermadi (DNS/ulanish xatosi) — zaxira manzil bilan bir marta qayta urinamiz */
+    if (!error.response && error.config && !error.config.__baseRetried && error.code !== 'ERR_CANCELED' && switchApiBase()) {
+      error.config.__baseRetried = true;
+      return api.request(error.config);
+    }
 
     if (status === 401) {
       console.warn(`[api] 401 — ${url}`);

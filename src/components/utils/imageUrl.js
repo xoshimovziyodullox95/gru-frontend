@@ -1,10 +1,10 @@
 // Backend manzili (…/api siz) — rasm, video va chat fayllari shu yerdan olinadi
-export const BACKEND_ORIGIN = (import.meta.env.VITE_API_URL || '').replace(/\/api\/?$/, '');
+import { getBackendOrigin } from './apiBase';
 
 export function getImageUrl(path) {
   if (!path) return '/images/zumo-placeholder.svg';
   if (/^(https?:|data:|blob:)/.test(path)) return path;   // to'liq manzil yoki qurilmadagi vaqtinchalik fayl
-  return `${BACKEND_ORIGIN}${path}`;
+  return `${getBackendOrigin()}${path}`;
 }
 // Savat/sevimlilar kabi joylarda saqlangan rasm — kartochkadagi bilan bir xil: server yo'llari
 // (/uploads/..., /images/equipment/...) to'liq manzilga aylanadi, faqat ilovaning ZUMO belgisi joyida qoladi

@@ -4,17 +4,14 @@
 
 import { io } from 'socket.io-client';
 import { supabase } from '../lib/supabase';
-
-const SOCKET_URL = (
-  import.meta.env.VITE_API_URL || 'http://localhost:5000'
-).replace(/\/api\/?$/, '');
+import { getBackendOrigin } from '../utils/apiBase';
 
 let socket = null;
 let currentUserId = null;
 
 export const getSocket = () => {
   if (!socket) {
-    socket = io(SOCKET_URL, {
+    socket = io(getBackendOrigin(), {
       transports: ['polling', 'websocket'],
       autoConnect: false,
       reconnection: true,

@@ -25,11 +25,10 @@ import '../../styles/post-detail.css';
 import { T } from '../utils/T';
 const AVATAR_PLACEHOLDER = '/images/user-default.svg';
 
-import { BACKEND_ORIGIN } from '../utils/imageUrl';
+import { getBackendOrigin } from '../utils/apiBase';
 // 1x1 shaffof GIF: muqovasi yo'q video yuklanguncha Android kulrang "▶" chizmasin
 const TRANSPARENT_POSTER = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 // Backend manzili .env dan (ilova va serverda ham ishlaydi)
-const MEDIA_BASE = BACKEND_ORIGIN;
 
 /* ============================================================
    YORDAMCHI
@@ -44,7 +43,7 @@ function toIdStr(v) {
 function getImageUrl(url) {
   if (!url) return '';
   if (url.startsWith('http')) return url;
-  return `${MEDIA_BASE}${url}`;
+  return `${getBackendOrigin()}${url}`;
 }
 
 function formatDate(date) {

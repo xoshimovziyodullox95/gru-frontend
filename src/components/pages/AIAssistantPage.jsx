@@ -1,4 +1,5 @@
 ﻿import { onAvatarError } from '../utils/avatar.js';
+import { getApiUrl } from '../utils/apiBase';
 import { safeGoBack } from '../utils/navigation.js';
 import { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
@@ -53,7 +54,7 @@ export default function AIAssistantPage() {
   const messagesEndRef = useRef(null);
   const fileInputRef = useRef(null);
 
-const API_BASE = `${import.meta.env.VITE_API_URL}/gru-ai`;
+const apiBase = () => `${getApiUrl()}/gru-ai`;
   const authHeaders = { Authorization: `Bearer ${authToken}` };
   const isEmpty = messages.length === 0;
 
@@ -68,7 +69,7 @@ const API_BASE = `${import.meta.env.VITE_API_URL}/gru-ai`;
   async function fetchChats() {
     setLoadingChats(true);
     try {
-      const res = await fetch(`${API_BASE}/chats`, { headers: authHeaders });
+      const res = await fetch(`${apiBase()}/chats`, { headers: authHeaders });
       const data = await res.json();
       setChats(data.chats || []);
     } catch (err) {
@@ -83,7 +84,7 @@ const API_BASE = `${import.meta.env.VITE_API_URL}/gru-ai`;
     setMessages([]);
     setSidebarOpen(false);
     try {
-      const res = await fetch(`${API_BASE}/chats/${chatId}`, { headers: authHeaders });
+      const res = await fetch(`${apiBase()}/chats/${chatId}`, { headers: authHeaders });
       const data = await res.json();
       setMessages(data.messages || []);
     } catch (err) {
@@ -138,7 +139,7 @@ const API_BASE = `${import.meta.env.VITE_API_URL}/gru-ai`;
       let chatId = activeChatId;
 
       if (!chatId) {
-        const createRes = await fetch(`${API_BASE}/chats`, {
+        const createRes = await fetch(`${apiBase()}/chats`, {
           method: 'POST',
           headers: authHeaders,
         });
@@ -151,7 +152,7 @@ const API_BASE = `${import.meta.env.VITE_API_URL}/gru-ai`;
       formData.append('text', currentInput);
       currentFiles.forEach((f) => formData.append('files', f));
 
-      const res = await fetch(`${API_BASE}/chats/${chatId}/messages`, {
+      const res = await fetch(`${apiBase()}/chats/${chatId}/messages`, {
         method: 'POST',
         headers: authHeaders,
         body: formData,

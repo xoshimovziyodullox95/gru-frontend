@@ -5,15 +5,14 @@
 
 import { io } from 'socket.io-client';
 import { supabase } from './supabase';
+import { getBackendOrigin } from '../utils/apiBase';
 
 let socket = null;
 let currentUserId = null;
 
 export const getSocket = () => {
   if (!socket) {
-    const URL = (
-      import.meta.env.VITE_API_URL || 'http://localhost:5000'
-    ).replace('/api', '');
+    const URL = getBackendOrigin();
 
     socket = io(URL, {
       // ✅ POLLING BIRINCHI, keyin websocket'ga upgrade
