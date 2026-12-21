@@ -1995,5 +1995,21 @@
   "Kelish narxingizni yozing": "Укажите цену выезда",
   "Mijoz sizni chaqirib, narxni eshitgach ishdan voz kechsa ham, kelganingiz uchun shu summani oladi. Mijoz uni chaqirishdan oldin ko‘radi — tortishuv bo‘lmaydi.": "Если клиент вызовет вас и откажется от работы, узнав цену, вы всё равно получите эту сумму за выезд. Клиент видит её до вызова — споров не будет.",
   "Summani yozing yoki «Bepul» ni belgilang": "Укажите сумму или отметьте «Бесплатно»",
-  "Saqlab bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.": "Не удалось сохранить. Проверьте интернет и попробуйте снова."
+  "Saqlab bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.": "Не удалось сохранить. Проверьте интернет и попробуйте снова.",
+  "Xizmat narxi": "Цена услуги",
+  "So‘m": "Сум",
+  "Dollar ($)": "Доллар ($)",
+  "dan": "от",
+  "gacha (ixtiyoriy)": "до (необязательно)",
+  "Narx nima uchun": "За что цена",
+  "ish uchun": "за работу",
+  "soatiga": "в час",
+  "kuniga": "в день",
+  "m² uchun": "за м²",
+  "metr uchun": "за метр",
+  "dona uchun": "за штуку",
+  "kelishiladi": "договорная",
+  "Mijozlar ko‘radi:": "Клиенты увидят:",
+  "Hozirgi narx:": "Текущая цена:",
+  "Valyutasi aniq bo‘lishi uchun qaytadan kiriting.": "Введите заново, чтобы была понятна валюта."
 }

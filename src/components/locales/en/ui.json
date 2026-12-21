@@ -1992,5 +1992,21 @@
   "Kelish narxingizni yozing": "Set your call-out fee",
   "Mijoz sizni chaqirib, narxni eshitgach ishdan voz kechsa ham, kelganingiz uchun shu summani oladi. Mijoz uni chaqirishdan oldin ko‘radi — tortishuv bo‘lmaydi.": "If a client calls you out and declines after hearing the price, you still get this amount for coming. Clients see it before calling — no disputes.",
   "Summani yozing yoki «Bepul» ni belgilang": "Enter an amount or tick «Free»",
-  "Saqlab bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.": "Couldn't save. Check your connection and try again."
+  "Saqlab bo‘lmadi. Internetni tekshirib, qayta urinib ko‘ring.": "Couldn't save. Check your connection and try again.",
+  "Xizmat narxi": "Service price",
+  "So‘m": "Sum",
+  "Dollar ($)": "Dollar ($)",
+  "dan": "from",
+  "gacha (ixtiyoriy)": "to (optional)",
+  "Narx nima uchun": "Price per",
+  "ish uchun": "per job",
+  "soatiga": "per hour",
+  "kuniga": "per day",
+  "m² uchun": "per m²",
+  "metr uchun": "per metre",
+  "dona uchun": "per piece",
+  "kelishiladi": "negotiable",
+  "Mijozlar ko‘radi:": "Clients will see:",
+  "Hozirgi narx:": "Current price:",
+  "Valyutasi aniq bo‘lishi uchun qaytadan kiriting.": "Re-enter it so the currency is clear."
 }

@@ -5,6 +5,8 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getServiceProviderById, updateServiceProvider, uploadServiceMedia } from '../services/serviceProviders';
 import VisitFeeField from './VisitFeeField';
+import PriceField from './PriceField';
+import { EMPTY_PRICE, pricePayload, priceFromProvider } from '../utils/price';
 import { visitFeeToPayload } from '../utils/visitFee';
 import { getLevel1, getLevel2 } from '../services/categories';
 import { Upload, X } from 'lucide-react';
@@ -25,6 +27,7 @@ export default function EditServiceForm() {
     description: '',
     phone: '',
     price_range: '',
+    price: EMPTY_PRICE,
     visit_fee: '',
     service_category: '',
     level1: '',
@@ -48,6 +51,7 @@ export default function EditServiceForm() {
         description: data.description || '',
         phone: data.phone || '',
         price_range: data.price_range || '',
+        price: priceFromProvider(data),
         visit_fee: data.visit_fee === null || data.visit_fee === undefined ? '' : String(data.visit_fee),
         service_category: data.service_category || '',
         level1: data.level1 || '',
@@ -104,7 +108,10 @@ export default function EditServiceForm() {
     setSubmitting(true);
     setUploadProgress(0);
     try {
-      const payload = { ...formData, visit_fee: visitFeeToPayload(formData.visit_fee) };
+      const { price, ...rest } = formData;
+      // Usta yangi narx kiritmagan bo'lsa eski matn o'zgarmaydi
+      const priceFields = price.min || price.max || price.negotiable ? pricePayload(price) : {};
+      const payload = { ...rest, ...priceFields, visit_fee: visitFeeToPayload(formData.visit_fee) };
       const res = await updateServiceProvider(id, payload);
       if (mediaFiles.length) {
         const formDataMedia = new FormData();
@@ -163,12 +170,15 @@ export default function EditServiceForm() {
             <label>{T('Kompaniya nomi (ixtiyoriy)')}</label>
             <input type="text" name="company" value={formData.company} onChange={handleChange} />
           </div>
-          <div className="form-group">
-            <label>{T('Narx oralig‘i *')}</label>
-            <input type="text" name="price_range" value={formData.price_range} onChange={handleChange} placeholder="masalan: 500 USD/oy" required />
-          </div>
         </div>
-        
+
+        <PriceField
+          id="edit-price"
+          value={formData.price}
+          legacyText={formData.price_range}
+          onChange={(v) => setFormData((prev) => ({ ...prev, price: v }))}
+        />
+
         <VisitFeeField
           id="edit-visit-fee"
           value={formData.visit_fee}

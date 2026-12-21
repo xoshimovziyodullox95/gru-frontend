@@ -1,5 +1,7 @@
 ﻿import { safeGoBack } from '../utils/navigation.js';
 import VisitFeeField from '../forms/VisitFeeField';
+import PriceField from '../forms/PriceField';
+import { EMPTY_PRICE, pricePayload } from '../utils/price';
 import { visitFeeToPayload } from '../utils/visitFee';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -206,7 +208,7 @@ const INITIAL_FORM = {
   company: '',
   description: '',
   phone: '',
-  price_range: '',
+  price: EMPTY_PRICE,
   visit_fee: '',
   area: '',
   email: '',
@@ -466,7 +468,7 @@ export default function BecomeProviderPage() {
         name: formData.name.trim(),
         description: formData.description.trim(),
         phone: formData.phone.trim(),
-        price_range: formData.price_range.trim(),
+        ...pricePayload(formData.price),
         visit_fee: visitFeeToPayload(formData.visit_fee),
         location: { address: formData.area.trim() },
         email: formData.email.trim(),
@@ -840,23 +842,13 @@ export default function BecomeProviderPage() {
           />
         </div>
 
-        <div className="bp-field">
-          <label htmlFor="bp-price">
-            {t('becomeProvider.fields.priceRange', 'Narx oralig‘i')}
-          </label>
-          <input
-            id="bp-price"
-            name="price_range"
-            value={formData.price_range}
-            onChange={handleChange}
-            maxLength={200}
-            placeholder={t(
-              'becomeProvider.fields.pricePlaceholder',
-              'Masalan: 100 000 – 300 000 so‘m'
-            )}
-          />
-        </div>
       </div>
+
+      <PriceField
+        id="bp-price"
+        value={formData.price}
+        onChange={(v) => setFormData((prev) => ({ ...prev, price: v }))}
+      />
 
       <VisitFeeField
         id="bp-visit-fee"

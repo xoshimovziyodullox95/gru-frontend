@@ -1,0 +1,20 @@
+/* Usta narxi maydoni (PriceField.jsx) */
+.pf-field { display: flex; flex-direction: column; gap: 10px; margin: 4px 0 14px; }
+.pf-field > label { font-size: 0.85rem; font-weight: 700; color: var(--text); }
+
+.pf-currency { display: inline-flex; align-self: flex-start; padding: 3px; gap: 3px; border-radius: 12px; background: color-mix(in srgb, var(--primary, #1573ff) 8%, transparent); border: 1px solid color-mix(in srgb, var(--primary, #1573ff) 18%, transparent); }
+.pf-currency button { min-height: 36px; padding: 0 16px; border: 0; border-radius: 9px; background: transparent; color: var(--text); font: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
+.pf-currency button.is-active { background: linear-gradient(135deg, #1573ff, #0a5bd8); color: #fff; box-shadow: 0 4px 12px rgba(21, 115, 255, 0.3); }
+
+.pf-row { display: flex; align-items: center; gap: 8px; }
+.pf-dash { opacity: 0.5; font-weight: 700; }
+.pf-input { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; min-height: 46px; padding: 0 12px; border: 1px solid var(--border, rgba(128, 150, 190, 0.3)); border-radius: 12px; background: var(--card, #fff); }
+.pf-input:focus-within { border-color: #1573ff; box-shadow: 0 0 0 3px rgba(21, 115, 255, 0.15); }
+.pf-input input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text); font: inherit; font-size: 16px; }
+.pf-input span { flex-shrink: 0; font-size: 0.8rem; font-weight: 700; opacity: 0.6; }
+
+.pf-row--meta select { flex: 1; min-height: 42px; padding: 0 10px; border: 1px solid var(--border, rgba(128, 150, 190, 0.3)); border-radius: 12px; background: var(--card, #fff); color: var(--text); font: inherit; font-size: 16px; }
+.pf-check { display: inline-flex; align-items: center; gap: 6px; font-size: 0.85rem; font-weight: 600; white-space: nowrap; cursor: pointer; }
+
+.pf-preview { margin: 0; padding: 9px 12px; border-radius: 10px; background: color-mix(in srgb, #22c55e 10%, transparent); font-size: 0.82rem; }
+.pf-preview--old { background: color-mix(in srgb, #f59e0b 12%, transparent); }
