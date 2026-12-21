@@ -290,8 +290,6 @@ export default function BecomeProviderPage() {
     [taxonomy]
   );
 
-  const selectedCount = (category ? 1 : 0) + extraCategories.length;
-
   /* Ko'p kasbli ustalar uchun: o'z yo'nalishi birinchi, qolganlari "hammasini ko'rsatish"
      yoki qidiruvda. Tanlangan kasblar har doim ko'rinib turadi. */
   const categoryGroups = useMemo(() => {
@@ -651,10 +649,6 @@ export default function BecomeProviderPage() {
 
               <span className="bp-direction-card__text">
                 <strong>{getDirectionLabel(slug)}</strong>
-                <small>
-                  {(taxonomy[slug] || []).length}{' '}
-                  {t('becomeProvider.direction.count', 'ta kasb')}
-                </small>
               </span>
 
               {active && (
@@ -696,12 +690,6 @@ export default function BecomeProviderPage() {
           placeholder={t('becomeProvider.category.search', 'Kasbni qidiring: elektrik, svarka, kafel...')}
         />
       </label>
-
-      {selectedCount > 0 && (
-        <p className="bp-cat-count">
-          {t('becomeProvider.category.selected', 'Tanlandi: {{count}} ta kasb', { count: selectedCount })}
-        </p>
-      )}
 
       {categoryGroups.map(({ slug: groupSlug, items }) => (
         <div key={groupSlug} className="bp-cat-group">

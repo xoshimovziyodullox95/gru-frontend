@@ -45,6 +45,9 @@
 
 .mkt-navbar {
   flex-shrink: 0;
+  /* Sahifalarning to'liq ekranli fon qatlamlari (masalan, .bp-page::before) ustida tursin */
+  position: relative;
+  z-index: 5;
 
   display: flex;
   align-items: center;
