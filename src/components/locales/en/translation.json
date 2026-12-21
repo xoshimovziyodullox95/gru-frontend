@@ -1954,6 +1954,11 @@
       "count": "professions"
     },
     "category": {
+      "multiHint": "You can choose several professions. The first one you pick is your main profession.",
+      "main": "main",
+      "search": "Search a profession: electrician, welding, tiles...",
+      "selected": "Selected: {{count}}",
+      "showAll": "Add professions from other categories",
       "title": "Choose your profession"
     },
     "details": {

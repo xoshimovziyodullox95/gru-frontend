@@ -1967,6 +1967,11 @@
       "count": "ta kasb"
     },
     "category": {
+      "multiHint": "Bir nechta kasbni tanlashingiz mumkin. Birinchi tanlangani asosiy kasb bo‘ladi.",
+      "main": "asosiy",
+      "search": "Kasbni qidiring: elektrik, svarka, kafel...",
+      "selected": "Tanlandi: {{count}} ta kasb",
+      "showAll": "Boshqa yo‘nalishlardagi kasblarni ham qo‘shish",
       "title": "Kasbingizni tanlang"
     },
     "details": {

@@ -1321,3 +1321,59 @@ main .media-upload-area .remove-media {
   font-size: 0.68rem;
   font-weight: 700;
 }
+
+/* Kasb qidiruvi va boshqa yo'nalishlar (ko'p kasbli ustalar) */
+.bp-cat-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+  padding: 0 14px;
+  min-height: 46px;
+  border: 1px solid var(--bp-border);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--bp-bg) 85%, transparent);
+  color: var(--bp-muted, #6b7280);
+}
+.bp-cat-search input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--bp-text);
+  font: inherit;
+  font-size: 16px;
+}
+.bp-cat-count {
+  margin: -4px 0 12px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--bp-accent);
+}
+.bp-cat-group + .bp-cat-group { margin-top: 18px; }
+.bp-cat-group__title {
+  margin: 0 0 9px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  opacity: 0.6;
+}
+.bp-cat-more {
+  display: block;
+  width: 100%;
+  margin-top: 16px;
+  padding: 12px;
+  border: 1px dashed color-mix(in srgb, var(--bp-accent) 45%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--bp-accent) 6%, transparent);
+  color: var(--bp-accent);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+/* Yulduzchasiz yorliq: toza, markazda */
+.bp-hero__eyebrow { padding: 5px 14px; letter-spacing: 0.14em; }
+.bp-chip.is-active .bp-chip__main { background: rgba(255, 255, 255, 0.24); color: #fff; }

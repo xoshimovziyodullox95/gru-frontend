@@ -20,6 +20,7 @@ import {
   Loader2,
   Palette,
   Sparkles,
+  Search,
   SprayCan,
   User,
   Users,
@@ -228,6 +229,8 @@ export default function BecomeProviderPage() {
   const [category, setCategory] = useState('');
   // Qo'shimcha kasblar: ko'p usta bir nechta ishni qiladi (kafelchi + bo'yoqchi + gipsokarton)
   const [extraCategories, setExtraCategories] = useState([]);
+  const [categoryQuery, setCategoryQuery] = useState('');
+  const [showAllCategories, setShowAllCategories] = useState(false);
 
   const [formData, setFormData] = useState(INITIAL_FORM);
   const [mediaFiles, setMediaFiles] = useState([]);
@@ -272,12 +275,12 @@ export default function BecomeProviderPage() {
      ========================================================== */
 
   const getDirectionLabel = (slug) =>
-    t(`serviceTaxonomy.directions.${slug}`, {
+    t(`svc.dir.${slug}`, {
       defaultValue: DIRECTIONS[slug]?.label || slug,
     });
 
   const getCategoryLabel = (directionSlug, slug) =>
-    t(`serviceTaxonomy.categories.${slug}`, {
+    t(`svc.cat.${slug}`, {
       defaultValue:
         DIRECTIONS[directionSlug]?.categories?.[slug] || slug,
     });
@@ -287,10 +290,30 @@ export default function BecomeProviderPage() {
     [taxonomy]
   );
 
-  const categoryList = useMemo(
-    () => (direction ? taxonomy[direction] || [] : []),
-    [taxonomy, direction]
-  );
+  const selectedCount = (category ? 1 : 0) + extraCategories.length;
+
+  /* Ko'p kasbli ustalar uchun: o'z yo'nalishi birinchi, qolganlari "hammasini ko'rsatish"
+     yoki qidiruvda. Tanlangan kasblar har doim ko'rinib turadi. */
+  const categoryGroups = useMemo(() => {
+    const query = categoryQuery.trim().toLowerCase();
+    const picked = new Set([category, ...extraCategories].filter(Boolean));
+    const matches = (groupSlug, slug) => {
+      if (!query) return true;
+      const label = String(t(`svc.cat.${slug}`, { defaultValue: slug })).toLowerCase();
+      return label.includes(query) || slug.includes(query);
+    };
+    const order = [direction, ...Object.keys(taxonomy).filter((key) => key !== direction)].filter(Boolean);
+    return order
+      .map((groupSlug) => {
+        const all = taxonomy[groupSlug] || [];
+        const visibleGroup = groupSlug === direction || showAllCategories || Boolean(query);
+        const items = all.filter((slug) =>
+          visibleGroup ? matches(groupSlug, slug) : picked.has(slug)
+        );
+        return { slug: groupSlug, items };
+      })
+      .filter((group) => group.items.length > 0);
+  }, [taxonomy, direction, categoryQuery, showAllCategories, category, extraCategories, t]);
 
   /* ==========================================================
      VALIDATION
@@ -375,13 +398,20 @@ export default function BecomeProviderPage() {
 
   /* Birinchi tanlangani — asosiy kasb, keyingilari qo'shimcha (4 tagacha).
      Avtomatik keyingi qadamga o'tmaydi: usta yana kasb qo'shishi mumkin. */
+  const MAX_EXTRA_CATEGORIES = 9;
+
   const handleSelectCategory = (slug) => {
     if (!category) {
+      // Asosiy kasb boshqa yo'nalishdan tanlansa, yo'nalish ham shunga o'tadi
+      const owner = Object.keys(taxonomy).find((key) => (taxonomy[key] || []).includes(slug));
+      if (owner && owner !== direction) setDirection(owner);
       setCategory(slug);
       return;
     }
     if (slug === category) {
       const [nextMain, ...rest] = extraCategories;
+      const owner = nextMain && Object.keys(taxonomy).find((key) => (taxonomy[key] || []).includes(nextMain));
+      if (owner && owner !== direction) setDirection(owner);
       setCategory(nextMain || '');
       setExtraCategories(rest);
       return;
@@ -389,7 +419,7 @@ export default function BecomeProviderPage() {
     setExtraCategories((prev) =>
       prev.includes(slug)
         ? prev.filter((item) => item !== slug)
-        : prev.length >= 4
+        : prev.length >= MAX_EXTRA_CATEGORIES
           ? prev
           : [...prev, slug]
     );
@@ -657,29 +687,61 @@ export default function BecomeProviderPage() {
         </p>
       </div>
 
-      <div className="bp-chip-grid">
-        {categoryList.map((slug) => {
-          const isMain = category === slug;
-          const active = isMain || extraCategories.includes(slug);
+      <label className="bp-cat-search">
+        <Search size={16} />
+        <input
+          type="search"
+          value={categoryQuery}
+          onChange={(event) => setCategoryQuery(event.target.value)}
+          placeholder={t('becomeProvider.category.search', 'Kasbni qidiring: elektrik, svarka, kafel...')}
+        />
+      </label>
 
-          return (
-            <button
-              key={slug}
-              type="button"
-              className={`bp-chip ${active ? 'is-active' : ''}`}
-              onClick={() => handleSelectCategory(slug)}
-            >
-              {active && <Check size={14} />}
-              <span>{getCategoryLabel(direction, slug)}</span>
-              {isMain && extraCategories.length > 0 && (
-                <small className="bp-chip__main">
-                  {t('becomeProvider.category.main', 'asosiy')}
-                </small>
-              )}
-            </button>
-          );
-        })}
-      </div>
+      {selectedCount > 0 && (
+        <p className="bp-cat-count">
+          {t('becomeProvider.category.selected', 'Tanlandi: {{count}} ta kasb', { count: selectedCount })}
+        </p>
+      )}
+
+      {categoryGroups.map(({ slug: groupSlug, items }) => (
+        <div key={groupSlug} className="bp-cat-group">
+          {groupSlug !== direction && (
+            <h3 className="bp-cat-group__title">{getDirectionLabel(groupSlug)}</h3>
+          )}
+          <div className="bp-chip-grid">
+            {items.map((slug) => {
+              const isMain = category === slug;
+              const active = isMain || extraCategories.includes(slug);
+              return (
+                <button
+                  key={slug}
+                  type="button"
+                  className={`bp-chip ${active ? 'is-active' : ''}`}
+                  onClick={() => handleSelectCategory(slug)}
+                >
+                  {active && <Check size={14} />}
+                  <span>{getCategoryLabel(groupSlug, slug)}</span>
+                  {isMain && extraCategories.length > 0 && (
+                    <small className="bp-chip__main">
+                      {t('becomeProvider.category.main', 'asosiy')}
+                    </small>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      ))}
+
+      {!showAllCategories && !categoryQuery.trim() && (
+        <button
+          type="button"
+          className="bp-cat-more"
+          onClick={() => setShowAllCategories(true)}
+        >
+          {t('becomeProvider.category.showAll', 'Boshqa yo‘nalishlardagi kasblarni ham qo‘shish')}
+        </button>
+      )}
     </div>
   );
 
@@ -972,7 +1034,6 @@ export default function BecomeProviderPage() {
 
       <header className="bp-hero">
         <span className="bp-hero__eyebrow">
-          <Sparkles size={14} />
           {t('becomeProvider.eyebrow', 'ZUMO Xizmatlar')}
         </span>
 
