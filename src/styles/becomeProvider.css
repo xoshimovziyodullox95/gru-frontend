@@ -1306,3 +1306,18 @@ main .media-upload-area .remove-media {
 @media (max-width: 1099px) {
   .mkt-content > .bp-page { padding-left: 0; padding-right: 0; }
 }
+
+/* Bir nechta kasb tanlash */
+.bp-panel__head .bp-panel__hint {
+  margin-top: 6px;
+  font-size: 0.8rem;
+  opacity: 0.75;
+}
+.bp-chip__main {
+  margin-left: 4px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: rgba(21, 115, 255, 0.15);
+  font-size: 0.68rem;
+  font-weight: 700;
+}

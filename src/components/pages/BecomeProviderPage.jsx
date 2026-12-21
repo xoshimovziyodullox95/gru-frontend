@@ -88,6 +88,17 @@ const DIRECTIONS = {
       'tamirlash-remont': 'Ta’mirlash (Remont)',
       'qurilish-ishlari': 'Qurilish ishlari',
       molyarchi: 'Molyarchi',
+      'kafelchi': 'Kafel va plitka ustasi',
+      'betonchi': 'Beton ishlari (betonchi)',
+      'perforator-ishlari': 'Perforator va buzish ishlari',
+      'duradgor': 'Duradgor (yog‘och ishlari)',
+      'suvoqchi': 'Suvoqchi (shtukaturka)',
+      'gipsokartonchi': 'Gipsokarton va shift (potolok)',
+      'payvandchi': 'Payvandchi (svarka)',
+      'tom-yopish': 'Tom yopish (krovlya)',
+      'eshik-deraza-ornatish': 'Eshik va deraza o‘rnatish',
+      'pol-yotqizish': 'Pol yotqizish (laminat, parket)',
+      'oboychi': 'Gulqog‘oz (oboy) yopishtirish',
       'kunlik-ishchi-mardikor': 'Kunlik ishchi (Mardikor)',
     },
   },
@@ -215,6 +226,8 @@ export default function BecomeProviderPage() {
   const [entityType, setEntityType] = useState('');
   const [direction, setDirection] = useState('');
   const [category, setCategory] = useState('');
+  // Qo'shimcha kasblar: ko'p usta bir nechta ishni qiladi (kafelchi + bo'yoqchi + gipsokarton)
+  const [extraCategories, setExtraCategories] = useState([]);
 
   const [formData, setFormData] = useState(INITIAL_FORM);
   const [mediaFiles, setMediaFiles] = useState([]);
@@ -353,15 +366,33 @@ export default function BecomeProviderPage() {
   const handleSelectDirection = (slug) => {
     if (slug !== direction) {
       setCategory('');
+      setExtraCategories([]);
     }
 
     setDirection(slug);
     window.setTimeout(() => setStep(2), 250);
   };
 
+  /* Birinchi tanlangani — asosiy kasb, keyingilari qo'shimcha (4 tagacha).
+     Avtomatik keyingi qadamga o'tmaydi: usta yana kasb qo'shishi mumkin. */
   const handleSelectCategory = (slug) => {
-    setCategory(slug);
-    window.setTimeout(() => setStep(3), 250);
+    if (!category) {
+      setCategory(slug);
+      return;
+    }
+    if (slug === category) {
+      const [nextMain, ...rest] = extraCategories;
+      setCategory(nextMain || '');
+      setExtraCategories(rest);
+      return;
+    }
+    setExtraCategories((prev) =>
+      prev.includes(slug)
+        ? prev.filter((item) => item !== slug)
+        : prev.length >= 4
+          ? prev
+          : [...prev, slug]
+    );
   };
 
   const handleChange = (event) => {
@@ -417,7 +448,7 @@ export default function BecomeProviderPage() {
             : '',
         level1: direction,
         service_category: category,
-        serviceTags: [category],
+        serviceTags: [category, ...extraCategories],
       };
 
       const response = await createServiceProvider(payload);
@@ -618,11 +649,18 @@ export default function BecomeProviderPage() {
           <DirectionIcon size={14} />{' '}
           {direction ? getDirectionLabel(direction) : ''}
         </p>
+        <p className="bp-panel__hint">
+          {t(
+            'becomeProvider.category.multiHint',
+            'Bir nechta kasbni tanlashingiz mumkin. Birinchi tanlangani asosiy kasb bo‘ladi.'
+          )}
+        </p>
       </div>
 
       <div className="bp-chip-grid">
         {categoryList.map((slug) => {
-          const active = category === slug;
+          const isMain = category === slug;
+          const active = isMain || extraCategories.includes(slug);
 
           return (
             <button
@@ -633,6 +671,11 @@ export default function BecomeProviderPage() {
             >
               {active && <Check size={14} />}
               <span>{getCategoryLabel(direction, slug)}</span>
+              {isMain && extraCategories.length > 0 && (
+                <small className="bp-chip__main">
+                  {t('becomeProvider.category.main', 'asosiy')}
+                </small>
+              )}
             </button>
           );
         })}
@@ -865,7 +908,11 @@ export default function BecomeProviderPage() {
 
         <div className="bp-summary__row">
           <span>{t('becomeProvider.summary.category', 'Kasb')}</span>
-          <strong>{getCategoryLabel(direction, category)}</strong>
+          <strong>
+            {[category, ...extraCategories]
+              .map((slug) => getCategoryLabel(direction, slug))
+              .join(', ')}
+          </strong>
         </div>
 
         <div className="bp-summary__row">

@@ -430,3 +430,11 @@ html:not(.dark) .mkt-role-card__content :is(p, span, small) { color: #475069; op
 @media (max-width: 380px) {
   .mkt-role-card__content span { -webkit-line-clamp: 2; line-height: 1.25; }
 }
+
+/* iPhone ilovasi: 16px dan kichik shriftli maydon bosilganda Safari sahifani kattalashtiradi.
+   Maydonlar kamida 16px bo'lsa, yozayotganda ekran yaqinlashmaydi. */
+html.is-ios-app input:not([type='checkbox']):not([type='radio']):not([type='range']),
+html.is-ios-app textarea,
+html.is-ios-app select {
+  font-size: max(16px, 1em);
+}

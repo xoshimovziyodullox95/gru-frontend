@@ -405,19 +405,19 @@ function MainRoutes() {
       {/* ===== BECOME PROVIDER ===== */}
       <Route
         path="/become-provider"
-        element={priv(<BecomeProviderPage />)}
+        element={mktPriv(<BecomeProviderPage />)}
       />
 
       {/* ===== EDIT ===== */}
       <Route
         path="/edit/location/:id"
-        element={priv(<EditLocationForm />)}
+        element={mktPriv(<EditLocationForm />)}
       />
       <Route
         path="/edit/equipment/:id"
-        element={priv(<EditEquipmentForm />)}
+        element={mktPriv(<EditEquipmentForm />)}
       />
-      <Route path="/edit/service/:id" element={priv(<EditServiceForm />)} />
+      <Route path="/edit/service/:id" element={mktPriv(<EditServiceForm />)} />
 
       {/* ===== GAME / LESSONS / BUSINESS ===== */}
       <Route path="/game" element={priv(<GamePage />)} />

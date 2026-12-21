@@ -20,10 +20,10 @@ import {
   Bell,
   Clapperboard,
   LayoutDashboard,
-  Home,
   Wallet,
 } from 'lucide-react';
 import ThemeToggle from '../common/ThemeToggle';
+import MarketplaceTabbar from '../marketplace/MarketplaceTabbar';
 import '../../styles/navbar.css';
 import '../../styles/liquidGlass.css';
 
@@ -202,8 +202,6 @@ export default function Navbar() {
     user?.user_metadata?.avatar_url ||
     user?.user_metadata?.picture ||
     '/images/user-default.svg';
-
-  const isActive = (path) => location.pathname === path;
 
   if (loading) return <div className="gru-navbar-placeholder" />;
 
@@ -428,61 +426,8 @@ export default function Navbar() {
         </div>
       </nav>
 
-      {/* MOBIL BOTTOM NAV — chat sahifasida yashiriladi */}
-      {user && !hideBottomNav && (
-        <div className="gru-bottom-nav">
-          <Link
-            to="/home"
-            className={`gru-bottom-nav-item ${isActive('/home') ? 'active' : ''}`}
-          >
-            <Home size={24} />
-            <span>{t('nav.home')}</span>
-          </Link>
-          <Link
-            to="/cart"
-            className={`gru-bottom-nav-item ${isActive('/cart') ? 'active' : ''}`}
-            style={{ position: 'relative' }}
-          >
-            <ShoppingCart size={24} />
-            {cartCount > 0 && <span className="bottom-badge">{cartCount}</span>}
-            <span>{t('nav.cart')}</span>
-          </Link>
-          <button
-            type="button"
-            className="gru-bottom-nav-item gru-bottom-add"
-            onClick={() => setAddMenuOpen(true)}
-          >
-            <PlusCircle size={32} />
-            <span>{t('nav.add')}</span>
-          </button>
-          <Link
-            to="/chat"
-            className={`gru-bottom-nav-item ${isActive('/chat') ? 'active' : ''}`}
-            style={{ position: 'relative' }}
-          >
-            <MessageCircle size={24} />
-            {chatUnreadCount > 0 && (
-              <span className="bottom-badge" style={{ background: '#ff4444' }}>
-                {formatBadge(chatUnreadCount)}
-              </span>
-            )}
-            <span>{t('nav.chat')}</span>
-          </Link>
-          <Link
-            to={getProfileLink()}
-            className={`gru-bottom-nav-item ${
-              isActive('/profile') ? 'active' : ''
-            }`}
-          >
-            <img referrerPolicy="no-referrer" onError={onAvatarError}
-              src={avatarUrl}
-              alt={t('nav.profileAlt')}
-              className="gru-bottom-avatar-img"
-            />
-            <span>{t('nav.profile')}</span>
-          </Link>
-        </div>
-      )}
+      {/* MOBIL BOTTOM NAV — hamma sahifada bir xil (ZUMO tugmasi bilan), chat sahifasida yashiriladi */}
+      {user && !hideBottomNav && <MarketplaceTabbar homePath="/home" floating />}
 
       {addMenuOpen && (
         <>
