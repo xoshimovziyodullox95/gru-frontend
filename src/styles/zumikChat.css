@@ -170,7 +170,9 @@
   .ai-chat-modal {
     inset: 0;
     width: 100%;
-    height: 100dvh;
+    /* 100dvh klaviatura yopilgach iOS'da yarim ekranda qotib qolardi — inset: 0 ga tayanamiz */
+    height: auto;
+    max-height: none;
     border-radius: 0;
     box-shadow: none;
   }

@@ -165,7 +165,16 @@ export async function setupNativeShell() {
 
     // Klaviatura: yuqoridagi "^ v ✓" panelini yashiramiz (ilova o'z yuborish tugmasiga ega)
     import('@capacitor/keyboard')
-      .then(({ Keyboard }) => Keyboard.setAccessoryBarVisible({ isVisible: false }))
+      .then(({ Keyboard }) => {
+        Keyboard.setAccessoryBarVisible({ isVisible: false });
+        // iOS input'ga fokus berilganda sahifani yuqoriga suradi va klaviatura yopilgach
+        // qaytarmaydi — shunda tepadagi panellar status bar ostiga kirib qoladi.
+        Keyboard.addListener('keyboardDidHide', () => {
+          window.scrollTo(0, 0);
+          document.documentElement.scrollTop = 0;
+          document.body.scrollTop = 0;
+        });
+      })
       .catch(() => {});
   } else {
     StatusBar.setStyle({ style: Style.Dark }).catch(() => {});
