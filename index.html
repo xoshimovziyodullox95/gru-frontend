@@ -19,6 +19,10 @@
     <meta name="twitter:card" content="summary" />
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"ZUMO","url":"https://zumo.net.uz/","logo":"https://zumo.net.uz/image.png"}</script>
     <script>
+      /* Eski manzil (zumo-web.onrender.com) — asosiy domenga; Google ikki nusxani bitta deb hisoblasin */
+      if (location.hostname === 'zumo-web.onrender.com') location.replace('https://zumo.net.uz' + location.pathname + location.search + location.hash);
+    </script>
+    <script>
       /* Mavzu React yuklanishidan oldin qo'yiladi (oq chaqnash bo'lmasin).
          ThemeContext bilan bir xil qoida: dark | light | system, standart light (yorug'). */
       (function () {
