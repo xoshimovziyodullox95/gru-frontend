@@ -23,6 +23,19 @@
       if (location.hostname === 'zumo-web.onrender.com') location.replace('https://zumo.net.uz' + location.pathname + location.search + location.hash);
     </script>
     <script>
+      /* Yangilanishdan keyin bir necha daqiqa CDN eski sahifani berishi mumkin — u o'chirilgan eski JS faylni
+         so'raydi va sayt faqat matn bo'lib qoladi. Ilova 8 soniyada ishga tushmasa, keshni chetlab bir marta qayta ochamiz. */
+      (function () {
+        if (!/^(zumo\.net\.uz|www\.zumo\.net\.uz)$/.test(location.hostname)) return;
+        setTimeout(function () {
+          if (window.__ZUMO_STARTED) return;
+          try { if (sessionStorage.getItem('zumo_boot_retry')) return; sessionStorage.setItem('zumo_boot_retry', '1'); } catch (e) { return; }
+          var q = location.search ? location.search + '&' : '?';
+          location.replace(location.pathname + q + '_v=' + Date.now() + location.hash);
+        }, 8000);
+      })();
+    </script>
+    <script>
       /* Mavzu React yuklanishidan oldin qo'yiladi (oq chaqnash bo'lmasin).
          ThemeContext bilan bir xil qoida: dark | light | system, standart light (yorug'). */
       (function () {

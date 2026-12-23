@@ -33,6 +33,8 @@ installPinchZoom();
 
 restoreLastRoute();
 
+window.__ZUMO_STARTED = true;
+try { sessionStorage.removeItem('zumo_boot_retry'); } catch { /* yo'q */ }
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <App />
