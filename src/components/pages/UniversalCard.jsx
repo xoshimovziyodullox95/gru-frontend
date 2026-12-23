@@ -22,6 +22,7 @@ export default function UniversalCard({
   saleMode = 'store',
   rating,          // xizmat reytingi (0–5)
   subtitle,        // kompaniya / manzil — nom ostida kichik qator
+  negotiable = false, // narx yozilmagan, "Kelishiladi" belgilangan
 })  {
   const { t } = useTranslation();
   const { isFavorite, toggleFavorite } = useFavorites();
@@ -41,7 +42,7 @@ export default function UniversalCard({
     toggleFavorite({ id, type, title, image, price, link });
   };
 
-  const priceText = typeof price === 'number' ? formatPrice(price, currency) : price;
+  const priceText = typeof price === 'number' ? formatPrice(price, currency, { negotiable }) : price;
   // "Narxi mavjud emas" kabi matnlar narx emas — kichik, kulrang ko'rinadi
   const hasPrice = Boolean(priceText) && /\d/.test(String(priceText));
   const ratingValue = Number(rating) || 0;

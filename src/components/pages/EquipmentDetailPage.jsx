@@ -34,7 +34,7 @@ import { likePost, commentPost } from '../services/videos';
 import '../../styles/equipmentDetail.css';
 import '../../styles/equipmentDetailAttrs.css';
 import '../../styles/locationPage.css';
-import { formatPrice } from '../utils/formatPrice';
+import { formatListingPrice } from '../utils/formatPrice';
 import DetailGallery from '../detail/DetailGallery';
 import RatingLink from '../detail/RatingLink';
 import ClampText from '../detail/ClampText';
@@ -218,7 +218,7 @@ export default function EquipmentDetailPage() {
       type: 'equipment',
       title: equipment?.title,
       thumbnail: equipment?.images?.[0] ? getImageUrl(equipment.images[0]) : '',
-      price: equipment ? formatPrice(equipment.price, equipment.currency) : '',
+      price: equipment ? formatListingPrice(equipment) : '',
     }));
   };
 
@@ -405,7 +405,7 @@ export default function EquipmentDetailPage() {
       toast.error(err.response?.data?.error || T('Saqlab bo‘lmadi'));
     }
   };
-  const priceText = formatPrice(equipment.price, equipment.currency);
+  const priceText = formatListingPrice(equipment);
   // Bo'lim nomi joriy tilda (bazada faqat "kompyuterlar" kabi ID saqlanadi)
   const section = categories.find((c) => c.id === equipment.level1);
   const sectionSub = section?.subs.find((x) => x.id === (equipment.sub || equipment.category));
@@ -450,7 +450,7 @@ export default function EquipmentDetailPage() {
               {isStoreProduct && <RatingLink type="equipment" id={equipment._id} title={equipment.title} />}
               <div className="dp-price">
                 <strong>{priceText}</strong>
-                {equipment.attributes?.negotiable && <span>{T('Narxi kelishiladi')}</span>}
+                {equipment.attributes?.negotiable && Number(equipment.price) > 0 && <span>{T('Narxi kelishiladi')}</span>}
               </div>
               <div className="dp-badges">
                 <span className={`dp-badge ${equipment.condition === 'new' ? 'dp-badge--ok' : ''}`}>
@@ -672,7 +672,7 @@ export default function EquipmentDetailPage() {
           link: `/equipment/${equipment._id}`,
           listingType: 'equipment',
           thumbnailUrl: equipment.images?.[0] ? getImageUrl(equipment.images[0]) : '',
-          price: formatPrice(equipment.price, equipment.currency),
+          price: formatListingPrice(equipment),
         }}
       />
     </>

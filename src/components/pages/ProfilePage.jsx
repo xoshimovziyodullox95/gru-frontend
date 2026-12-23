@@ -724,7 +724,7 @@ export default function ProfilePage() {
               </button>
               <div className="pf-item__body">
                 <button type="button" className="pf-item__title" onClick={() => navigate(`/${detailPath}/${item._id}`)}>{title}</button>
-                {price && <strong className="pf-item__price">{formatPrice(price, item.currency)}</strong>}
+                {(price || item.attributes?.negotiable) && <strong className="pf-item__price">{formatPrice(price || 0, item.currency, { negotiable: Boolean(item.attributes?.negotiable) })}</strong>}
                 <div className="pf-item__meta">
                   <span><Eye size={13} /> {item.views || 0}</span>
                   <span><Heart size={13} /> {item.likes?.length || 0}</span>

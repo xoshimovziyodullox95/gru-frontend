@@ -80,6 +80,7 @@ export default function HomeListingCarousel({
                 title={item.title}
                 image={item.image}
                 price={item.price}
+                negotiable={Boolean(item.attributes?.negotiable)}
                 currency={item.currency}
                 link={item.link}
                 isTop={item.isTop}

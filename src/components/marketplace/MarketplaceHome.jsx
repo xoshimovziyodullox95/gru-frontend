@@ -26,7 +26,7 @@ import { rankForYou, equipmentFeatures } from '../utils/interests';
 import { getLocations } from '../services/locations';
 import { getServiceProviders } from '../services/serviceProviders';
 import { getPosts } from '../services/videos';
-import { formatPrice } from '../utils/formatPrice';
+import { formatListingPrice } from '../utils/formatPrice';
 import UniversalCard from '../pages/UniversalCard';
 import MarketplaceReels from './MarketplaceReels';
 import HeroBanners from './HeroBanners';
@@ -209,7 +209,7 @@ function formatProduct(item) {
       item.image ||
       item.thumbnail ||
       '/images/zumo-placeholder.svg',
-    price: formatPrice(item.price, item.currency) || 'Narxi yo‘q',
+    price: formatListingPrice(item) || 'Narxi yo‘q',
     link: `/equipment/${id}`,
     isTop: Boolean(item.isTop || item.is_top),
     isVerified: Boolean(item.isVerified || item.is_verified),
@@ -610,6 +610,7 @@ export default function MarketplaceHome() {
                 title={item.title}
                 image={item.image}
                 price={item.price}
+                negotiable={Boolean(item.attributes?.negotiable)}
                 link={item.link}
                 isTop={item.isTop}
                 isVerified={item.isVerified}

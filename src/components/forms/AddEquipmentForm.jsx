@@ -99,7 +99,14 @@ export default function AddEquipmentForm() {
     getListingFields(form.sub).forEach((f) => {
       if (f.required && !extra[f.key]) e[`x_${f.key}`] = T('Tanlang');
     });
-    if (!isFree && !(Number(form.price) > 0)) e.price = T('Narxni kiriting');
+    // "Kelishiladi" belgilansa narx shart emas (e'londa "Narx kelishiladi" chiqadi).
+    // Do'kon rejimida (savatga qo'shiladigan tovar) narx baribir kerak.
+    const priceOptional = form.negotiable && form.saleMode !== 'store';
+    if (!isFree && !priceOptional && !(Number(form.price) > 0)) {
+      e.price = form.saleMode === 'store'
+        ? T('Narxni kiriting')
+        : T('Narxni kiriting yoki "Kelishiladi"ni belgilang');
+    }
     if (!form.region) e.region = T('Viloyatni tanlang');
     if (form.phone.replace(/\D/g, '').length < 9) e.phone = T('Telefon raqamini kiriting');
     setErrors(e);
@@ -145,7 +152,7 @@ export default function AddEquipmentForm() {
       const res = await createEquipment({
         title: form.title.trim(),
         description: form.description.trim(),
-        price: isFree ? 0 : Number(form.price),
+        price: isFree ? 0 : Number(form.price) || 0,
         currency: form.currency,
         condition: isFood ? 'new' : form.condition,
         saleMode: form.saleMode,
@@ -306,7 +313,7 @@ export default function AddEquipmentForm() {
               min="0"
               value={form.price}
               onChange={(e) => set('price', e.target.value)}
-              placeholder="0"
+              placeholder={form.negotiable && form.saleMode !== 'store' ? T('Ixtiyoriy') : '0'}
             />
           </Field>
           <Segmented
@@ -317,7 +324,7 @@ export default function AddEquipmentForm() {
           />
         </div>
         <label className="lf-check">
-          <input type="checkbox" checked={form.negotiable} onChange={(e) => set('negotiable', e.target.checked)} />
+          <input type="checkbox" checked={form.negotiable} onChange={(e) => { set('negotiable', e.target.checked); setErrors((x) => ({ ...x, price: undefined })); }} />
           {T('Kelishiladi')}
         </label>
       </FormSection>

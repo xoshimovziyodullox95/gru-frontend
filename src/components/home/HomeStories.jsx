@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { X, ArrowRight, Plus, Eye, Trash2, Loader2, Send, Heart, MapPin } from 'lucide-react';
 import { getImageUrl } from '../utils/imageUrl';
-import { formatPrice } from '../utils/formatPrice';
+import { formatPrice, formatListingPrice } from '../utils/formatPrice';
 import { T } from '../utils/T';
 import { isNewYearSeason } from '../common/NewYearDecor.jsx';
 import { useAuth } from '../context/AuthContext';
@@ -94,7 +94,7 @@ function buildAutoStories(content) {
   }
 
   const sources = [
-    { id: 'new-items', key: 'equipment', label: T('Yangi tovarlar'), title: (x) => x.title || x.name, text: (x) => formatPrice(x.price, x.currency) || '', link: (id) => `/equipment/${id}`, cta: T('Ko‘rish') },
+    { id: 'new-items', key: 'equipment', label: T('Yangi tovarlar'), title: (x) => x.title || x.name, text: (x) => formatListingPrice(x) || '', link: (id) => `/equipment/${id}`, cta: T('Ko‘rish') },
     { id: 'masters', key: 'services', label: T('Ustalar'), title: (x) => x.name || x.title, text: (x) => x.price_range || '', link: (id) => `/service-provider/${id}`, cta: T('Bog‘lanish') },
     { id: 'places', key: 'locations', label: T('Joylar'), title: (x) => x.title || x.name, text: (x) => formatPrice(x.price, x.currency) || '', link: (id) => `/location/${id}`, cta: T('Ko‘rish') },
   ];

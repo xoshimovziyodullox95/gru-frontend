@@ -240,6 +240,7 @@ export default function SubcategoryPage() {
                         title={eq.title}
                         image={eq.images?.[0] || '/images/zumo-placeholder.svg'}
                         price={eq.price}
+                        negotiable={Boolean(eq.attributes?.negotiable)}
                         currency={eq.currency}
                         link={`/equipment/${eqId}`}
                         saleMode={eq.saleMode}

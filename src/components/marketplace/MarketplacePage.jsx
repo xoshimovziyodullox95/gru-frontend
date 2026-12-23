@@ -9,7 +9,7 @@ import { getLocations } from '../services/locations';
 import { getEquipment } from '../services/equipment';
 import { getServiceProviders } from '../services/serviceProviders';
 import { useProductCategories } from '../utils/productCategories';
-import { formatPrice } from '../utils/formatPrice';
+import { formatListingPrice } from '../utils/formatPrice';
 import { safeGoBack } from '../utils/navigation';
 import useEscapeClose from '../hooks/useEscapeClose';
 import { conditionOptions, getFilterFacets, itemGender } from '../utils/listingSpec';
@@ -109,7 +109,7 @@ export default function MarketplacePage() {
           sellerId: String(item.userId?._id || item.userId || ''),
           title: item.title,
           description: item.description || T('Texnika haqida ma\'lumot'),
-          price: formatPrice(item.price, item.currency) || 'Narxi mavjud emas',
+          price: formatListingPrice(item) || 'Narxi mavjud emas',
           priceValue: priceNumber(item.price),
           image: item.images?.[0] || '/images/zumo-placeholder.svg',
           link: `/equipment/${item._id}`,
@@ -507,6 +507,7 @@ const services = asArray(servRes).map(item => ({
                     title={item.title}
                     image={item.image}
                     price={item.price}
+                    negotiable={Boolean(item.attributes?.negotiable)}
                     link={item.link}
                     isTop={item.isTop}
                     isVerified={item.isVerified}
@@ -541,6 +542,7 @@ const services = asArray(servRes).map(item => ({
                   title={item.title}
                   image={item.image}
                   price={item.price}
+                  negotiable={Boolean(item.attributes?.negotiable)}
                   link={item.link}
                   isTop={item.isTop}
                   isVerified={item.isVerified}

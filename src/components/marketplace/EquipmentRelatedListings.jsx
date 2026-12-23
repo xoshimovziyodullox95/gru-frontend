@@ -64,6 +64,7 @@ function RelatedRow({ group, items }) {
                 title={item.title || item.name || T('Nomsiz e’lon')}
                 image={getImageUrl(item.images?.[0] || item.image || '/images/zumo-placeholder.svg')}
                 price={item.price ?? item.price_range ?? item.price_per_month}
+                negotiable={Boolean(item.attributes?.negotiable)}
                 currency={item.currency}
                 link={group.key === 'equipment' ? `/equipment/${item._id}` : `/location/${item._id}`}
                 maxQuantity={item.stockQuantity}

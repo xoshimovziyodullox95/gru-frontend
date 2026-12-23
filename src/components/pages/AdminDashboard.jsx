@@ -12,7 +12,7 @@ import {
   getAdminRequests, getAuditLogs,
 } from '../services/admin';
 import { getImageUrl } from '../utils/imageUrl';
-import { formatPrice } from '../utils/formatPrice';
+import { formatListingPrice } from '../utils/formatPrice';
 import { serviceLabel } from '../utils/i18nHelpers';
 import { T } from '../utils/T';
 import '../../styles/adminDashboard.css';
@@ -188,7 +188,7 @@ export default function AdminDashboard() {
   };
 
   const listingMeta = (item) => {
-    if (listingType === 'equipment') return formatPrice(item.price, item.currency);
+    if (listingType === 'equipment') return formatListingPrice(item);
     if (listingType === 'provider') return serviceLabel(item.service_category);
     if (listingType === 'location') return item.address;
     return item.description;

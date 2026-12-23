@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Clock } from 'lucide-react';
-import { formatPrice } from '../utils/formatPrice';
+import { formatListingPrice } from '../utils/formatPrice';
 import { T } from '../utils/T';
 
 /*
@@ -71,7 +71,7 @@ export default function DealOfDay({ equipment }) {
         </span>
         <span className="deal-day__info">
           <span className="deal-day__title">{item.title || item.name}</span>
-          <span className="deal-day__price">{formatPrice(item.price, item.currency)}</span>
+          <span className="deal-day__price">{formatListingPrice(item)}</span>
           <span className="deal-day__cta">
             {T('Ko‘rish')} <ArrowRight size={15} strokeWidth={2.6} />
           </span>
