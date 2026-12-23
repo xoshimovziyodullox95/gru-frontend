@@ -17,6 +17,7 @@ import { registerPush } from '../services/push';
 import {
   getServiceRequestById,
   acceptServiceRequestOffer,
+  getProviderServiceRequests,
 } from '../services/serviceRequests';
 
 import IncomingRequestModal from '../provider/IncomingRequestModal';
@@ -87,6 +88,10 @@ export default function NotificationListener() {
         }
         /* Provider → Request modal */
         else if (data.viewer === 'provider') {
+          try {
+            const seen = JSON.parse(localStorage.getItem('zumo_seen_requests') || '[]');
+            localStorage.setItem('zumo_seen_requests', JSON.stringify([String(data._id), ...seen].slice(0, 50)));
+          } catch { /* localStorage yo'q */ }
           setIncomingRequest({
             _id: data._id,
             category: data.category,
@@ -109,6 +114,65 @@ export default function NotificationListener() {
       cancelled = true;
     };
   }, [user, location.search, navigate]);
+
+  /* ============================================================
+     Ilova ochilganda / qayta ochilganda — javob berilmagan yangi zakaz
+     Ilova yopiq paytida kelgan zakaz socket orqali kelmaydi, shuning uchun
+     usta ilovani ochganda (bildirishnomani bosmasa ham) o'sha oyna chiqadi.
+     ============================================================ */
+
+  const requestModalOpenRef = useRef(false);
+  useEffect(() => {
+    requestModalOpenRef.current = isRequestModalOpen;
+  }, [isRequestModalOpen]);
+
+  useEffect(() => {
+    if (!user) return undefined;
+    const SEEN_KEY = 'zumo_seen_requests';
+    const readSeen = () => {
+      try { return JSON.parse(localStorage.getItem(SEEN_KEY) || '[]'); } catch { return []; }
+    };
+    let busy = false;
+    let lastCheck = 0;
+
+    const check = async () => {
+      if (busy || document.visibilityState !== 'visible') return;
+      if (Date.now() - lastCheck < 15000) return;
+      if (requestModalOpenRef.current || new URLSearchParams(window.location.search).get('open_request')) return;
+      if (window.location.pathname.startsWith('/provider-requests')) return; // ro'yxat shundoq ko'rinib turibdi
+      busy = true;
+      lastCheck = Date.now();
+      try {
+        const res = await getProviderServiceRequests({ status: 'open' });
+        const list = Array.isArray(res.data) ? res.data : res.data?.requests || [];
+        const seen = readSeen();
+        const fresh = list.find((r) => r && !r.myOffer && !seen.includes(String(r._id))
+          && Date.now() - new Date(r.createdAt).getTime() < 12 * 3600 * 1000);
+        if (!fresh || requestModalOpenRef.current) return;
+        localStorage.setItem(SEEN_KEY, JSON.stringify([String(fresh._id), ...seen].slice(0, 50)));
+        setIncomingRequest({
+          _id: fresh._id,
+          category: fresh.category,
+          description: fresh.description,
+          location: fresh.location,
+          client: fresh.client || null,
+          createdAt: fresh.createdAt,
+        });
+        setIsRequestModalOpen(true);
+      } catch {
+        // usta emas yoki internet yo'q — jim o'tamiz
+      } finally {
+        busy = false;
+      }
+    };
+
+    const first = setTimeout(check, 1500);
+    document.addEventListener('visibilitychange', check);
+    return () => {
+      clearTimeout(first);
+      document.removeEventListener('visibilitychange', check);
+    };
+  }, [user]);
 
   /* ============================================================
      Service Worker'dan message
@@ -243,6 +307,10 @@ export default function NotificationListener() {
           /* 🔧 Service request — Provider modal */
           if (notif.type === 'service_request') {
             speakNewOrder(notif.orderInfo?.title);
+            try {
+              const seen = JSON.parse(localStorage.getItem('zumo_seen_requests') || '[]');
+              localStorage.setItem('zumo_seen_requests', JSON.stringify([String(notif.itemId), ...seen].slice(0, 50)));
+            } catch { /* localStorage yo'q */ }
             setIncomingRequest({
               _id: notif.itemId,
               category: notif.orderInfo?.title || 'Xizmat',
