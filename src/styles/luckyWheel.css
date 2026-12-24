@@ -163,7 +163,6 @@
 .lw-sheet__head { position: relative; display: flex; align-items: center; min-height: 34px; margin-bottom: 8px; }
 .lw-sheet__head h3 { margin: 0; font-size: 1.1rem; font-weight: 900; }
 .lw-sheet__head .lw-modal__x { top: 0; right: 0; }
-.lw-sheet ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; color: #475569; font-size: 0.88rem; line-height: 1.5; }
 
 .lw-toast {
   position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 1300;
@@ -174,7 +173,6 @@
 @keyframes lwPop { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @keyframes lwUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 
-.lw-sound { position: absolute; z-index: 3; right: 16px; top: calc(66px + env(safe-area-inset-top)); }
 .lw-card__body strong, .lw-yandex__inner strong { overflow-wrap: anywhere; }
 .lw-modal { overflow-y: auto; }
 

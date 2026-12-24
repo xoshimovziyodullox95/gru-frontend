@@ -1,7 +1,7 @@
 // Omadli g'ildirak — kuniga 1 marta. Natijani server hisoblaydi, bu yerda faqat animatsiya va ko'rinish.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, Info, Copy, ExternalLink, X, ChevronDown, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, Copy, ExternalLink, X, ChevronDown, Volume2, VolumeX } from 'lucide-react';
 import api from '../services/api';
 import { safeGoBack } from '../utils/navigation.js';
 import { followWheel, isWheelMuted, playResult, playTick, setWheelMuted, unlockWheelSound } from '../utils/wheelSound.js';
@@ -146,7 +146,6 @@ export default function LuckyWheelPage() {
   const [spinning, setSpinning] = useState(false);
   const [rotation, setRotation] = useState(0);
   const [result, setResult] = useState(null);
-  const [showRules, setShowRules] = useState(false);
   const [toast, setToast] = useState('');
   const [params] = useSearchParams();
   const [showCoins, setShowCoins] = useState(params.get('coins') === '1');
@@ -238,7 +237,9 @@ export default function LuckyWheelPage() {
         <header className="lw-head">
           <button type="button" className="lw-round" onClick={() => safeGoBack(navigate)} aria-label="Orqaga"><ArrowLeft size={20} /></button>
           <h1>Omadli g‘ildirak</h1>
-          <button type="button" className="lw-round" onClick={() => setShowRules(true)} aria-label="Qoidalar"><Info size={19} /></button>
+          <button type="button" className="lw-round" onClick={toggleSound} aria-pressed={!muted} aria-label={muted ? 'Ovozni yoqish' : 'Ovozni o‘chirish'}>
+            {muted ? <VolumeX size={19} /> : <Volume2 size={19} />}
+          </button>
         </header>
 
         <button type="button" className="lw-coins" onClick={() => setShowCoins(true)} aria-label="Mening coinlarim">
@@ -246,9 +247,6 @@ export default function LuckyWheelPage() {
           <strong>{data?.coins ?? '—'}</strong>
           <span>coin</span>
           <ChevronDown size={16} />
-        </button>
-        <button type="button" className="lw-round lw-sound" onClick={toggleSound} aria-pressed={!muted} aria-label={muted ? 'Ovozni yoqish' : 'Ovozni o‘chirish'}>
-          {muted ? <VolumeX size={19} /> : <Volume2 size={19} />}
         </button>
 
         <div className="lw-stage">
@@ -324,18 +322,6 @@ export default function LuckyWheelPage() {
             <h3>{result.wonPrize ? 'Tabriklaymiz!' : result.part ? `${result.part}-qism sizda!` : result.coins ? `+${result.coins} coin` : result.segment === 'yandex' ? 'Yandex Plus sovg‘a!' : 'Sovrin!'}</h3>
             <p>{result.message}</p>
             <button type="button" className="lw-modal__ok" onClick={() => setResult(null)}>Zo‘r!</button>
-          </div>
-        </div>
-      )}
-
-      {showRules && data?.rules && (
-        <div className="lw-modal lw-modal--sheet" role="dialog" aria-modal="true" onClick={() => setShowRules(false)}>
-          <div className="lw-sheet" onClick={(e) => e.stopPropagation()}>
-            <div className="lw-sheet__head">
-              <h3>Aksiya qoidalari</h3>
-              <button type="button" className="lw-modal__x" onClick={() => setShowRules(false)} aria-label="Yopish"><X size={18} /></button>
-            </div>
-            <ol>{data.rules.map((r) => <li key={r}>{r}</li>)}</ol>
           </div>
         </div>
       )}
