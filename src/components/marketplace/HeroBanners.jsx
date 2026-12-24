@@ -29,12 +29,12 @@ export default function HeroBanners() {
       },
       {
         id: 'wheel',
-        image: '/images/banners/wheel.webp',
-        from: '#7c3aed',
-        to: '#e11d48',
+        image: '/images/banners/wheel-prizes.webp',
+        from: '#000f4a',
+        to: '#0b5cff',
         badge: t('hero.wheel.badge', 'Har kuni bepul'),
         title: t('hero.wheel.title', 'Omadli g‘ildirak'),
-        subtitle: t('hero.wheel.subtitle', 'Coinlar, iPhone 18 Pro Max va AirPods qismlarini yig‘ing'),
+        subtitle: t('hero.wheel.subtitle', 'Aylantiring, iPhone va AirPods qismlarini yig‘ing'),
         cta: t('hero.wheel.cta', 'Aylantirish'),
         path: '/wheel',
       },
@@ -136,7 +136,7 @@ export default function HeroBanners() {
             }}
           >
             <img
-              className="hero-banner__img"
+              className={`hero-banner__img hero-banner__img--${s.id}`}
               src={s.image}
               alt=""
               loading={i === 0 ? 'eager' : 'lazy'}

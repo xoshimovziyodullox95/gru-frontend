@@ -227,3 +227,20 @@
   .hero-banner__badge { font-size: 9px; padding: 2px 8px; }
   .hero-banner__cta { font-size: 12px; padding: 7px 12px; }
 }
+
+/* ---------- G'ildirak slaydi: sovrinlar kesilmasin, yozuv ustiga tushmasin ---------- */
+@media (min-width: 900px) {
+  .hero-banner__img--wheel {
+    object-fit: contain;
+    left: auto;
+    width: auto;
+    right: 0;
+    transform: none !important;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 45%);
+    mask-image: linear-gradient(90deg, transparent, #000 45%);
+  }
+}
+@media (max-width: 599px) {
+  .hero-banner__img--wheel { object-position: 100% center; }
+  .hero-banner__img--wheel ~ .hero-banner__text { width: 47%; }
+}

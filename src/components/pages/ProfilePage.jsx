@@ -25,6 +25,7 @@ Gift } from 'lucide-react';
 import AvatarCropper from '../profile/AvatarCropper';
 
 import { useAuth } from '../context/AuthContext';
+import CoinBalanceCard from '../common/CoinBalanceCard';
 import BusinessSummaryWidget from '../business/BusinessSummaryWidget';
 import SupplierStatsWidget from '../business/SupplierStatsWidget';
 import MarketplaceReels from '../marketplace/MarketplaceReels';
@@ -967,6 +968,7 @@ export default function ProfilePage() {
             <Link to="/wheel" className="pf-biz-cta__btn">{T('Ochish')}</Link>
           </section>
         )}
+        {isOwnProfile && <CoinBalanceCard />}
 
         {/* Oddiy foydalanuvchi o'zi biznes akkauntga o'tadi (Instagram/OLX kabi): do'kon mahsuloti, savat orqali buyurtma, statistika */}
         {isOwnProfile && !isBusiness && !isCompany && !isAdminRole && (

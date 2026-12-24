@@ -4,6 +4,7 @@ import api from '../services/api';
 import '../../styles/updatePrompt.css';
 
 // Do'kondagi yangi versiya haqida eslatadi (faqat telefon ilovasida).
+// Android: Google Play'ning rasmiy oynasi (orqa fonda yuklaydi). Play'dan o'rnatilmagan bo'lsa va iOS'da — o'z oynamiz.
 const SNOOZE_KEY = 'zumo_update_snooze';
 const SNOOZE_MS = 24 * 60 * 60 * 1000;
 
@@ -17,8 +18,41 @@ const cmpVersion = (a, b) => {
   return 0;
 };
 
+const PLAY_SNOOZE_KEY = 'zumo_play_update_snooze';
+const UPDATE_AVAILABLE = 2;
+const DOWNLOADED = 11;
+const RESULT_CANCELED = 1;
+
+// true — Play o'zi hal qildi (o'z oynamiz kerak emas); false — Play javob bermadi
+async function tryPlayUpdate(onDownloaded) {
+  try {
+    const { AppUpdate } = await import('@capawesome/capacitor-app-update');
+    const info = await AppUpdate.getAppUpdateInfo();
+    if (info.installStatus === DOWNLOADED) {
+      onDownloaded();
+      return true;
+    }
+    if (info.updateAvailability !== UPDATE_AVAILABLE) return info.updateAvailability !== 0;
+    if (!info.flexibleUpdateAllowed) return false;
+    const code = String(info.availableVersionCode || '');
+    const snooze = JSON.parse(localStorage.getItem(PLAY_SNOOZE_KEY) || 'null');
+    if (snooze?.v === code && Date.now() - snooze.at < SNOOZE_MS) return true;
+    await AppUpdate.addListener('onFlexibleUpdateStateChange', (s) => {
+      if (s.installStatus === DOWNLOADED) onDownloaded();
+    });
+    const res = await AppUpdate.startFlexibleUpdate();
+    if (res.code === RESULT_CANCELED) {
+      localStorage.setItem(PLAY_SNOOZE_KEY, JSON.stringify({ v: code, at: Date.now() }));
+    }
+    return res.code <= RESULT_CANCELED;
+  } catch {
+    return false;
+  }
+}
+
 export default function UpdatePrompt() {
   const [update, setUpdate] = useState(null);
+  const [ready, setReady] = useState(false); // Play yuklab bo'ldi — qayta ishga tushirish kerak
 
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return undefined;
@@ -26,6 +60,7 @@ export default function UpdatePrompt() {
     (async () => {
       try {
         const platform = Capacitor.getPlatform();
+        if (platform === 'android' && (await tryPlayUpdate(() => !cancelled && setReady(true)))) return;
         const { App } = await import('@capacitor/app');
         const info = await App.getInfo();
         const { data } = await api.get('/app-version');
@@ -52,6 +87,19 @@ export default function UpdatePrompt() {
     })();
     return () => { cancelled = true; };
   }, []);
+
+  if (ready) {
+    const install = async () => {
+      const { AppUpdate } = await import('@capawesome/capacitor-app-update');
+      await AppUpdate.completeFlexibleUpdate().catch(() => setReady(false));
+    };
+    return (
+      <div className="update-ready" role="status">
+        <span>Yangi versiya yuklandi</span>
+        <button type="button" onClick={install}>O‘rnatish</button>
+      </div>
+    );
+  }
 
   if (!update) return null;
 

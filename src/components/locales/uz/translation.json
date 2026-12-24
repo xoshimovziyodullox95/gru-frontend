@@ -2547,6 +2547,12 @@
       "subtitle": "Yaqinlaringizni xursand qiling",
       "cta": "Tanlash"
     },
+    "wheel": {
+      "badge": "Har kuni bepul",
+      "title": "Omadli g‘ildirak",
+      "subtitle": "Aylantiring, iPhone va AirPods qismlarini yig‘ing",
+      "cta": "Aylantirish"
+    },
     "seller": {
       "badge": "Sotuvchilar uchun",
       "title": "Tovaringiz bormi?",

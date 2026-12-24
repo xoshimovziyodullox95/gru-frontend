@@ -1,6 +1,6 @@
 // Omadli g'ildirak — kuniga 1 marta. Natijani server hisoblaydi, bu yerda faqat animatsiya va ko'rinish.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Info, Copy, ExternalLink, X, ChevronDown, Volume2, VolumeX } from 'lucide-react';
 import api from '../services/api';
 import { safeGoBack } from '../utils/navigation.js';
@@ -8,8 +8,9 @@ import { followWheel, isWheelMuted, playResult, playTick, setWheelMuted, unlockW
 import '../../styles/luckyWheel.css';
 
 const SPIN_MS = 5200;
-const PRIZE_IMG = { iphone: '/images/wheel/iphone.webp', airpods: '/images/wheel/airpods.webp' };
-const PRIZE_IMG_SM = { iphone: '/images/wheel/iphone-sm.webp', airpods: '/images/wheel/airpods-sm.webp' };
+const PRIZE_KEYS = ['iphone', 'airpods', 'cap', 'tshirt', 'thermos'];
+const PRIZE_IMG = Object.fromEntries(PRIZE_KEYS.map((k) => [k, `/images/wheel/${k}.webp`]));
+const PRIZE_IMG_SM = Object.fromEntries(PRIZE_KEYS.map((k) => [k, `/images/wheel/${k}-sm.webp`]));
 // Bo'laklar navbatma-navbat: to'q ko'k / oq — bosh sahifa uslubida
 const FILL = ['#0b3fb3', '#ffffff', '#1e6bff', '#eef4ff'];
 const INK = ['#ffffff', '#0b3fb3', '#ffffff', '#0b3fb3'];
@@ -42,17 +43,11 @@ function Wheel({ segs, rotation, spinning, svgRef }) {
     <svg
       ref={svgRef}
       className="lw-wheel"
-      viewBox="-100 -100 200 200"
+      viewBox="-92 -92 184 184"
       style={{ transform: `rotate(${rotation}deg)`, transition: spinning ? `transform ${SPIN_MS}ms cubic-bezier(.12,.72,.08,1)` : 'none' }}
       role="img"
       aria-label="Omadli g‘ildirak"
     >
-      <defs>
-        <radialGradient id="lwHub" cx="50%" cy="40%" r="60%">
-          <stop offset="0%" stopColor="#3d8bff" />
-          <stop offset="100%" stopColor="#0b3fb3" />
-        </radialGradient>
-      </defs>
       {segs.map((seg, i) => {
         const a0 = ((i * slice - 90) * Math.PI) / 180;
         const a1 = (((i + 1) * slice - 90) * Math.PI) / 180;
@@ -63,29 +58,21 @@ function Wheel({ segs, rotation, spinning, svgRef }) {
           <g key={seg.key}>
             <path d={`M0 0 L${R * Math.cos(a0)} ${R * Math.sin(a0)} A${R} ${R} 0 0 1 ${R * Math.cos(a1)} ${R * Math.sin(a1)} Z`} fill={fill} />
             <g transform={`rotate(${mid}) translate(58 0) rotate(90)`}>
-              {seg.type === 'part' ? (
-                <image href={PRIZE_IMG_SM[seg.prize]} x="-14" y="-10" width="28" height="28" preserveAspectRatio="xMidYMid meet" />
+              {seg.type === 'part' || seg.type === 'gift' ? (
+                <image href={PRIZE_IMG_SM[seg.prize]} x="-12" y="-9" width="24" height="24" preserveAspectRatio="xMidYMid meet" />
               ) : seg.type === 'yandex' ? (
-                <image href="/images/wheel/yandex-plus-sm.webp" x="-11" y="-8" width="22" height="22" />
+                <image href="/images/wheel/yandex-plus-sm.webp" x="-10" y="-7" width="20" height="20" />
               ) : (
                 <g transform="translate(0 3)">
                   <circle r="10" fill="#ffc53d" stroke="#e09b00" strokeWidth="1.5" />
                   <text y="4" textAnchor="middle" fontSize="10" fontWeight="900" fill="#8a5a00">Z</text>
                 </g>
               )}
-              <text y="-17" textAnchor="middle" fontSize="7.6" fontWeight="800" fill={ink}>{seg.label}</text>
+              <text y="-17" textAnchor="middle" fontSize="6.6" fontWeight="800" fill={ink}>{seg.label}</text>
             </g>
           </g>
         );
       })}
-      {/* Oltin hoshiya va chiroqlar */}
-      <circle r={R + 3} fill="none" stroke="#f5b300" strokeWidth="7" />
-      {Array.from({ length: 24 }, (_, i) => {
-        const a = (i * 15 * Math.PI) / 180;
-        return <circle key={i} cx={(R + 3) * Math.cos(a)} cy={(R + 3) * Math.sin(a)} r="1.9" className={i % 2 ? 'lw-bulb' : 'lw-bulb lw-bulb--alt'} />;
-      })}
-      <circle r="19" fill="url(#lwHub)" stroke="#fff" strokeWidth="3" />
-      <text y="6" textAnchor="middle" fontSize="17" fontWeight="900" fill="#fff" fontStyle="italic">Z</text>
     </svg>
   );
 }
@@ -112,6 +99,46 @@ function PrizeCard({ prizeKey, prize, owned }) {
   );
 }
 
+const fmtDate = (d) => {
+  const x = new Date(d);
+  const p = (v) => String(v).padStart(2, '0');
+  return `${p(x.getDate())}.${p(x.getMonth() + 1)}.${x.getFullYear()} ${p(x.getHours())}:${p(x.getMinutes())}`;
+};
+
+// Coin hamyoni: balans va qaysi kuni qancha tushgani
+function CoinsSheet({ coins, onClose }) {
+  const [items, setItems] = useState(null);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    let alive = true;
+    api.get('/wheel/history')
+      .then((r) => alive && setItems(r.data.items || []))
+      .catch(() => alive && setFailed(true));
+    return () => { alive = false; };
+  }, []);
+  return (
+    <div className="lw-modal lw-modal--sheet" role="dialog" aria-modal="true" onClick={onClose}>
+      <div className="lw-sheet" onClick={(e) => e.stopPropagation()}>
+        <div className="lw-sheet__head">
+          <h3>Mening coinlarim</h3>
+          <button type="button" className="lw-modal__x" onClick={onClose} aria-label="Yopish"><X size={18} /></button>
+        </div>
+        <div className="lw-wallet"><CoinIcon size={44} /><div><strong>{coins}</strong><span>coin yig‘ildi</span></div></div>
+        <p className="lw-wallet__note">Coinlar akkauntingizda saqlanadi: telefonni almashtirsangiz ham yo‘qolmaydi.</p>
+        <h4 className="lw-wallet__title">Tarix</h4>
+        {failed && <p className="lw-error">Tarixni yuklab bo‘lmadi</p>}
+        {!failed && !items && <p className="lw-wallet__note">Yuklanmoqda…</p>}
+        {items?.length === 0 && <p className="lw-wallet__note">Hali coin yo‘q. G‘ildirakni aylantiring!</p>}
+        {items?.length > 0 && (
+          <ul className="lw-history">
+            {items.map((i) => <li key={i.id}><span>{fmtDate(i.at)}</span><strong>+{i.coins}</strong></li>)}
+          </ul>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export default function LuckyWheelPage() {
   const navigate = useNavigate();
   const [data, setData] = useState(null);
@@ -121,6 +148,8 @@ export default function LuckyWheelPage() {
   const [result, setResult] = useState(null);
   const [showRules, setShowRules] = useState(false);
   const [toast, setToast] = useState('');
+  const [params] = useSearchParams();
+  const [showCoins, setShowCoins] = useState(params.get('coins') === '1');
   const [muted, setMuted] = useState(isWheelMuted);
   const wheelRef = useRef(null);
   const stopTicks = useRef(null);
@@ -212,18 +241,20 @@ export default function LuckyWheelPage() {
           <button type="button" className="lw-round" onClick={() => setShowRules(true)} aria-label="Qoidalar"><Info size={19} /></button>
         </header>
 
-        <div className="lw-coins">
+        <button type="button" className="lw-coins" onClick={() => setShowCoins(true)} aria-label="Mening coinlarim">
           <CoinIcon size={22} />
           <strong>{data?.coins ?? '—'}</strong>
           <span>coin</span>
-        </div>
+          <ChevronDown size={16} />
+        </button>
         <button type="button" className="lw-round lw-sound" onClick={toggleSound} aria-pressed={!muted} aria-label={muted ? 'Ovozni yoqish' : 'Ovozni o‘chirish'}>
           {muted ? <VolumeX size={19} /> : <Volume2 size={19} />}
         </button>
 
         <div className="lw-stage">
-          <div className="lw-pointer" aria-hidden="true" />
           <Wheel svgRef={wheelRef} segs={segs} rotation={rotation} spinning={spinning} />
+          <img className="lw-frame" src="/images/wheel/frame.webp" alt="" aria-hidden="true" />
+          <div className="lw-hub" aria-hidden="true"><img src="/images/wheel/zumo-z.webp" alt="" /></div>
         </div>
 
         <button type="button" className="lw-spin" onClick={spin} disabled={!data?.canSpin || spinning}>
@@ -241,6 +272,21 @@ export default function LuckyWheelPage() {
             <div className="lw-cards">
               <PrizeCard prizeKey="iphone" prize={data.prizes.iphone} owned={data.parts.iphone} />
               <PrizeCard prizeKey="airpods" prize={data.prizes.airpods} owned={data.parts.airpods} />
+            </div>
+          </section>
+        )}
+
+        {data?.gifts && (
+          <section>
+            <h2 className="lw-title">ZUMO sovg‘alari</h2>
+            <div className="lw-gifts">
+              {data.gifts.map((g) => (
+                <article key={g.key} className="lw-gift">
+                  <div className="lw-gift__img"><img src={PRIZE_IMG[g.key]} alt="" loading="lazy" /></div>
+                  <strong>{g.title}</strong>
+                  {g.claimed && <small>Yutib olindi 🎉</small>}
+                </article>
+              ))}
             </div>
           </section>
         )}
@@ -297,6 +343,8 @@ export default function LuckyWheelPage() {
           </div>
         </div>
       )}
+
+      {showCoins && data && <CoinsSheet coins={data.coins} onClose={() => setShowCoins(false)} />}
 
       {toast && <div className="lw-toast">{toast}</div>}
     </div>
