@@ -312,10 +312,6 @@ export default function LuckyWheelPage() {
             </div>
           </section>
         )}
-
-        <button type="button" className="lw-rules-btn" onClick={() => setShowRules(true)}>
-          Aksiya qoidalari <ChevronDown size={16} />
-        </button>
       </main>
 
       {result && (

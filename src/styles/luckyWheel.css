@@ -130,10 +130,6 @@
   background: linear-gradient(90deg, #ff5a4e 0%, #e84ba0 40%, #7c4dff 75%, #4a6bff 100%);
 }
 
-.lw-rules-btn {
-  align-self: center; display: inline-flex; align-items: center; gap: 6px; padding: 10px 16px;
-  border: 0; background: transparent; color: #0b3fb3; font-weight: 800; font-size: 0.9rem;
-}
 
 /* ---------- Oynalar ---------- */
 .lw-modal {
