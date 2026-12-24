@@ -64,10 +64,7 @@ function Wheel({ segs, rotation, spinning }) {
               {seg.type === 'part' ? (
                 <image href={PRIZE_IMG_SM[seg.prize]} x="-15" y="-24" width="30" height="30" preserveAspectRatio="xMidYMid meet" />
               ) : seg.type === 'yandex' ? (
-                <g transform="translate(0 -10)">
-                  <circle r="11" fill="#ffcc00" />
-                  <text y="4.5" textAnchor="middle" fontSize="12" fontWeight="900" fill="#1f1600">Я+</text>
-                </g>
+                <image href="/images/wheel/yandex-plus-sm.webp" x="-12" y="-22" width="24" height="24" />
               ) : (
                 <g transform="translate(0 -10)">
                   <circle r="10" fill="#ffc53d" stroke="#e09b00" strokeWidth="1.5" />
@@ -174,8 +171,8 @@ export default function LuckyWheelPage() {
 
   const copyYandex = async () => {
     try {
-      await navigator.clipboard.writeText(data.yandex.url);
-      setToast('Havola nusxalandi');
+      await navigator.clipboard.writeText(data.yandex.code || data.yandex.url);
+      setToast(data.yandex.code ? 'Promokod nusxalandi' : 'Havola nusxalandi');
       setTimeout(() => setToast(''), 1800);
     } catch { /* yo'q */ }
   };
@@ -224,14 +221,22 @@ export default function LuckyWheelPage() {
 
         {data?.yandex && (
           <section className="lw-yandex">
-            <div className="lw-yandex__badge">Я+</div>
-            <div className="lw-yandex__text">
-              <strong>Yandex Plus — bepul muddat</strong>
-              <small>Faqat Yandex’ning yangi foydalanuvchilari uchun</small>
+            <div className="lw-yandex__banner">
+              <img src="/images/wheel/yandex-plus-banner.webp" alt="Yandex Plus" />
+              <span className="lw-yandex__ad">Reklama</span>
             </div>
-            <div className="lw-yandex__actions">
-              <a href={data.yandex.url} target="_blank" rel="noopener noreferrer" aria-label="Ochish"><ExternalLink size={17} /></a>
-              <button type="button" onClick={copyYandex} aria-label="Nusxalash"><Copy size={17} /></button>
+            <div className="lw-yandex__inner">
+              <strong>Sizning sovg‘angiz — Yandex Plus</strong>
+              <small>Yandex Plus’ning yangi foydalanuvchilari uchun bepul muddat</small>
+              {data.yandex.code && (
+                <button type="button" className="lw-yandex__code" onClick={copyYandex}>
+                  <span>{data.yandex.code}</span>
+                  <Copy size={16} />
+                </button>
+              )}
+              <a className="lw-yandex__go" href={data.yandex.url} target="_blank" rel="noopener noreferrer">
+                Sovg‘ani olish <ExternalLink size={16} />
+              </a>
             </div>
           </section>
         )}
@@ -246,9 +251,9 @@ export default function LuckyWheelPage() {
           <div className={`lw-modal__card ${result.wonPrize ? 'is-win' : ''}`} onClick={(e) => e.stopPropagation()}>
             <button type="button" className="lw-modal__x" onClick={() => setResult(null)} aria-label="Yopish"><X size={18} /></button>
             <div className="lw-modal__art">
-              {resultImg ? <img src={resultImg} alt="" /> : result.segment === 'yandex' ? <div className="lw-yandex__badge lw-yandex__badge--big">Я+</div> : <CoinIcon size={84} />}
+              {resultImg ? <img src={resultImg} alt="" /> : result.segment === 'yandex' ? <img src="/images/wheel/yandex-plus.webp" alt="Yandex Plus" /> : <CoinIcon size={84} />}
             </div>
-            <h3>{result.wonPrize ? 'Tabriklaymiz!' : result.part ? `${result.part}-qism sizda!` : result.coins ? `+${result.coins} coin` : 'Sovrin!'}</h3>
+            <h3>{result.wonPrize ? 'Tabriklaymiz!' : result.part ? `${result.part}-qism sizda!` : result.coins ? `+${result.coins} coin` : result.segment === 'yandex' ? 'Yandex Plus sovg‘a!' : 'Sovrin!'}</h3>
             <p>{result.message}</p>
             <button type="button" className="lw-modal__ok" onClick={() => setResult(null)}>Zo‘r!</button>
           </div>
