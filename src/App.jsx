@@ -390,7 +390,7 @@ function MainRoutes() {
         path="/provider-requests"
         element={mktPriv(<ProviderRequestsPage />)}
       />
-      <Route path="/wheel" element={mktPriv(<LuckyWheelPage />)} />
+      <Route path="/wheel" element={full(<LuckyWheelPage />)} />
       <Route
         path="/provider-requests/:id"
         element={full(<RequestDetailPage />)}

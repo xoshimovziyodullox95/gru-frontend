@@ -1,20 +1,17 @@
-// Omadli g'ildirak — kuniga 1 marta. Natijani server hisoblaydi, bu yerda faqat animatsiya.
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+// Omadli g'ildirak — kuniga 1 marta. Natijani server hisoblaydi, bu yerda faqat animatsiya va ko'rinish.
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Coins, Gift, Info, Music2, Smartphone, Headphones, Copy, ExternalLink } from 'lucide-react';
+import { ArrowLeft, Info, Copy, ExternalLink, X, ChevronDown } from 'lucide-react';
 import api from '../services/api';
-import { safeGoBack } from '../utils/navigation';
+import { safeGoBack } from '../utils/navigation.js';
 import '../../styles/luckyWheel.css';
 
-const COLORS = ['#0b5cff', '#ff8a00', '#12a150', '#7c3aed', '#e11d48', '#0891b2', '#f59e0b', '#1e293b'];
-const SPIN_MS = 4800;
-
-function segIcon(seg) {
-  if (seg.type === 'part' && seg.prize === 'iphone') return '📱';
-  if (seg.type === 'part' && seg.prize === 'airpods') return '🎧';
-  if (seg.type === 'yandex') return '🎵';
-  return '🪙';
-}
+const SPIN_MS = 5200;
+const PRIZE_IMG = { iphone: '/images/wheel/iphone.webp', airpods: '/images/wheel/airpods.webp' };
+const PRIZE_IMG_SM = { iphone: '/images/wheel/iphone-sm.webp', airpods: '/images/wheel/airpods-sm.webp' };
+// Bo'laklar navbatma-navbat: to'q ko'k / oq — bosh sahifa uslubida
+const FILL = ['#0b3fb3', '#ffffff', '#1e6bff', '#eef4ff'];
+const INK = ['#ffffff', '#0b3fb3', '#ffffff', '#0b3fb3'];
 
 function Countdown({ to }) {
   const [now, setNow] = useState(() => Date.now());
@@ -23,28 +20,96 @@ function Countdown({ to }) {
     return () => clearInterval(id);
   }, []);
   const left = Math.max(0, to - now);
-  const h = String(Math.floor(left / 3600000)).padStart(2, '0');
-  const m = String(Math.floor((left % 3600000) / 60000)).padStart(2, '0');
-  const s = String(Math.floor((left % 60000) / 1000)).padStart(2, '0');
-  return <span>{h}:{m}:{s}</span>;
+  const pad = (v) => String(v).padStart(2, '0');
+  return <span>{pad(Math.floor(left / 3600000))}:{pad(Math.floor((left % 3600000) / 60000))}:{pad(Math.floor((left % 60000) / 1000))}</span>;
 }
 
-function PartsRow({ icon, title, total, owned, finalLabel, claimed }) {
+function CoinIcon({ size = 18 }) {
   return (
-    <div className="lw-prize">
-      <div className="lw-prize__head">
-        <span className="lw-prize__icon">{icon}</span>
-        <div>
-          <strong>{title}</strong>
-          <small>{claimed ? 'Yutib olingan' : `Oxirgi qism: ${finalLabel}`}</small>
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="11" fill="#ffc53d" stroke="#e09b00" strokeWidth="2" />
+      <text x="12" y="16.5" textAnchor="middle" fontSize="12" fontWeight="900" fill="#8a5a00">Z</text>
+    </svg>
+  );
+}
+
+function Wheel({ segs, rotation, spinning }) {
+  const n = segs.length || 8;
+  const slice = 360 / n;
+  const R = 92;
+  return (
+    <svg
+      className="lw-wheel"
+      viewBox="-100 -100 200 200"
+      style={{ transform: `rotate(${rotation}deg)`, transition: spinning ? `transform ${SPIN_MS}ms cubic-bezier(.12,.72,.08,1)` : 'none' }}
+      role="img"
+      aria-label="Omadli g‘ildirak"
+    >
+      <defs>
+        <radialGradient id="lwHub" cx="50%" cy="40%" r="60%">
+          <stop offset="0%" stopColor="#3d8bff" />
+          <stop offset="100%" stopColor="#0b3fb3" />
+        </radialGradient>
+      </defs>
+      {segs.map((seg, i) => {
+        const a0 = ((i * slice - 90) * Math.PI) / 180;
+        const a1 = (((i + 1) * slice - 90) * Math.PI) / 180;
+        const mid = (i + 0.5) * slice - 90;
+        const fill = FILL[i % FILL.length];
+        const ink = INK[i % INK.length];
+        return (
+          <g key={seg.key}>
+            <path d={`M0 0 L${R * Math.cos(a0)} ${R * Math.sin(a0)} A${R} ${R} 0 0 1 ${R * Math.cos(a1)} ${R * Math.sin(a1)} Z`} fill={fill} />
+            <g transform={`rotate(${mid}) translate(58 0) rotate(90)`}>
+              {seg.type === 'part' ? (
+                <image href={PRIZE_IMG_SM[seg.prize]} x="-15" y="-24" width="30" height="30" preserveAspectRatio="xMidYMid meet" />
+              ) : seg.type === 'yandex' ? (
+                <g transform="translate(0 -10)">
+                  <circle r="11" fill="#ffcc00" />
+                  <text y="4.5" textAnchor="middle" fontSize="12" fontWeight="900" fill="#1f1600">Я+</text>
+                </g>
+              ) : (
+                <g transform="translate(0 -10)">
+                  <circle r="10" fill="#ffc53d" stroke="#e09b00" strokeWidth="1.5" />
+                  <text y="4" textAnchor="middle" fontSize="10" fontWeight="900" fill="#8a5a00">Z</text>
+                </g>
+              )}
+              <text y="15" textAnchor="middle" fontSize="7.6" fontWeight="800" fill={ink}>{seg.label}</text>
+            </g>
+          </g>
+        );
+      })}
+      {/* Oltin hoshiya va chiroqlar */}
+      <circle r={R + 3} fill="none" stroke="#f5b300" strokeWidth="7" />
+      {Array.from({ length: 24 }, (_, i) => {
+        const a = (i * 15 * Math.PI) / 180;
+        return <circle key={i} cx={(R + 3) * Math.cos(a)} cy={(R + 3) * Math.sin(a)} r="1.9" className={i % 2 ? 'lw-bulb' : 'lw-bulb lw-bulb--alt'} />;
+      })}
+      <circle r="19" fill="url(#lwHub)" stroke="#fff" strokeWidth="3" />
+      <text y="6" textAnchor="middle" fontSize="17" fontWeight="900" fill="#fff" fontStyle="italic">Z</text>
+    </svg>
+  );
+}
+
+function PrizeCard({ prizeKey, prize, owned }) {
+  const total = prize.parts;
+  const count = owned.length;
+  return (
+    <article className="lw-card">
+      <div className="lw-card__img"><img src={PRIZE_IMG[prizeKey]} alt={prize.title} loading="lazy" /></div>
+      <div className="lw-card__body">
+        <strong>{prize.title}</strong>
+        <small>{prize.claimed ? 'Yutib olindi 🎉' : `${count}/${total} qism yig‘ildi`}</small>
+        <div className="lw-pieces" style={{ gridTemplateColumns: `repeat(${total}, 1fr)` }}>
+          {Array.from({ length: total }, (_, i) => i + 1).map((p) => (
+            <span key={p} className={`lw-piece ${owned.includes(p) ? 'is-on' : ''} ${p === total ? 'is-final' : ''}`}>
+              {owned.includes(p) ? '✓' : p}
+            </span>
+          ))}
         </div>
+        <em>Oxirgi qism: {prize.finalLabel}</em>
       </div>
-      <div className="lw-parts" style={{ gridTemplateColumns: `repeat(${total}, 1fr)` }}>
-        {Array.from({ length: total }, (_, i) => i + 1).map((p) => (
-          <span key={p} className={`lw-part ${owned.includes(p) ? 'is-on' : ''}`}>{p}</span>
-        ))}
-      </div>
-    </div>
+    </article>
   );
 }
 
@@ -56,6 +121,7 @@ export default function LuckyWheelPage() {
   const [rotation, setRotation] = useState(0);
   const [result, setResult] = useState(null);
   const [showRules, setShowRules] = useState(false);
+  const [toast, setToast] = useState('');
   const pending = useRef(null);
 
   const load = useCallback(async () => {
@@ -68,32 +134,37 @@ export default function LuckyWheelPage() {
     }
   }, []);
 
+  // To'liq ekran sahifa: global navbar uchun body'dagi yuqori bo'shliqni olib tashlaymiz
+  useLayoutEffect(() => {
+    document.body.classList.add('no-global-navbar-offset');
+    return () => document.body.classList.remove('no-global-navbar-offset');
+  }, []);
+
   useEffect(() => {
     const first = setTimeout(load, 0);
     return () => clearTimeout(first);
   }, [load]);
 
   const segs = useMemo(() => data?.segments || [], [data]);
-  const n = segs.length || 8;
-  const slice = 360 / n;
+  const slice = 360 / (segs.length || 8);
 
   const spin = async () => {
     if (spinning || !data?.canSpin) return;
     setSpinning(true);
     setResult(null);
+    setError('');
     try {
       const res = await api.post('/wheel/spin');
-      const { result: r, state } = res.data;
-      pending.current = { r, state };
-      // Tanlangan bo'lak tepadagi ko'rsatkichga kelsin: bo'lak markazi = index*slice + slice/2
-      const target = 360 - (r.index * slice + slice / 2);
+      pending.current = res.data;
+      const target = 360 - (res.data.result.index * slice + slice / 2);
       const base = rotation - (rotation % 360);
-      setRotation(base + 360 * 6 + target);
+      setRotation(base + 360 * 7 + target);
       setTimeout(() => {
         setSpinning(false);
-        setResult(pending.current.r);
+        setResult(pending.current.result);
         setData(pending.current.state);
-      }, SPIN_MS + 100);
+        try { navigator.vibrate?.([30, 40, 60]); } catch { /* yo'q */ }
+      }, SPIN_MS + 150);
     } catch (err) {
       setSpinning(false);
       setError(err.response?.data?.error || 'Aylantirishda xatolik');
@@ -102,97 +173,101 @@ export default function LuckyWheelPage() {
   };
 
   const copyYandex = async () => {
-    try { await navigator.clipboard.writeText(data.yandex.url); setResult({ message: 'Havola nusxalandi' }); } catch { /* yo'q */ }
+    try {
+      await navigator.clipboard.writeText(data.yandex.url);
+      setToast('Havola nusxalandi');
+      setTimeout(() => setToast(''), 1800);
+    } catch { /* yo'q */ }
   };
+
+  const resultImg = result?.prize ? PRIZE_IMG[result.prize] : null;
 
   return (
     <div className="lw-page">
-      <header className="lw-head">
-        <button type="button" className="rt-round" onClick={() => safeGoBack(navigate)} aria-label="Orqaga">
-          <ArrowLeft size={20} />
-        </button>
-        <h1>Omadli g‘ildirak</h1>
-        <button type="button" className="rt-round" onClick={() => setShowRules((v) => !v)} aria-label="Qoidalar">
-          <Info size={18} />
-        </button>
-      </header>
+      <div className="lw-hero">
+        <span className="lw-snow" aria-hidden="true" />
+        <header className="lw-head">
+          <button type="button" className="lw-round" onClick={() => safeGoBack(navigate)} aria-label="Orqaga"><ArrowLeft size={20} /></button>
+          <h1>Omadli g‘ildirak</h1>
+          <button type="button" className="lw-round" onClick={() => setShowRules(true)} aria-label="Qoidalar"><Info size={19} /></button>
+        </header>
 
-      {error && <p className="lw-error">{error}</p>}
-
-      <section className="lw-balance">
-        <Coins size={22} />
-        <div>
-          <small>Mening coinlarim</small>
+        <div className="lw-coins">
+          <CoinIcon size={22} />
           <strong>{data?.coins ?? '—'}</strong>
+          <span>coin</span>
         </div>
-      </section>
 
-      <section className="lw-wheel-wrap">
-        <div className="lw-pointer" aria-hidden="true" />
-        <svg
-          className="lw-wheel"
-          viewBox="-100 -100 200 200"
-          style={{ transform: `rotate(${rotation}deg)`, transition: spinning ? `transform ${SPIN_MS}ms cubic-bezier(.17,.67,.12,1)` : 'none' }}
-          role="img"
-          aria-label="G‘ildirak"
-        >
-          {segs.map((seg, i) => {
-            const a0 = ((i * slice - 90) * Math.PI) / 180;
-            const a1 = (((i + 1) * slice - 90) * Math.PI) / 180;
-            const mid = ((i + 0.5) * slice - 90);
-            const x0 = 96 * Math.cos(a0); const y0 = 96 * Math.sin(a0);
-            const x1 = 96 * Math.cos(a1); const y1 = 96 * Math.sin(a1);
-            return (
-              <g key={seg.key}>
-                <path d={`M0 0 L${x0} ${y0} A96 96 0 0 1 ${x1} ${y1} Z`} fill={COLORS[i % COLORS.length]} stroke="#fff" strokeWidth="1.5" />
-                <g transform={`rotate(${mid}) translate(60 0) rotate(90)`}>
-                  <text y="-6" textAnchor="middle" fontSize="13">{segIcon(seg)}</text>
-                  <text y="9" textAnchor="middle" fontSize="8" fontWeight="700" fill="#fff">{seg.label}</text>
-                </g>
-              </g>
-            );
-          })}
-          <circle r="16" fill="#fff" stroke="#0b5cff" strokeWidth="3" />
-          <text y="5" textAnchor="middle" fontSize="12" fontWeight="800" fill="#0b5cff">Z</text>
-        </svg>
-      </section>
-
-      <button type="button" className="lw-spin" onClick={spin} disabled={!data?.canSpin || spinning}>
-        {spinning ? 'Aylanmoqda…' : data?.canSpin ? 'Aylantirish' : <>Keyingisi: <Countdown to={data?.nextSpinAt || 0} /></>}
-      </button>
-
-      {result?.message && (
-        <div className={`lw-result ${result.wonPrize ? 'is-win' : ''}`} role="status">
-          <Gift size={20} /> {result.message}
+        <div className="lw-stage">
+          <div className="lw-pointer" aria-hidden="true" />
+          <Wheel segs={segs} rotation={rotation} spinning={spinning} />
         </div>
-      )}
 
-      {data?.yandex && (
-        <section className="lw-yandex">
-          <div className="lw-yandex__head"><Music2 size={20} /> <strong>Yandex Plus</strong></div>
-          <p>Faqat Yandex’ning yangi foydalanuvchilari uchun bepul muddat. Shartlarini Yandex belgilaydi.</p>
-          <div className="lw-yandex__actions">
-            <a href={data.yandex.url} target="_blank" rel="noopener noreferrer"><ExternalLink size={16} /> Ochish</a>
-            <button type="button" onClick={copyYandex}><Copy size={16} /> Nusxalash</button>
+        <button type="button" className="lw-spin" onClick={spin} disabled={!data?.canSpin || spinning}>
+          {spinning ? 'Aylanmoqda…' : data?.canSpin ? 'AYLANTIRISH' : <>Keyingi urinish <Countdown to={data?.nextSpinAt || 0} /></>}
+        </button>
+        <p className="lw-hint">Har kuni 1 marta bepul</p>
+      </div>
+
+      <main className="lw-body">
+        {error && <p className="lw-error">{error}</p>}
+
+        {data && (
+          <section>
+            <h2 className="lw-title">Asosiy sovrinlar</h2>
+            <div className="lw-cards">
+              <PrizeCard prizeKey="iphone" prize={data.prizes.iphone} owned={data.parts.iphone} />
+              <PrizeCard prizeKey="airpods" prize={data.prizes.airpods} owned={data.parts.airpods} />
+            </div>
+          </section>
+        )}
+
+        {data?.yandex && (
+          <section className="lw-yandex">
+            <div className="lw-yandex__badge">Я+</div>
+            <div className="lw-yandex__text">
+              <strong>Yandex Plus — bepul muddat</strong>
+              <small>Faqat Yandex’ning yangi foydalanuvchilari uchun</small>
+            </div>
+            <div className="lw-yandex__actions">
+              <a href={data.yandex.url} target="_blank" rel="noopener noreferrer" aria-label="Ochish"><ExternalLink size={17} /></a>
+              <button type="button" onClick={copyYandex} aria-label="Nusxalash"><Copy size={17} /></button>
+            </div>
+          </section>
+        )}
+
+        <button type="button" className="lw-rules-btn" onClick={() => setShowRules(true)}>
+          Aksiya qoidalari <ChevronDown size={16} />
+        </button>
+      </main>
+
+      {result && (
+        <div className="lw-modal" role="dialog" aria-modal="true" onClick={() => setResult(null)}>
+          <div className={`lw-modal__card ${result.wonPrize ? 'is-win' : ''}`} onClick={(e) => e.stopPropagation()}>
+            <button type="button" className="lw-modal__x" onClick={() => setResult(null)} aria-label="Yopish"><X size={18} /></button>
+            <div className="lw-modal__art">
+              {resultImg ? <img src={resultImg} alt="" /> : result.segment === 'yandex' ? <div className="lw-yandex__badge lw-yandex__badge--big">Я+</div> : <CoinIcon size={84} />}
+            </div>
+            <h3>{result.wonPrize ? 'Tabriklaymiz!' : result.part ? `${result.part}-qism sizda!` : result.coins ? `+${result.coins} coin` : 'Sovrin!'}</h3>
+            <p>{result.message}</p>
+            <button type="button" className="lw-modal__ok" onClick={() => setResult(null)}>Zo‘r!</button>
           </div>
-        </section>
+        </div>
       )}
 
-      {data && (
-        <section className="lw-prizes">
-          <PartsRow icon={<Smartphone size={20} />} title={data.prizes.iphone.title} total={data.prizes.iphone.parts}
-            owned={data.parts.iphone} finalLabel={data.prizes.iphone.finalLabel} claimed={data.prizes.iphone.claimed} />
-          <PartsRow icon={<Headphones size={20} />} title={data.prizes.airpods.title} total={data.prizes.airpods.parts}
-            owned={data.parts.airpods} finalLabel={data.prizes.airpods.finalLabel} claimed={data.prizes.airpods.claimed} />
-        </section>
+      {showRules && data?.rules && (
+        <div className="lw-modal lw-modal--sheet" role="dialog" aria-modal="true" onClick={() => setShowRules(false)}>
+          <div className="lw-sheet" onClick={(e) => e.stopPropagation()}>
+            <div className="lw-sheet__head">
+              <h3>Aksiya qoidalari</h3>
+              <button type="button" className="lw-modal__x" onClick={() => setShowRules(false)} aria-label="Yopish"><X size={18} /></button>
+            </div>
+            <ol>{data.rules.map((r) => <li key={r}>{r}</li>)}</ol>
+          </div>
+        </div>
       )}
 
-      {(showRules || !data?.totalSpins) && data?.rules && (
-        <section className="lw-rules">
-          <h2>Qoidalar</h2>
-          <ol>{data.rules.map((r) => <li key={r}>{r}</li>)}</ol>
-        </section>
-      )}
+      {toast && <div className="lw-toast">{toast}</div>}
     </div>
   );
 }
