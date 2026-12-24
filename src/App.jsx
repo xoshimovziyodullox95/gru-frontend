@@ -74,6 +74,7 @@ const BroadcastAdPage = lazy(() => import('./components/pages/BroadcastAdPage'))
 const BecomeProviderPage = lazy(() => import('./components/pages/BecomeProviderPage.jsx'));
 const RequestDetailPage = lazy(() => import('./components/pages/RequestDetailPage'));
 const ProviderRequestsPage = lazy(() => import('./components/pages/ProviderRequestsPage'));
+const LuckyWheelPage = lazy(() => import('./components/pages/LuckyWheelPage'));
 const RequestPage = lazy(() => import('./components/pages/RequestPage'));
 const MyServiceRequestsPage = lazy(() => import('./components/pages/MyServiceRequestsPage'));
 const PostDetailPage = lazy(() => import('./components/pages/PostDetailPage'));
@@ -389,6 +390,7 @@ function MainRoutes() {
         path="/provider-requests"
         element={mktPriv(<ProviderRequestsPage />)}
       />
+      <Route path="/wheel" element={mktPriv(<LuckyWheelPage />)} />
       <Route
         path="/provider-requests/:id"
         element={full(<RequestDetailPage />)}

@@ -21,7 +21,7 @@ import {
   Eye, Heart, Trash2, Star, Inbox, Clock, ChevronRight, Hammer, BarChart3, Truck,
   Send, Boxes, Users, UserMinus, X, Loader2, Building2, Plus, Clapperboard,
   ImagePlus, Image as ImageIcon, MoreHorizontal,
-} from 'lucide-react';
+Gift } from 'lucide-react';
 import AvatarCropper from '../profile/AvatarCropper';
 
 import { useAuth } from '../context/AuthContext';
@@ -956,6 +956,17 @@ export default function ProfilePage() {
 
         {isOwnProfile && isBusiness && <BusinessSummaryWidget />}
         {isOwnProfile && isCompany && <SupplierStatsWidget />}
+
+        {isOwnProfile && (
+          <section className="pf-biz-cta">
+            <span className="pf-biz-cta__icon"><Gift size={20} /></span>
+            <div className="pf-biz-cta__text">
+              <strong>{T('Omadli g‘ildirak')}</strong>
+              <small>{T('Har kuni bepul aylantiring: coinlar, iPhone va AirPods qismlari')}</small>
+            </div>
+            <Link to="/wheel" className="pf-biz-cta__btn">{T('Ochish')}</Link>
+          </section>
+        )}
 
         {/* Oddiy foydalanuvchi o'zi biznes akkauntga o'tadi (Instagram/OLX kabi): do'kon mahsuloti, savat orqali buyurtma, statistika */}
         {isOwnProfile && !isBusiness && !isCompany && !isAdminRole && (

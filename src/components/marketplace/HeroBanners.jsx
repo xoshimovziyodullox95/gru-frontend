@@ -28,6 +28,17 @@ export default function HeroBanners() {
         path: '/marketplace/all',
       },
       {
+        id: 'wheel',
+        image: '/images/banners/wheel.webp',
+        from: '#7c3aed',
+        to: '#e11d48',
+        badge: t('hero.wheel.badge', 'Har kuni bepul'),
+        title: t('hero.wheel.title', 'Omadli g‘ildirak'),
+        subtitle: t('hero.wheel.subtitle', 'Coinlar, iPhone 18 Pro Max va AirPods qismlarini yig‘ing'),
+        cta: t('hero.wheel.cta', 'Aylantirish'),
+        path: '/wheel',
+      },
+      {
         id: 'seller',
         image: '/images/banners/seller.webp',
         from: '#0047d6',
