@@ -2,7 +2,8 @@
   min-height: 100dvh;
   background: #f2f5fb;
   color: #0f172a;
-  padding-bottom: calc(24px + env(safe-area-inset-bottom));
+  padding-bottom: calc(28px + env(safe-area-inset-bottom));
+  overflow-x: clip;
 }
 
 /* ---------- Ko'k qahramon bloki (bosh sahifa uslubida) ---------- */
@@ -45,7 +46,7 @@
 .lw-coins strong { font-size: 1.25rem; font-weight: 900; }
 .lw-coins span { opacity: 0.85; font-size: 0.85rem; }
 
-.lw-stage { position: relative; width: min(84vw, 360px); aspect-ratio: 1; margin: 18px auto 0; }
+.lw-stage { position: relative; width: min(84vw, 380px, max(230px, 54dvh)); aspect-ratio: 1; margin: 18px auto 0; }
 .lw-wheel { width: 100%; height: 100%; display: block; filter: drop-shadow(0 18px 30px rgba(0, 10, 60, 0.55)); }
 .lw-pointer {
   position: absolute; top: -10px; left: 50%; z-index: 2; transform: translateX(-50%);
@@ -164,6 +165,43 @@
 @keyframes lwPop { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @keyframes lwUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 
-@media (min-width: 640px) {
+.lw-sound { position: absolute; z-index: 3; right: 16px; top: calc(66px + env(safe-area-inset-top)); }
+.lw-card__body strong, .lw-yandex__inner strong { overflow-wrap: anywhere; }
+.lw-modal { overflow-y: auto; }
+
+/* Juda tor telefonlar */
+@media (max-width: 359px) {
+  .lw-hero { padding-left: 12px; padding-right: 12px; }
+  .lw-head h1 { font-size: 1.08rem; }
+  .lw-spin { min-width: 0; width: 100%; padding: 0 14px; font-size: 0.98rem; }
+  .lw-body { padding-left: 12px; padding-right: 12px; }
+  .lw-card { gap: 10px; padding: 12px; }
+  .lw-card__img { width: 72px; height: 72px; }
+  .lw-card__img img { max-width: 62px; max-height: 62px; }
+}
+
+/* Planshet */
+@media (min-width: 700px) and (max-width: 959px) {
+  .lw-body { max-width: 720px; }
   .lw-cards { grid-template-columns: 1fr 1fr; }
+}
+
+/* Kompyuter va yotqizilgan ekran: g'ildirak chapda, sovrinlar o'ngda */
+@media (min-width: 960px), (min-width: 640px) and (max-height: 520px) and (orientation: landscape) {
+  .lw-page { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; padding-bottom: 0; }
+  .lw-hero {
+    position: sticky; top: 0; min-height: 100dvh; border-radius: 0;
+    display: flex; flex-direction: column; align-items: center; padding-bottom: 20px;
+  }
+  .lw-head { width: 100%; }
+  .lw-stage { width: min(38vw, 460px, max(200px, 58dvh)); flex-shrink: 0; }
+  .lw-body { width: 100%; max-width: 600px; padding: 28px 24px 32px; }
+  .lw-cards { grid-template-columns: 1fr; }
+}
+@media (min-width: 640px) and (max-height: 520px) and (orientation: landscape) {
+  .lw-hero { padding-bottom: 10px; }
+  .lw-coins { margin-top: 0; padding: 3px 12px; }
+  .lw-stage { margin-top: 12px; width: min(38vw, max(150px, calc(100dvh - 180px))); }
+  .lw-spin { margin-top: 10px; min-height: 44px; }
+  .lw-hint { display: none; }
 }

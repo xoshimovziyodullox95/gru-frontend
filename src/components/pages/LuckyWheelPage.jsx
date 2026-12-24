@@ -1,9 +1,10 @@
 // Omadli g'ildirak — kuniga 1 marta. Natijani server hisoblaydi, bu yerda faqat animatsiya va ko'rinish.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowLeft, Info, Copy, ExternalLink, X, ChevronDown } from 'lucide-react';
+import { ArrowLeft, Info, Copy, ExternalLink, X, ChevronDown, Volume2, VolumeX } from 'lucide-react';
 import api from '../services/api';
 import { safeGoBack } from '../utils/navigation.js';
+import { followWheel, isWheelMuted, playResult, playTick, setWheelMuted, unlockWheelSound } from '../utils/wheelSound.js';
 import '../../styles/luckyWheel.css';
 
 const SPIN_MS = 5200;
@@ -33,12 +34,13 @@ function CoinIcon({ size = 18 }) {
   );
 }
 
-function Wheel({ segs, rotation, spinning }) {
+function Wheel({ segs, rotation, spinning, svgRef }) {
   const n = segs.length || 8;
   const slice = 360 / n;
   const R = 92;
   return (
     <svg
+      ref={svgRef}
       className="lw-wheel"
       viewBox="-100 -100 200 200"
       style={{ transform: `rotate(${rotation}deg)`, transition: spinning ? `transform ${SPIN_MS}ms cubic-bezier(.12,.72,.08,1)` : 'none' }}
@@ -62,16 +64,16 @@ function Wheel({ segs, rotation, spinning }) {
             <path d={`M0 0 L${R * Math.cos(a0)} ${R * Math.sin(a0)} A${R} ${R} 0 0 1 ${R * Math.cos(a1)} ${R * Math.sin(a1)} Z`} fill={fill} />
             <g transform={`rotate(${mid}) translate(58 0) rotate(90)`}>
               {seg.type === 'part' ? (
-                <image href={PRIZE_IMG_SM[seg.prize]} x="-15" y="-24" width="30" height="30" preserveAspectRatio="xMidYMid meet" />
+                <image href={PRIZE_IMG_SM[seg.prize]} x="-14" y="-10" width="28" height="28" preserveAspectRatio="xMidYMid meet" />
               ) : seg.type === 'yandex' ? (
-                <image href="/images/wheel/yandex-plus-sm.webp" x="-12" y="-22" width="24" height="24" />
+                <image href="/images/wheel/yandex-plus-sm.webp" x="-11" y="-8" width="22" height="22" />
               ) : (
-                <g transform="translate(0 -10)">
+                <g transform="translate(0 3)">
                   <circle r="10" fill="#ffc53d" stroke="#e09b00" strokeWidth="1.5" />
                   <text y="4" textAnchor="middle" fontSize="10" fontWeight="900" fill="#8a5a00">Z</text>
                 </g>
               )}
-              <text y="15" textAnchor="middle" fontSize="7.6" fontWeight="800" fill={ink}>{seg.label}</text>
+              <text y="-17" textAnchor="middle" fontSize="7.6" fontWeight="800" fill={ink}>{seg.label}</text>
             </g>
           </g>
         );
@@ -119,7 +121,23 @@ export default function LuckyWheelPage() {
   const [result, setResult] = useState(null);
   const [showRules, setShowRules] = useState(false);
   const [toast, setToast] = useState('');
-  const pending = useRef(null);
+  const [muted, setMuted] = useState(isWheelMuted);
+  const wheelRef = useRef(null);
+  const stopTicks = useRef(null);
+  const spinTimer = useRef(null);
+
+  // Sahifadan chiqilganda ovoz va taymer to'xtaydi
+  useEffect(() => () => {
+    stopTicks.current?.();
+    clearTimeout(spinTimer.current);
+  }, []);
+
+  const toggleSound = () => {
+    const next = !muted;
+    setWheelMuted(next);
+    setMuted(next);
+    unlockWheelSound();
+  };
 
   const load = useCallback(async () => {
     try {
@@ -147,19 +165,24 @@ export default function LuckyWheelPage() {
 
   const spin = async () => {
     if (spinning || !data?.canSpin) return;
+    unlockWheelSound();
     setSpinning(true);
     setResult(null);
     setError('');
     try {
       const res = await api.post('/wheel/spin');
-      pending.current = res.data;
-      const target = 360 - (res.data.result.index * slice + slice / 2);
+      const { result: won, state } = res.data;
+      const target = 360 - (won.index * slice + slice / 2);
       const base = rotation - (rotation % 360);
       setRotation(base + 360 * 7 + target);
-      setTimeout(() => {
+      stopTicks.current?.();
+      if (wheelRef.current) stopTicks.current = followWheel(wheelRef.current, slice, playTick);
+      spinTimer.current = setTimeout(() => {
+        stopTicks.current?.();
         setSpinning(false);
-        setResult(pending.current.result);
-        setData(pending.current.state);
+        setResult(won);
+        setData(state);
+        playResult(won.wonPrize ? 'win' : won.part || won.segment === 'yandex' ? 'part' : 'coin');
         try { navigator.vibrate?.([30, 40, 60]); } catch { /* yo'q */ }
       }, SPIN_MS + 150);
     } catch (err) {
@@ -194,10 +217,13 @@ export default function LuckyWheelPage() {
           <strong>{data?.coins ?? '—'}</strong>
           <span>coin</span>
         </div>
+        <button type="button" className="lw-round lw-sound" onClick={toggleSound} aria-pressed={!muted} aria-label={muted ? 'Ovozni yoqish' : 'Ovozni o‘chirish'}>
+          {muted ? <VolumeX size={19} /> : <Volume2 size={19} />}
+        </button>
 
         <div className="lw-stage">
           <div className="lw-pointer" aria-hidden="true" />
-          <Wheel segs={segs} rotation={rotation} spinning={spinning} />
+          <Wheel svgRef={wheelRef} segs={segs} rotation={rotation} spinning={spinning} />
         </div>
 
         <button type="button" className="lw-spin" onClick={spin} disabled={!data?.canSpin || spinning}>
