@@ -71,7 +71,14 @@ function jitter(id) {
  *  - ketma-ket bir xil sotuvchi yoki bir xil kichik bo'lim 2 tadan oshmaydi.
  * get: item → { id, level1, category, sellerId, createdAt }
  */
+// Coin evaziga ko'tarilgan (boosted) e'lonlar har doim boshida
 export function rankForYou(items, get) {
+  const ranked = rankByInterest(items, get);
+  const top = ranked.filter((x) => x.boosted);
+  return top.length ? [...top, ...ranked.filter((x) => !x.boosted)] : ranked;
+}
+
+function rankByInterest(items, get) {
   if (!Array.isArray(items) || items.length < 3) return items || [];
   const interests = getInterests();
   const hasInterests = Object.keys(interests).length > 0;

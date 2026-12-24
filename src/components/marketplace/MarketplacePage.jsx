@@ -114,6 +114,8 @@ export default function MarketplacePage() {
           image: item.images?.[0] || '/images/zumo-placeholder.svg',
           link: `/equipment/${item._id}`,
           createdAt: item.createdAt,
+          isTop: item.isTop,
+          boosted: item.boosted,
           condition: item.condition,
           attrs: item.attributes || {},
           meta: [],

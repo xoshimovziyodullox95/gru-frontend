@@ -3,6 +3,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, Copy, ExternalLink, X, ChevronDown, Volume2, VolumeX } from 'lucide-react';
 import api from '../services/api';
+import { getImageUrl } from '../utils/imageUrl';
 import { safeGoBack } from '../utils/navigation.js';
 import { followWheel, isWheelMuted, playResult, playTick, setWheelMuted, unlockWheelSound } from '../utils/wheelSound.js';
 import '../../styles/luckyWheel.css';
@@ -106,16 +107,40 @@ const fmtDate = (d) => {
 };
 
 // Coin hamyoni: balans va qaysi kuni qancha tushgani
-function CoinsSheet({ coins, onClose }) {
+function CoinsSheet({ coins, onClose, onCoins }) {
   const [items, setItems] = useState(null);
+  const [mine, setMine] = useState(null);
+  const [picked, setPicked] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const [msg, setMsg] = useState('');
   const [failed, setFailed] = useState(false);
   useEffect(() => {
     let alive = true;
     api.get('/wheel/history')
       .then((r) => alive && setItems(r.data.items || []))
       .catch(() => alive && setFailed(true));
+    api.get('/wheel/listings').then((r) => alive && setMine(r.data)).catch(() => {});
     return () => { alive = false; };
   }, []);
+
+  const price = mine?.boost?.coins || 50;
+  const boost = async () => {
+    if (busy || !picked) return;
+    setBusy(true);
+    setMsg('');
+    try {
+      const { data } = await api.post('/wheel/boost', { listingId: picked });
+      onCoins(data.coins);
+      setMine((m) => ({ ...m, items: m.items.map((x) => (x.id === picked ? { ...x, topUntil: data.topUntil } : x)) }));
+      setItems((h) => [{ id: `b${Date.now()}`, coins: -price, kind: 'boost', at: Date.now() }, ...(h || [])]);
+      setPicked(null);
+      setMsg('E’lon TOP’ga chiqdi!');
+    } catch (err) {
+      setMsg(err.response?.data?.error || 'TOP’ga chiqarib bo‘lmadi');
+    } finally {
+      setBusy(false);
+    }
+  };
   return (
     <div className="lw-modal lw-modal--sheet" role="dialog" aria-modal="true" onClick={onClose}>
       <div className="lw-sheet" onClick={(e) => e.stopPropagation()}>
@@ -123,15 +148,39 @@ function CoinsSheet({ coins, onClose }) {
           <h3>Mening coinlarim</h3>
           <button type="button" className="lw-modal__x" onClick={onClose} aria-label="Yopish"><X size={18} /></button>
         </div>
-        <div className="lw-wallet"><CoinIcon size={44} /><div><strong>{coins}</strong><span>coin yig‘ildi</span></div></div>
+        <div className="lw-wallet"><CoinIcon size={44} /><div><strong>{coins}</strong><span>coin bor</span></div></div>
         <p className="lw-wallet__note">Coinlar akkauntingizda saqlanadi: telefonni almashtirsangiz ham yo‘qolmaydi.</p>
+        {mine && (
+          <>
+            <h4 className="lw-wallet__title">E’lonni TOP’ga chiqarish</h4>
+            <p className="lw-wallet__note">{price} coin — e’loningiz {mine.boost.hours} soat ro‘yxat boshida turadi.</p>
+            {mine.items.length === 0 && <p className="lw-wallet__note">Hozircha sizda faol e’lon yo‘q.</p>}
+            {mine.items.length > 0 && (
+              <div className="lw-mine">
+                {mine.items.map((x) => (
+                  <button key={x.id} type="button" className={picked === x.id ? 'is-on' : ''} disabled={Boolean(x.topUntil)} onClick={() => setPicked(x.id)} aria-pressed={picked === x.id}>
+                    <img src={getImageUrl(x.image)} alt="" loading="lazy" />
+                    <span>{x.title}</span>
+                    {x.topUntil && <em>TOP · {fmtDate(x.topUntil).slice(-5)} gacha</em>}
+                  </button>
+                ))}
+              </div>
+            )}
+            {mine.items.length > 0 && (
+              <button type="button" className="lw-modal__ok" onClick={boost} disabled={busy || !picked || coins < price}>
+                {coins < price ? `Yana ${price - coins} coin kerak` : picked ? `TOP’ga chiqarish — ${price} coin` : 'E’lonni tanlang'}
+              </button>
+            )}
+            {msg && <p className="lw-wallet__note" role="status"><b>{msg}</b></p>}
+          </>
+        )}
         <h4 className="lw-wallet__title">Tarix</h4>
         {failed && <p className="lw-error">Tarixni yuklab bo‘lmadi</p>}
         {!failed && !items && <p className="lw-wallet__note">Yuklanmoqda…</p>}
         {items?.length === 0 && <p className="lw-wallet__note">Hali coin yo‘q. G‘ildirakni aylantiring!</p>}
         {items?.length > 0 && (
           <ul className="lw-history">
-            {items.map((i) => <li key={i.id}><span>{fmtDate(i.at)}</span><strong>+{i.coins}</strong></li>)}
+            {items.map((i) => <li key={i.id}><span>{fmtDate(i.at)}{i.kind === 'boost' && ' · TOP e’lon'}{i.kind === 'game' && ' · Zumik o‘yini'}</span><strong className={i.coins < 0 ? 'is-out' : ''}>{i.coins > 0 ? `+${i.coins}` : i.coins}</strong></li>)}
           </ul>
         )}
       </div>
@@ -326,7 +375,7 @@ export default function LuckyWheelPage() {
         </div>
       )}
 
-      {showCoins && data && <CoinsSheet coins={data.coins} onClose={() => setShowCoins(false)} />}
+      {showCoins && data && <CoinsSheet coins={data.coins} onClose={() => setShowCoins(false)} onCoins={(c) => setData((d) => ({ ...d, coins: c }))} />}
 
       {toast && <div className="lw-toast">{toast}</div>}
     </div>

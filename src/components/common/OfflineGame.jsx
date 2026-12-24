@@ -7,6 +7,8 @@ import { createPortal } from 'react-dom';
 import { Gamepad2, Heart, RotateCcw, Wifi, WifiOff, X } from 'lucide-react';
 import { ZUMIK_GAME_EVENT } from './zumikGameEvents.js';
 import ZumoBot from './ZumoBot.jsx';
+import api from '../services/api';
+import { useAuth } from '../context/AuthContext';
 import { T } from '../utils/T';
 import '../../styles/offlineGame.css';
 
@@ -22,6 +24,8 @@ const hasWebGL = () => {
 
 const BEST_KEY = 'zumik_game_best';
 const COINS_KEY = 'zumik_game_coins';
+const STARS_PER_COIN = 10; // server bilan bir xil (routes/wheel.js GAME)
+const MAX_COINS_DAY = 10;
 const LIVES = 3;
 const BOT = 64;       // Zumik o'lchami (px)
 const ZONE = 96;      // pastdagi Zumik hududi balandligi (px)
@@ -251,6 +255,10 @@ export default function OfflineGame() {
   const [last, setLast] = useState(0);
   const [best, setBest] = useState(() => readNum(BEST_KEY));
   const [coins, setCoins] = useState(() => readNum(COINS_KEY));
+  const { user } = useAuth();
+  const [swapping, setSwapping] = useState(false);
+  const [swapMsg, setSwapMsg] = useState('');
+  const [wantCoins, setWantCoins] = useState(null);
   const [round, setRound] = useState(0);
   const [use2D, setUse2D] = useState(() => typeof document !== 'undefined' && !hasWebGL());
   const on3DFail = useCallback(() => setUse2D(true), []);
@@ -286,7 +294,25 @@ export default function OfflineGame() {
 
   if (!open) return null;
 
-  const start = () => { setRound((r) => r + 1); setPhase('play'); };
+  const canGet = Math.min(MAX_COINS_DAY, Math.floor(coins / STARS_PER_COIN));
+  const want = Math.max(1, Math.min(canGet, wantCoins ?? canGet)); // nechta coin olmoqchi
+  const swap = async () => {
+    if (swapping || canGet < 1) return;
+    setSwapping(true);
+    setSwapMsg('');
+    try {
+      const { data } = await api.post('/wheel/exchange', { stars: want * STARS_PER_COIN });
+      setCoins((c) => { const n = Math.max(0, c - data.starsUsed); writeNum(COINS_KEY, n); return n; });
+      setWantCoins(null);
+      setSwapMsg(T('+{{n}} coin! Jami: {{total}} coin', { n: data.given, total: data.coins }));
+    } catch (err) {
+      setSwapMsg(T(err.response?.data?.error || 'Almashtirib bo‘lmadi'));
+    } finally {
+      setSwapping(false);
+    }
+  };
+
+  const start = () => { setSwapMsg(''); setRound((r) => r + 1); setPhase('play'); };
 
   return createPortal(
     <div className="og-root" role="dialog" aria-label={T('Zumik bilan o‘yin')}>
@@ -332,8 +358,23 @@ export default function OfflineGame() {
           )}
           <div className="og-stats">
             <span><small>{T('Rekord')}</small><strong>{best}</strong></span>
-            <span><small>{T('Jami ochko')}</small><strong>⭐ {coins}</strong></span>
+            <span><small>{T('Yulduzlarim')}</small><strong>⭐ {coins}</strong></span>
           </div>
+          {online && user && canGet > 0 && (
+            <div className="og-pick">
+              <button type="button" onClick={() => setWantCoins(want - 1)} disabled={want <= 1} aria-label={T('Kamroq')}>−</button>
+              <strong>{want * STARS_PER_COIN} ⭐ → {want} coin</strong>
+              <button type="button" onClick={() => setWantCoins(want + 1)} disabled={want >= canGet} aria-label={T('Ko‘proq')}>+</button>
+            </div>
+          )}
+          {online && user && (
+            <button type="button" className="og-swap" onClick={swap} disabled={swapping || canGet < 1}>
+              {canGet < 1
+                ? T('Coin uchun yana {{n}} ⭐ kerak', { n: STARS_PER_COIN - coins })
+                : T('Yulduzlarni coinga almashtirish')}
+            </button>
+          )}
+          <p className="og-rate" role="status">{swapMsg || (online && !user ? T('Coin olish uchun akkauntga kiring') : T('10 ⭐ = 1 coin, kuniga 10 coingacha'))}</p>
           <button type="button" className="og-play" onClick={start}>
             {phase === 'over' ? <><RotateCcw size={18} /> {T('Qayta o‘ynash')}</> : T('O‘ynash')}
           </button>

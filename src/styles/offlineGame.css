@@ -111,3 +111,22 @@
 @keyframes og3d-banner { 0% { opacity: 0; transform: scale(.7); } 15% { opacity: 1; transform: scale(1.05); } 25% { transform: scale(1); } 80% { opacity: 1; } 100% { opacity: 0; } }
 .og3d.is-hit { animation: og-shake .3s; }
 .og3d.is-hit::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; box-shadow: inset 0 0 80px rgba(255, 40, 70, .55); }
+
+/* Yulduzlarni coinga almashtirish */
+.og-swap { min-height: 44px; padding: 0 1.2rem; border-radius: 14px; border: 1.5px solid #ffd84d; background: rgba(255, 216, 77, .14); color: #ffd84d; font-weight: 800; font-size: .92rem; }
+.og-swap:disabled { border-color: rgba(255, 255, 255, .25); background: none; color: rgba(255, 255, 255, .7); }
+.og-card .og-rate { font-size: .8rem; }
+.og-pick { display: flex; align-items: center; justify-content: center; gap: .7rem; }
+.og-pick strong { min-width: 130px; font-size: 1.02rem; }
+.og-pick button { width: 44px; height: 44px; border-radius: 12px; border: 0; background: rgba(255, 255, 255, .16); color: #fff; font-size: 1.4rem; font-weight: 800; }
+.og-pick button:disabled { opacity: .35; }
+/* Past ekranda karta ichida suriladi — "O'ynash" tugmasi yo'qolib qolmasin */
+.og-card { min-height: 0; overflow-y: auto; touch-action: pan-y; }
+.og-card > * { flex-shrink: 0; }
+@media (max-height: 640px) {
+  .og-card { padding: .7rem 1rem .9rem; gap: .4rem; }
+  .og-card .zumo-bot { width: 64px; height: 64px; }
+  .og-card h2 + p:not(.og-result) { font-size: .78rem; line-height: 1.35; }
+  .og-stats { margin: .2rem 0; }
+  .og-play { margin-top: .2rem; padding: .7rem 2rem; }
+}
