@@ -51,6 +51,14 @@ export default function ZumoQuickMenu({ isOpen, onToggle }) {
     window.addEventListener('focus', refresh);
     return () => { clearInterval(interval); window.removeEventListener('focus', refresh); };
   }, [user]);
+  // iPhone: sahifa tepasida sarlavha tiniq, surilganda ko'k shisha (liquidGlass.css)
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
   // Yopilganda panel darrov yo'qolmasin — chapga qaytib ketish animatsiyasi tugaguncha ko'rsatamiz
   const [rendered, setRendered] = useState(isOpen);
   if (isOpen && !rendered) setRendered(true);
@@ -80,7 +88,7 @@ export default function ZumoQuickMenu({ isOpen, onToggle }) {
 
   return createPortal(
     <>
-    <header className="zumo-topbar" ref={rootRef}>
+    <header className={`zumo-topbar${scrolled ? ' is-scrolled' : ''}`} ref={rootRef}>
       <button
         type="button"
         className="zumo-topbar__menu"

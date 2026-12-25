@@ -526,3 +526,38 @@ html.is-ios-app .hero-search input::placeholder { color: rgba(255, 255, 255, 0.8
 html.is-ios-app .hero-search > svg { color: rgba(255, 255, 255, 0.9) !important; }
 /* "Tez kunda" sariq belgisi — to'q yozuv o'z holicha qoladi */
 html.is-ios-app :is(.cta-digitalize, .cta-bank) .hero-cta-btn__text small { color: #5a3b00 !important; text-shadow: none; }
+
+/* =====================================================================
+   BOSH SAHIFA TEPASI — ko'k rasm sarlavha va soat ostigacha chiqadi.
+   Tepada: sarlavha butunlay tiniq (chok va oq burchaklar yo'q).
+   Pastga surilganda: ko'k shisha — oq belgilar har doim o'qiladi.
+   ===================================================================== */
+html.is-ios-app .zumo-topbar {
+  --tb-bg: linear-gradient(180deg, rgba(10, 24, 58, 0.94), rgba(12, 30, 72, 0.88));
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: var(--tb-bg) !important;
+  -webkit-backdrop-filter: blur(18px) saturate(170%);
+  backdrop-filter: blur(18px) saturate(170%);
+  box-shadow: 0 6px 20px -8px rgba(0, 20, 70, 0.45) !important;
+  transition: box-shadow 0.25s ease;
+}
+html.is-ios-app:not(.dark) .zumo-topbar {
+  --tb-bg: linear-gradient(180deg, rgba(0, 58, 160, 0.95), rgba(0, 72, 190, 0.88));
+  background: var(--tb-bg) !important;
+}
+html.is-ios-app body:has(.hero-section) .zumo-topbar:not(.is-scrolled) {
+  background: transparent !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: none !important;
+}
+html.is-ios-app .home-container__spacer:has(~ .hero-section) { display: none; }
+html.is-ios-app .home-container .hero-section { padding-top: calc(env(safe-area-inset-top, 0px) + 52px); }
+@media (max-width: 600px) {
+  html.is-ios-app .home-container .hero-section { padding-top: calc(env(safe-area-inset-top, 0px) + 46px); }
+}
+html.is-ios-app .zumo-topbar__badge { border-color: #0048BE; }
+
+/* Salomlashish kartasi: ekran chetiga yopishmaydi, ikonka burchakdan chiqmaydi */
+html.is-ios-app .home-greeting { margin: 14px 16px 0; padding: 12px 14px; }
