@@ -3,7 +3,7 @@
 export const LEGAL_INFO = {
   company: 'ZUMO',
   email: 'zumocorporationuz@gmail.com',
-  updated: '2026-12-24',
+  updated: '2026-12-25',
 };
 
 const { company, email } = LEGAL_INFO;
@@ -45,13 +45,6 @@ export const LEGAL = {
         ['9. Qo‘llaniladigan qonun va aloqa', [
           `Ushbu shartlar O‘zbekiston Respublikasi qonunchiligiga muvofiq tartibga solinadi. Savollar uchun: ${email}`,
         ]],
-        ['10. “Omadli g‘ildirak” aksiyasi', [
-          'G‘ildirak kuniga 1 marta bepul aylantiriladi.',
-          'AirPods Max va iPhone 18 Pro Max qismlardan iborat. Oxirgi qism har sovrinda 1 marta tushadi: AirPods — 2027-yil 20–30-iyun, iPhone — 2027-yil 20–31-dekabr. Qolgan qismlari bor va uni birinchi olgan ishtirokchi yutadi; hech kim olmasa, shunday ishtirokchilar orasidan tasodifiy tanlanadi.',
-          'ZUMO kepka, futbolka va termos hozircha tushmaydi, tushish kuni ZUMO’ning Instagram sahifasida e’lon qilinadi.',
-          'Yandex Plus sovg‘asi faqat Yandex Plus’ning yangi foydalanuvchilari uchun.',
-          'Aksiya tashkilotchisi — ZUMO. Apple va Yandex aksiya homiysi emas.',
-        ]],
       ],
     },
     ru: {
@@ -89,13 +82,6 @@ export const LEGAL = {
         ['9. Применимое право и контакты', [
           `Условия регулируются законодательством Республики Узбекистан. Вопросы: ${email}`,
         ]],
-        ['10. Акция «Колесо удачи»', [
-          'Колесо можно крутить бесплатно 1 раз в день.',
-          'AirPods Max и iPhone 18 Pro Max состоят из частей. Последняя часть каждого приза выпадает 1 раз: AirPods — 20–30 июня 2027 года, iPhone — 20–31 декабря 2027 года. Приз получает участник с остальными частями, который первым её получит; если никто не получит, победитель выбирается случайно среди таких участников.',
-          'Кепка, футболка и термос ZUMO пока не выпадают, день будет объявлен в Instagram ZUMO.',
-          'Подарок Яндекс Плюс — только для новых пользователей Яндекс Плюса.',
-          'Организатор акции — ZUMO. Apple и Яндекс не являются спонсорами.',
-        ]],
       ],
     },
     en: {
@@ -132,13 +118,6 @@ export const LEGAL = {
         ]],
         ['9. Governing law and contact', [
           `These terms are governed by the laws of the Republic of Uzbekistan. Questions: ${email}`,
-        ]],
-        ['10. Lucky wheel promotion', [
-          'The wheel can be spun free of charge once a day.',
-          'AirPods Max and iPhone 18 Pro Max are made up of parts. The last part of each prize drops once: AirPods on 20–30 June 2027, iPhone on 20–31 December 2027. The first participant to get it while holding the other parts wins; if nobody does, the winner is drawn at random among such participants.',
-          'The ZUMO cap, T-shirt and thermos do not drop yet; the day will be announced on ZUMO’s Instagram.',
-          'The Yandex Plus gift is for new Yandex Plus users only.',
-          'The promotion is organised by ZUMO. Apple and Yandex are not sponsors.',
         ]],
       ],
     },

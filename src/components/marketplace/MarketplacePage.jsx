@@ -1,7 +1,7 @@
 import { createPortal } from 'react-dom';
 // src/pages/MarketplacePage.jsx
 import { rankForYou } from '../utils/interests';
-import { useEffect, useState, useMemo } from 'react';
+import { useEffect, useRef, useState, useMemo } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useUrlParam, useUrlSet, useScrollRestore } from '../hooks/useUrlState';
 import { useTranslation } from 'react-i18next';
@@ -318,6 +318,14 @@ const services = asArray(servRes).map(item => ({
     });
   };
 
+  // Tanlangan ichki bo'lim chipi ekran chetida kesilib qolmasin
+  const subChipsRef = useRef(null);
+  useEffect(() => {
+    const row = subChipsRef.current;
+    const chip = row?.querySelector('.is-on');
+    if (chip) row.scrollTo({ left: chip.offsetLeft - row.offsetLeft - (row.clientWidth - chip.offsetWidth) / 2, behavior: 'smooth' });
+  }, [activeCategory, selectedSubs]);
+
   const toggleLevel1 = (level1) => {
     setSelectedLevel1s((prev) => {
       const next = new Set(prev);
@@ -397,7 +405,8 @@ const services = asArray(servRes).map(item => ({
         </button>
       </div>
 
-      <div className="mpx-chips">
+      {/* Bitta kategoriya ochilganda tur chiplari yashirinadi: nomi va ichki bo'limlari pastda turibdi */}
+      {!activeCategory && <div className="mpx-chips">
         {typeChips.map((chip) => {
           const on = chip.value ? singleType === chip.value : selectedTypes.size === 0;
           return (
@@ -411,7 +420,7 @@ const services = asArray(servRes).map(item => ({
             {categoryNames.get(id) || id} <X size={13} />
           </button>
         ))}
-      </div>
+      </div>}
 
       <SearchOverlay
         isOpen={isSearchOpen}
@@ -463,6 +472,9 @@ const services = asArray(servRes).map(item => ({
           <div className="mpx-bar">
             <h1 className="mpx-title">
               {pageTitle} <span className="mpx-count">{filteredItems.length}</span>
+              {activeCategory && (
+                <button type="button" className="mpx-title__clear" onClick={() => toggleLevel1(activeCategory.id)} aria-label={T('Kategoriyani olib tashlash')}><X size={16} /></button>
+              )}
             </h1>
             <button type="button" className="mpx-sort" onClick={cycleSort}>
               <ArrowUpDown size={14} /> {sortLabels[currentSort]}
@@ -470,7 +482,7 @@ const services = asArray(servRes).map(item => ({
           </div>
           {activeCategory && activeCategory.subs.length > 0 && (
             <div className="mp-subcats" role="group" aria-label={activeCategory.name}>
-              <div className="mp-subcats__chips">
+              <div className="mp-subcats__chips" ref={subChipsRef}>
                 <button
                   type="button"
                   className={`mp-subcat ${selectedSubs.size === 0 ? 'is-on' : ''}`}

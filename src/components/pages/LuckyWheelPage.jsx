@@ -94,7 +94,6 @@ function PrizeCard({ prizeKey, prize, owned }) {
             </span>
           ))}
         </div>
-        <em>Oxirgi qism: {prize.finalLabel}</em>
       </div>
     </article>
   );

@@ -280,3 +280,8 @@
 .mpx-similar__note div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .mpx-similar__note strong { font-size: 0.92rem; overflow-wrap: anywhere; }
 .mpx-similar__note span { font-size: 0.82rem; opacity: 0.75; }
+
+/* Tanlangan kategoriyani olib tashlash */
+.mpx-title { flex-wrap: wrap; }
+.mpx-title__clear { position: relative; align-self: center; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: rgba(var(--text-rgb), 0.08); color: var(--text); }
+.mpx-title__clear::after { content: ''; position: absolute; inset: -8px; }

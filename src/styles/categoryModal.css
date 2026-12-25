@@ -2,7 +2,7 @@
 .cm-overlay {
   position: fixed;
   inset: 0;
-  z-index: 3000;
+  z-index: 10040;
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -17,8 +17,8 @@
   flex-direction: column;
   width: 100%;
   max-width: 760px;
-  height: 94dvh;
-  padding-top: env(safe-area-inset-top);
+  /* Status bar ostidan boshlanadi — ichkarida qo'shimcha bo'sh joy kerak emas */
+  height: calc(100dvh - env(safe-area-inset-top, 0px) - 10px);
   border-radius: 22px 22px 0 0;
   background: var(--bg-card, var(--bg));
   color: var(--text);
@@ -109,17 +109,18 @@
   top: 10px;
   right: 8px;
   z-index: 1;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 700;
   line-height: 1.2;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  hyphens: auto;
 }
 .cm-tile__img {
   position: absolute;
   right: 0;
   bottom: 0;
-  width: 62%;
-  height: 62%;
+  width: 56%;
+  height: 56%;
   object-fit: contain;
   object-position: right bottom;
   pointer-events: none;

@@ -7,6 +7,7 @@ import '../../styles/updatePrompt.css';
 // Android: Google Play'ning rasmiy oynasi (orqa fonda yuklaydi). Play'dan o'rnatilmagan bo'lsa va iOS'da — o'z oynamiz.
 const SNOOZE_KEY = 'zumo_update_snooze';
 const SNOOZE_MS = 24 * 60 * 60 * 1000;
+const RECHECK_MS = 3 * 60 * 60 * 1000; // ilova yopilmay turib qayta ochilganda ham tekshiramiz
 
 const cmpVersion = (a, b) => {
   const pa = String(a || '').split('.').map(Number);
@@ -37,6 +38,7 @@ async function tryPlayUpdate(onDownloaded) {
     const code = String(info.availableVersionCode || '');
     const snooze = JSON.parse(localStorage.getItem(PLAY_SNOOZE_KEY) || 'null');
     if (snooze?.v === code && Date.now() - snooze.at < SNOOZE_MS) return true;
+    await AppUpdate.removeAllListeners();
     await AppUpdate.addListener('onFlexibleUpdateStateChange', (s) => {
       if (s.installStatus === DOWNLOADED) onDownloaded();
     });
@@ -57,7 +59,9 @@ export default function UpdatePrompt() {
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return undefined;
     let cancelled = false;
-    (async () => {
+    let checkedAt = 0;
+    const check = async () => {
+      checkedAt = Date.now();
       try {
         const platform = Capacitor.getPlatform();
         if (platform === 'android' && (await tryPlayUpdate(() => !cancelled && setReady(true)))) return;
@@ -84,8 +88,13 @@ export default function UpdatePrompt() {
       } catch {
         // tarmoq xatosi — jim o'tamiz
       }
-    })();
-    return () => { cancelled = true; };
+    };
+    check();
+    const onVisible = () => {
+      if (document.visibilityState === 'visible' && Date.now() - checkedAt > RECHECK_MS) check();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+    return () => { cancelled = true; document.removeEventListener('visibilitychange', onVisible); };
   }, []);
 
   if (ready) {
