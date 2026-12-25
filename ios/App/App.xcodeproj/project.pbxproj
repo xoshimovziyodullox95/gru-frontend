@@ -10,6 +10,7 @@
 		2FAD9763203C412B000D30F8 /* config.xml in Resources */ = {isa = PBXBuildFile; fileRef = 2FAD9762203C412B000D30F8 /* config.xml */; };
 		5A0E0D1F2C0A4B0100A1B2C3 /* zumo_order.wav in Resources */ = {isa = PBXBuildFile; fileRef = 5A0E0D1E2C0A4B0100A1B2C3 /* zumo_order.wav */; };
 		5A0E0D212C0A4B0100A1B2C3 /* zumo_social.wav in Resources */ = {isa = PBXBuildFile; fileRef = 5A0E0D202C0A4B0100A1B2C3 /* zumo_social.wav */; };
+		FACE0D212C0A4B0100A1B2C3 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = FACE0D202C0A4B0100A1B2C3 /* PrivacyInfo.xcprivacy */; };
 		5A0E0D232C0A4B0100A1B2C3 /* zumo_message.wav in Resources */ = {isa = PBXBuildFile; fileRef = 5A0E0D222C0A4B0100A1B2C3 /* zumo_message.wav */; };
 		5A0E0D412C0A4B0100A1B2C3 /* GoogleService-Info.plist in Resources */ = {isa = PBXBuildFile; fileRef = 5A0E0D402C0A4B0100A1B2C3 /* GoogleService-Info.plist */; };
 		5A0E0D252C0A4B0100A1B2C3 /* zumo_service.wav in Resources */ = {isa = PBXBuildFile; fileRef = 5A0E0D242C0A4B0100A1B2C3 /* zumo_service.wav */; };
@@ -27,6 +28,7 @@
 		2FAD9762203C412B000D30F8 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
 		5A0E0D1E2C0A4B0100A1B2C3 /* zumo_order.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = zumo_order.wav; sourceTree = "<group>"; };
 		5A0E0D202C0A4B0100A1B2C3 /* zumo_social.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = zumo_social.wav; sourceTree = "<group>"; };
+		FACE0D202C0A4B0100A1B2C3 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		5A0E0D222C0A4B0100A1B2C3 /* zumo_message.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = zumo_message.wav; sourceTree = "<group>"; };
 		5A0E0D402C0A4B0100A1B2C3 /* GoogleService-Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = "GoogleService-Info.plist"; sourceTree = "<group>"; };
 		5A0E0D242C0A4B0100A1B2C3 /* zumo_service.wav */ = {isa = PBXFileReference; lastKnownFileType = audio.wav; path = zumo_service.wav; sourceTree = "<group>"; };
@@ -85,6 +87,7 @@
 				2FAD9762203C412B000D30F8 /* config.xml */,
 				5A0E0D1E2C0A4B0100A1B2C3 /* zumo_order.wav */,
 				5A0E0D202C0A4B0100A1B2C3 /* zumo_social.wav */,
+				FACE0D202C0A4B0100A1B2C3 /* PrivacyInfo.xcprivacy */,
 				5A0E0D222C0A4B0100A1B2C3 /* zumo_message.wav */,
 				5A0E0D242C0A4B0100A1B2C3 /* zumo_service.wav */,
 				50B271D01FEDC1A000F3C39B /* public */,
@@ -165,6 +168,7 @@
 				2FAD9763203C412B000D30F8 /* config.xml in Resources */,
 				5A0E0D1F2C0A4B0100A1B2C3 /* zumo_order.wav in Resources */,
 				5A0E0D212C0A4B0100A1B2C3 /* zumo_social.wav in Resources */,
+				FACE0D212C0A4B0100A1B2C3 /* PrivacyInfo.xcprivacy in Resources */,
 				5A0E0D232C0A4B0100A1B2C3 /* zumo_message.wav in Resources */,
 				5A0E0D412C0A4B0100A1B2C3 /* GoogleService-Info.plist in Resources */,
 				5A0E0D252C0A4B0100A1B2C3 /* zumo_service.wav in Resources */,
@@ -328,7 +332,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.1;
+				MARKETING_VERSION = 2.2;
 				OTHER_SWIFT_FLAGS = "$(inherited) \"-D\" \"COCOAPODS\" \"-DDEBUG\"";
 				PRODUCT_BUNDLE_IDENTIFIER = uz.zumo.marketplace;
 				PRODUCT_NAME = "$(TARGET_NAME)";
@@ -351,7 +355,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.1;
+				MARKETING_VERSION = 2.2;
 				PRODUCT_BUNDLE_IDENTIFIER = uz.zumo.marketplace;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";

@@ -2,6 +2,8 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
+import crypto from 'crypto';
+import process from 'process';
 import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -19,8 +21,34 @@ function localFirstProxy() {
   };
 }
 
+// "Havodan yangilash" uchun fayllar ro'yxati: ilova faqat o'zgarganlarini yuklaydi
+function liveUpdateManifest() {
+  let outDir = 'dist';
+  return {
+    name: 'zumo-live-update-manifest',
+    apply: 'build',
+    configResolved(c) { outDir = path.resolve(c.root, c.build.outDir); },
+    closeBundle() {
+      const name = 'capawesome-live-update-manifest.json';
+      const items = fs.readdirSync(outDir, { recursive: true, withFileTypes: true })
+        .filter((e) => e.isFile() && e.name !== name)
+        .map((e) => {
+          const file = path.join(e.parentPath, e.name);
+          const data = fs.readFileSync(file);
+          return {
+            href: path.relative(outDir, file).split(path.sep).join('/'),
+            checksum: crypto.createHash('sha256').update(data).digest('hex'),
+            sizeInBytes: data.length,
+          };
+        });
+      fs.writeFileSync(path.join(outDir, name), JSON.stringify(items));
+    },
+  };
+}
+
 export default defineConfig({
-  plugins: [react()],
+  define: { __BUILD_ID__: JSON.stringify(process.env.ZUMO_BUILD_ID || String(Date.now())) },
+  plugins: [react(), liveUpdateManifest()],
   build: {
     rolldownOptions: {
       output: {

@@ -23,6 +23,10 @@
     "Keyboard": {
       "resize": "native",
       "resizeOnFullScreen": true
+    },
+    "LiveUpdate": {
+      "readyTimeout": 20000,
+      "autoDeleteBundles": true
     }
   },
   "experimental": {

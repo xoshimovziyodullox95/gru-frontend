@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Capacitor } from '@capacitor/core';
 import api from '../services/api';
+import { startLiveUpdate } from '../utils/liveUpdate';
 import '../../styles/updatePrompt.css';
 
 // Do'kondagi yangi versiya haqida eslatadi (faqat telefon ilovasida).
@@ -55,6 +56,8 @@ async function tryPlayUpdate(onDownloaded) {
 export default function UpdatePrompt() {
   const [update, setUpdate] = useState(null);
   const [ready, setReady] = useState(false); // Play yuklab bo'ldi — qayta ishga tushirish kerak
+
+  useEffect(() => { startLiveUpdate(); }, []);
 
   useEffect(() => {
     if (!Capacitor.isNativePlatform()) return undefined;
