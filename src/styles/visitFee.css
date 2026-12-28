@@ -1,9 +1,10 @@
-.vf-field { display: grid; gap: 6px; margin: 4px 0 12px; }
+.vf-field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; margin: 4px 0 12px; }
 .vf-field > label { font-weight: 700; }
 .vf-hint { margin: 0; font-size: 0.82rem; line-height: 1.35; color: var(--text-muted, #64748b); }
-.vf-row { display: flex; gap: 10px; align-items: center; }
+.vf-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .vf-input {
-  flex: 1;
+  flex: 1 1 150px;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -22,7 +23,7 @@
   color: inherit;
   font: inherit;
 }
-.vf-input span { color: var(--text-muted, #64748b); font-size: 0.9rem; }
+.vf-input span { flex-shrink: 0; color: var(--text-muted, #64748b); font-size: 0.9rem; }
 .vf-input.is-disabled { opacity: 0.5; }
 .vf-free { display: flex; align-items: center; gap: 6px; font-weight: 600; white-space: nowrap; cursor: pointer; }
 

@@ -8,7 +8,7 @@ export const NATIVE_API = 1;
 const BUILD = Number(__BUILD_ID__);
 const BASE = 'https://api.zumo.net.uz/api/ota';
 const BAD_KEY = 'zumo_ota_bad';
-const RECHECK_MS = 60 * 60 * 1000;
+const RECHECK_MS = 10 * 60 * 1000;
 let checkedAt = 0;
 let busy = false;
 
@@ -28,7 +28,8 @@ async function check(LiveUpdate) {
     }
     await LiveUpdate.setNextBundle({ bundleId: build });
   } catch {
-    // internet uzildi yoki yuklanmadi — keyingi safar
+    // internet uzildi yoki yuklanmadi — ilova keyingi safar ekranga chiqqanda qayta uriniladi
+    checkedAt = 0;
   } finally {
     busy = false;
   }
