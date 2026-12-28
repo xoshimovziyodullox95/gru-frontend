@@ -1,4 +1,8 @@
 {
+  "Veb-sayt": "Веб-сайт",
+  "Faqat rasm, MP4, WebM yoki MOV video yuklash mumkin": "Можно загрузить только фото или видео MP4, WebM, MOV",
+  "Har bir fayl {{mb}} MB dan oshmasligi kerak": "Каждый файл должен быть не больше {{mb}} МБ",
+  "Bir martada {{count}} tagacha fayl yuklash mumkin": "За один раз можно загрузить до {{count}} файлов",
   "Kategoriyani olib tashlash": "Убрать категорию",
   "Kamroq": "Меньше",
   "Ko‘proq": "Больше",

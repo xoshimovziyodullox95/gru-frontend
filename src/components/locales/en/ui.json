@@ -1,4 +1,8 @@
 {
+  "Veb-sayt": "Website",
+  "Faqat rasm, MP4, WebM yoki MOV video yuklash mumkin": "Only photos or MP4, WebM, MOV videos can be uploaded",
+  "Har bir fayl {{mb}} MB dan oshmasligi kerak": "Each file must be {{mb}} MB or smaller",
+  "Bir martada {{count}} tagacha fayl yuklash mumkin": "You can upload up to {{count}} files at once",
   "Kategoriyani olib tashlash": "Remove category",
   "Kamroq": "Less",
   "Ko‘proq": "More",

@@ -3,16 +3,23 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { getServiceProviderById, updateServiceProvider, uploadServiceMedia } from '../services/serviceProviders';
+import { getServiceProviderById, getServiceTaxonomy, updateServiceProvider, uploadServiceMedia } from '../services/serviceProviders';
 import VisitFeeField from './VisitFeeField';
 import PriceField from './PriceField';
 import { EMPTY_PRICE, pricePayload, priceFromProvider } from '../utils/price';
 import { visitFeeToPayload } from '../utils/visitFee';
-import { getLevel1, getLevel2 } from '../services/categories';
+import { directionLabel, serviceLabel } from '../utils/i18nHelpers';
+import { getImageUrl } from '../utils/imageUrl';
 import { Upload, X } from 'lucide-react';
 import '../../styles/forms.css';
 
 import { T } from '../utils/T';
+
+// Serverdagi cheklovlar bilan bir xil (routes/serviceProviders.js)
+const MAX_FILES = 10;
+const MAX_FILE_MB = 50;
+const VIDEO_TYPES = ['video/mp4', 'video/webm', 'video/quicktime'];
+
 export default function EditServiceForm() {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -20,8 +27,9 @@ export default function EditServiceForm() {
 
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  const [level1List, setLevel1List] = useState([]);
-  const [level2List, setLevel2List] = useState([]);
+  // { yo'nalish: [kasblar] } — server aynan shu ro'yxat bo'yicha tekshiradi
+  const [taxonomy, setTaxonomy] = useState({});
+  const [saved, setSaved] = useState({ category: '', tags: [], images: [], videos: [] });
   const [formData, setFormData] = useState({
     name: '',
     description: '',
@@ -33,19 +41,24 @@ export default function EditServiceForm() {
     level1: '',
     company: '',
     email: '',
-    website: '',
-    image: ''
+    website: ''
   });
   const [mediaFiles, setMediaFiles] = useState([]);
   const [uploadProgress, setUploadProgress] = useState(0);
 
   useEffect(() => {
     Promise.all([
-      getLevel1(),
+      getServiceTaxonomy(),
       getServiceProviderById(id)
-    ]).then(([level1Res, providerRes]) => {
-      setLevel1List(level1Res.data);
+    ]).then(([taxonomyRes, providerRes]) => {
+      setTaxonomy(taxonomyRes.data?.taxonomy || {});
       const data = providerRes.data;
+      setSaved({
+        category: data.service_category || '',
+        tags: data.serviceTags || [],
+        images: data.images || [],
+        videos: data.media || [],
+      });
       setFormData({
         name: data.name || '',
         description: data.description || '',
@@ -57,12 +70,8 @@ export default function EditServiceForm() {
         level1: data.level1 || '',
         company: data.company || '',
         email: data.email || '',
-        website: data.website || '',
-        image: data.image || ''
+        website: data.website || ''
       });
-      if (data.level1) {
-        getLevel2(data.level1).then(res => setLevel2List(res.data));
-      }
       setLoading(false);
     }).catch(err => {
       console.error(err);
@@ -71,21 +80,24 @@ export default function EditServiceForm() {
     });
   }, [id]);
 
-  useEffect(() => {
-    if (formData.level1) {
-      getLevel2(formData.level1).then(res => setLevel2List(res.data)).catch(console.error);
-    } else {
-      setLevel2List([]);
-    }
-  }, [formData.level1]);
+  const categoryList = taxonomy[formData.level1] || [];
 
   const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    const { name, value } = e.target;
+    // Yo'nalish almashsa, eski kasb endi unga tegishli emas
+    setFormData((prev) => ({ ...prev, [name]: value, ...(name === 'level1' ? { service_category: '' } : {}) }));
   };
 
   const handleFileChange = (e) => {
-    const files = Array.from(e.target.files);
-    const newFiles = files.map(file => ({
+    const picked = Array.from(e.target.files);
+    e.target.value = ''; // o'sha faylni qayta tanlash ham ishlasin
+    const supported = picked.filter((f) => f.type.startsWith('image/') || VIDEO_TYPES.includes(f.type));
+    const fits = supported.filter((f) => f.size <= MAX_FILE_MB * 1024 * 1024);
+    const accepted = fits.slice(0, MAX_FILES - mediaFiles.length);
+    if (supported.length < picked.length) alert(T('Faqat rasm, MP4, WebM yoki MOV video yuklash mumkin'));
+    else if (fits.length < supported.length) alert(T('Har bir fayl {{mb}} MB dan oshmasligi kerak', { mb: MAX_FILE_MB }));
+    else if (accepted.length < fits.length) alert(T('Bir martada {{count}} tagacha fayl yuklash mumkin', { count: MAX_FILES }));
+    const newFiles = accepted.map(file => ({
       file,
       preview: URL.createObjectURL(file),
       type: file.type.startsWith('image/') ? 'image' : 'video'
@@ -112,7 +124,11 @@ export default function EditServiceForm() {
       // Usta yangi narx kiritmagan bo'lsa eski matn o'zgarmaydi
       const priceFields = price.min || price.max || price.negotiable ? pricePayload(price) : {};
       const payload = { ...rest, ...priceFields, visit_fee: visitFeeToPayload(formData.visit_fee) };
-      const res = await updateServiceProvider(id, payload);
+      if (formData.service_category !== saved.category) {
+        // Asosiy kasb almashdi: eskisining o'rniga yangisi, qo'shimcha kasblar qoladi
+        payload.serviceTags = [formData.service_category, ...saved.tags.filter((tag) => tag !== saved.category && tag !== formData.service_category)];
+      }
+      await updateServiceProvider(id, payload);
       if (mediaFiles.length) {
         const formDataMedia = new FormData();
         mediaFiles.forEach(mf => formDataMedia.append('media', mf.file));
@@ -122,10 +138,10 @@ export default function EditServiceForm() {
         });
       }
       alert(T('Xizmat muvaffaqiyatli yangilandi!'));
-      navigate(`/services/${formData.service_category}`);
+      navigate(`/service-provider/${id}`, { replace: true });
     } catch (err) {
       console.error(err);
-      alert('Xatolik: ' + (err.response?.data?.error || err.message));
+      alert(T('Xatolik') + ': ' + (err.response?.data?.error || err.message));
     } finally {
       setSubmitting(false);
     }
@@ -144,7 +160,7 @@ export default function EditServiceForm() {
         </div>
         
         <div className="form-group">
-          <label>Tavsif *</label>
+          <label>{T('Tavsif')} *</label>
           <textarea name="description" rows="4" value={formData.description} onChange={handleChange} required />
         </div>
         
@@ -153,14 +169,14 @@ export default function EditServiceForm() {
             <label>{T('Yo‘nalish (level1) *')}</label>
             <select name="level1" value={formData.level1} onChange={handleChange} required>
               <option value="">{T('Tanlang')}</option>
-              {level1List.map(l1 => <option key={l1.key} value={l1.key}>{l1.name || l1.key}</option>)}
+              {Object.keys(taxonomy).map((slug) => <option key={slug} value={slug}>{directionLabel(slug)}</option>)}
             </select>
           </div>
           <div className="form-group">
             <label>{T('Kategoriya (level2) *')}</label>
             <select name="service_category" value={formData.service_category} onChange={handleChange} required disabled={!formData.level1}>
               <option value="">{T('Tanlang')}</option>
-              {level2List.map(l2 => <option key={l2.key || l2.level2} value={l2.key || l2.level2}>{l2.name || l2.level2}</option>)}
+              {categoryList.map((slug) => <option key={slug} value={slug}>{serviceLabel(slug)}</option>)}
             </select>
           </div>
         </div>
@@ -196,7 +212,7 @@ export default function EditServiceForm() {
             <input type="email" name="email" value={formData.email} onChange={handleChange} />
           </div>
           <div className="form-group">
-            <label>Veb-sayt</label>
+            <label>{T('Veb-sayt')}</label>
             <input type="url" name="website" value={formData.website} onChange={handleChange} placeholder="https://..." />
           </div>
         </div>
@@ -209,9 +225,15 @@ export default function EditServiceForm() {
               <input type="file" multiple accept="image/*,video/*" onChange={handleFileChange} style={{ display: 'none' }} />
             </label>
             <div className="media-previews">
+              {saved.images.map((url) => (
+                <div key={url} className="media-preview"><img src={getImageUrl(url)} alt="" /></div>
+              ))}
+              {saved.videos.map((url) => (
+                <div key={url} className="media-preview"><video src={`${getImageUrl(url)}#t=0.1`} preload="metadata" muted playsInline /></div>
+              ))}
               {mediaFiles.map((mf, idx) => (
                 <div key={idx} className="media-preview">
-                  {mf.type === 'image' ? <img src={mf.preview} alt="" /> : <video src={mf.preview} controls />}
+                  {mf.type === 'image' ? <img src={mf.preview} alt="" /> : <video src={`${mf.preview}#t=0.1`} preload="metadata" muted playsInline />}
                   <button type="button" onClick={() => removeMedia(idx)} className="remove-media"><X size={16} /></button>
                 </div>
               ))}
