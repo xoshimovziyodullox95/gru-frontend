@@ -471,7 +471,7 @@ const services = asArray(servRes).map(item => ({
         <div className="marketplace-content">
           <div className="mpx-bar">
             <h1 className="mpx-title">
-              {pageTitle} <span className="mpx-count">{filteredItems.length}</span>
+              {pageTitle}
               {activeCategory && (
                 <button type="button" className="mpx-title__clear" onClick={() => toggleLevel1(activeCategory.id)} aria-label={T('Kategoriyani olib tashlash')}><X size={16} /></button>
               )}
@@ -592,7 +592,7 @@ createPortal(
               onClearAll={clearAllFilters}
             />
             <button className="mp-mobile-filter-apply" onClick={() => setShowMobileFilters(false)}>
-              {t('marketplacePage.showResults')} ({filteredItems.length})
+              {t('marketplacePage.showResults')}
             </button>
           </div>
         </div>,
