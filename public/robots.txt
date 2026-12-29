@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://zumo-backend.onrender.com/sitemap.xml
+Sitemap: https://zumo.net.uz/sitemap.xml
+Sitemap: https://api.zumo.net.uz/sitemap.xml

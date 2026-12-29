@@ -35,6 +35,7 @@ import { startUsageTracking, maybeAskForReview } from './components/utils/appRev
 import ZumoGuide from './components/common/ZumoGuide.jsx';
 import ProtectedRoute from './components/common/ProtectedRoute.jsx';
 import ScrollToTop from './components/common/ScrollToTop';
+import PageSeo from './components/common/PageSeo';
 import RequireRole from './components/RequireRole';
 const BusinessDirectionsPage = lazy(() => import('./components/pages/BusinessDirectionsPage.jsx'));
 import LandingPage from './components/pages/LandingPage.jsx';
@@ -533,6 +534,7 @@ function App() {
           <ChatProvider>
             <BrowserRouter>
               <ScrollToTop />
+              <PageSeo />
               <EntryGate>
                 <NotificationListener />
                 <ChatMessageAlert />

@@ -5,6 +5,7 @@ import path from 'path';
 import crypto from 'crypto';
 import process from 'process';
 import { fileURLToPath } from 'url';
+import { writeSeoPages } from './scripts/seo-pages.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -29,6 +30,8 @@ function liveUpdateManifest() {
     apply: 'build',
     configResolved(c) { outDir = path.resolve(c.root, c.build.outDir); },
     closeBundle() {
+      // Qidiruv sahifalari faqat saytga kerak (Render yig'adi), ilova yig'masiga qo'shilmaydi
+      if (process.env.RENDER || process.env.ZUMO_SEO) writeSeoPages(outDir);
       const name = 'capawesome-live-update-manifest.json';
       const items = fs.readdirSync(outDir, { recursive: true, withFileTypes: true })
         .filter((e) => e.isFile() && e.name !== name)

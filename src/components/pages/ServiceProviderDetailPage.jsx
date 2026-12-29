@@ -2,6 +2,7 @@
 import { formatVisitFee } from '../utils/visitFee';
 // src/components/pages/ServiceProviderDetailPage.jsx
 import { useEffect, useState, useCallback, useRef } from 'react';
+import { setPageTitle } from '../utils/pageTitle';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -147,6 +148,10 @@ export default function ServiceProviderDetailPage() {
   }, [id, t]);
 
   // ===== BOSHQA XIZMATLAR =====
+  useEffect(() => {
+    if (provider?.name) setPageTitle(provider.name);
+  }, [provider?.name]);
+
   useEffect(() => {
     if (!provider?.service_category) return;
     getServiceProviders({ category: provider.service_category })
