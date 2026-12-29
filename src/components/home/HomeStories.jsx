@@ -8,7 +8,10 @@ import { T } from '../utils/T';
 import { isNewYearSeason } from '../common/NewYearDecor.jsx';
 import { useAuth } from '../context/AuthContext';
 import { useMyMongoId } from '../hooks/useMyMongoId';
-import { getStories, createStory, viewStory, deleteStory } from '../services/stories';
+import { createStory, viewStory, deleteStory } from '../services/stories';
+import useStoryGroups from '../hooks/useStoryGroups';
+import useEscapeClose from '../hooks/useEscapeClose';
+import { firstUnseenSlide, isStorySeen, markSlideShown, markStorySeen, readSeen, useStorySeen } from './storySeen';
 import { sendMessage } from '../services/chat';
 import '../../styles/homeStories.css';
 
@@ -18,8 +21,8 @@ import '../../styles/homeStories.css';
  */
 
 const SLIDE_MS = 5000;
-const SEEN_KEY = 'zumo_stories_seen_v2';
-const SEEN_MAX = 600;
+const VIDEO_MAX_S = 60;
+const HOLD_MS = 250; // bundan uzoq bosish — pauza, qisqasi — keyingisiga o'tish
 const MAX_FILE_MB = 100;
 
 function firstImage(item) {
@@ -40,27 +43,6 @@ function newest(items, n) {
     .filter((x) => (x?._id || x?.id) && firstImage(x))
     .sort((a, b) => Date.parse(b?.createdAt || 0) - Date.parse(a?.createdAt || 0))
     .slice(0, n);
-}
-
-// Ko'rilganlar: { at: { [storyId]: ko'rilgan vaqt }, keys: { [slaydKaliti]: vaqt } }
-function readSeen() {
-  try {
-    const v = JSON.parse(localStorage.getItem(SEEN_KEY) || '{}') || {};
-    return { at: v.at || {}, keys: v.keys || {} };
-  } catch {
-    return { at: {}, keys: {} };
-  }
-}
-
-const slideKey = (sl) => sl.storyId || sl.link || sl.image || '';
-
-// Instagram kabi: halqa faqat haqiqatan yangi narsa qo'shilganda rangli bo'ladi.
-// Slayd ko'rilgan (kalit eslab qolingan) yoki oxirgi ko'rishdan oldin yaratilgan bo'lsa — yangi emas.
-// Bu ro'yxat tartibi o'zgarsa ham ("siz uchun" saralash) story qayta "yangi" bo'lib qolmasligi uchun.
-function isStorySeen(story, seen) {
-  const viewedAt = seen.at[story.id];
-  if (!viewedAt) return false;
-  return story.slides.every((sl) => seen.keys[slideKey(sl)] || (sl.at && sl.at <= viewedAt));
 }
 
 // Joylashuv (Instagram'dagi kabi ism ostida)
@@ -156,49 +138,17 @@ export default function HomeStories({ content }) {
   const navigate = useNavigate();
   const { user } = useAuth();
   const myId = useMyMongoId();
-  const [seen, setSeen] = useState(readSeen);
+  const seen = useStorySeen();
   const [open, setOpen] = useState(null);
-  const [groups, setGroups] = useState([]);
+  const [groups, loadStories] = useStoryGroups(user);
   const [draft, setDraft] = useState(null); // tanlangan fayl
   const fileRef = useRef(null);
-
-  const loadStories = useCallback(() => {
-    if (!user) {
-      setGroups([]);
-      return;
-    }
-    getStories()
-      .then((res) => setGroups(Array.isArray(res.data?.data) ? res.data.data : []))
-      .catch(() => setGroups([]));
-  }, [user]);
-
-  useEffect(() => {
-    loadStories();
-  }, [loadStories]);
 
   const stories = useMemo(() => {
     const userStories = groups.map((g) => toUserStory(g, myId));
     const list = [...userStories, ...buildAutoStories(content)];
     return list;
   }, [content, groups, myId]);
-
-  const markSeen = useCallback((story) => {
-    setSeen((prev) => {
-      if (isStorySeen(story, prev)) return prev;
-      const now = Date.now();
-      const keys = { ...prev.keys };
-      story.slides.forEach((sl) => { const k = slideKey(sl); if (k) keys[k] = now; });
-      // Xotira o'smasin: eng eski kalitlarni tashlaymiz
-      const trimmed = Object.entries(keys).sort((a, b) => b[1] - a[1]).slice(0, SEEN_MAX);
-      const next = { at: { ...prev.at, [story.id]: now }, keys: Object.fromEntries(trimmed) };
-      try {
-        localStorage.setItem(SEEN_KEY, JSON.stringify(next));
-      } catch {
-        /* xotira to'la */
-      }
-      return next;
-    });
-  }, []);
 
   // O'zimniki birinchi, keyin ko'rilmaganlar
   const ordered = useMemo(() => {
@@ -292,7 +242,6 @@ export default function HomeStories({ content }) {
           <StoryViewer
             stories={ordered}
             startIndex={open.index}
-            onSeen={markSeen}
             onClose={() => setOpen(null)}
             onGo={(link) => {
               setOpen(null);
@@ -324,6 +273,7 @@ export function StoryComposer({ file, onClose, onDone }) {
   const isVideo = file.type.startsWith('video/') || /\.(mov|mp4|webm)$/i.test(file.name);
   const [url, setUrl] = useState('');
   const abortRef = useRef(null);
+  useEscapeClose(true, onClose);
 
   useEffect(() => {
     const u = URL.createObjectURL(file);
@@ -397,69 +347,99 @@ export function StoryComposer({ file, onClose, onDone }) {
 /* ------------------------------------------------------------
    To'liq ekranli ko'rish
    ------------------------------------------------------------ */
-export function StoryViewer({ stories, startIndex, onSeen, onClose, onGo, onDeleted, onReplied, canView }) {
-  const [storyIdx, setStoryIdx] = useState(startIndex);
-  const [slideIdx, setSlideIdx] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [duration, setDuration] = useState(SLIDE_MS);
+export function StoryViewer({ stories: latest, startIndex, onClose, onGo, onDeleted, onReplied, canView }) {
+  // Ro'yxat ochilgan paytdagi holida qotiriladi: tashqarida ko'rilganlar oxiriga suriladi,
+  // shusiz oyna ochiq turganda boshqa odamning hikoyasiga sakrab ketardi
+  const [stories] = useState(latest);
+  const [startSeen] = useState(readSeen);
+  const [pos, setPos] = useState(() => ({ story: startIndex, slide: firstUnseenSlide(latest[startIndex], startSeen) }));
+  const { story: storyIdx, slide: slideIdx } = pos;
+  const [held, setHeld] = useState(false);
+  const [hidden, setHidden] = useState(false); // ilova fonga o'tgan
+  const [media, setMedia] = useState({ key: '', status: 'loading', ms: SLIDE_MS });
   const [deleting, setDeleting] = useState(false);
   const [reply, setReply] = useState('');
   const [replyFocus, setReplyFocus] = useState(false);
   const [sending, setSending] = useState(false);
-  const touch = useRef(null);
+  const press = useRef(null);
+  const skipClick = useRef(false);
+  const elapsed = useRef(0);
   const videoRef = useRef(null);
 
   const story = stories[storyIdx];
   const slide = story?.slides[slideIdx];
+  const posKey = `${storyIdx}-${slideIdx}`;
+  // loading — yuklanmoqda, ready — ko'rinib turibdi, failed — ochilmadi
+  const { status, ms: duration } = media.key === posKey ? media : { status: 'loading', ms: SLIDE_MS };
+  const setStatus = (next, ms) => setMedia((m) => ({
+    key: posKey, status: next, ms: ms || (m.key === posKey ? m.ms : SLIDE_MS),
+  }));
+  const paused = held || hidden || replyFocus || sending || deleting;
+  const running = !paused && status !== 'loading';
 
   // Instagram kabi: hikoya ekranda ochilishi bilan "ko'rildi" — yopib chiqsa ham halqa kulrang bo'ladi
   useEffect(() => {
-    if (story) onSeen(story);
-  }, [story, onSeen]);
+    if (story) markStorySeen(story);
+  }, [story]);
+  useEffect(() => {
+    if (slide && status === 'ready') markSlideShown(slide);
+  }, [slide, status]);
+
+  const goStory = useCallback((index) => {
+    if (index >= stories.length) return onClose();
+    if (index < 0) return undefined;
+    setReply('');
+    return setPos({ story: index, slide: firstUnseenSlide(stories[index], startSeen) });
+  }, [stories, startSeen, onClose]);
 
   const next = useCallback(() => {
-    if (!story) return;
-    if (slideIdx < story.slides.length - 1) {
-      setSlideIdx((i) => i + 1);
-    } else if (storyIdx < stories.length - 1) {
-      onSeen(story);
-      setStoryIdx((i) => i + 1);
-      setSlideIdx(0);
-    } else {
-      onSeen(story);
-      onClose();
-    }
-  }, [story, slideIdx, storyIdx, stories.length, onSeen, onClose]);
+    if (slideIdx < story.slides.length - 1) setPos({ story: storyIdx, slide: slideIdx + 1 });
+    else goStory(storyIdx + 1);
+  }, [story, slideIdx, storyIdx, goStory]);
 
   const prev = useCallback(() => {
-    if (slideIdx > 0) setSlideIdx((i) => i - 1);
-    else if (storyIdx > 0) {
-      setStoryIdx((i) => i - 1);
-      setSlideIdx(0);
-    }
-  }, [slideIdx, storyIdx]);
+    if (slideIdx > 0) setPos({ story: storyIdx, slide: slideIdx - 1 });
+    else goStory(storyIdx - 1);
+  }, [slideIdx, storyIdx, goStory]);
 
-  // Rasm — 5 soniya; video — o'z davomiyligi (videoning onEnded'i keyingisiga o'tkazadi)
+  // Rasm (yoki ochilmagan media) — 5 soniya. Pauzadan keyin qolgan joyidan davom etadi, yuklanguncha sanalmaydi.
+  // Video o'zi tugaganda o'tadi (onEnded)
   useEffect(() => {
-    setDuration(SLIDE_MS);
-  }, [storyIdx, slideIdx]);
-
+    elapsed.current = 0;
+  }, [posKey]);
   useEffect(() => {
-    if (paused || replyFocus || slide?.video) return undefined;
-    const id = window.setTimeout(next, SLIDE_MS);
-    return () => window.clearTimeout(id);
-  }, [next, paused, replyFocus, slide]);
+    if (!running || (slide?.video && status !== 'failed')) return undefined;
+    const from = performance.now();
+    const id = window.setTimeout(next, Math.max(0, SLIDE_MS - elapsed.current));
+    return () => {
+      window.clearTimeout(id);
+      elapsed.current += performance.now() - from;
+    };
+  }, [next, running, slide, status]);
 
   useEffect(() => {
     const v = videoRef.current;
     if (!v) return;
-    if (paused || replyFocus) v.pause();
-    else v.play()?.catch(() => {
-      // iPhone ovozli avtomatik ijroni bloklasa — ovozsiz davom etamiz
+    if (paused) v.pause();
+    else v.play()?.catch((err) => {
+      // iPhone ovozli avtomatik ijroni bloklasa — ovozsiz davom etamiz (pauza sabab uzilgani bunga kirmaydi)
+      if (err?.name !== 'NotAllowedError') return;
       v.muted = true;
       v.play()?.catch(() => {});
     });
-  }, [paused, replyFocus, slide]);
+  }, [paused, posKey]);
+
+  // Keyingi rasm oldindan yuklanadi — o'tganda qora ekran bo'lmaydi
+  useEffect(() => {
+    const following = story?.slides[slideIdx + 1] || stories[storyIdx + 1]?.slides[0];
+    if (following?.image) new Image().src = following.image;
+  }, [stories, story, storyIdx, slideIdx]);
+
+  useEffect(() => {
+    const onVisibility = () => setHidden(document.hidden);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, []);
 
   // Server'da "ko'rildi" (o'zgalarning hikoyasi)
   useEffect(() => {
@@ -501,25 +481,30 @@ export function StoryViewer({ stories, startIndex, onSeen, onClose, onGo, onDele
     }
   };
 
-  const onTouchStart = (e) => {
-    if (e.target.closest?.('.story-reply')) return;
-    const p = e.touches[0];
-    touch.current = { x: p.clientX, y: p.clientY };
-    setPaused(true);
+  // Barmoq: bosib turish — pauza, pastga — yopish, chapga/o'ngga — keyingi/oldingi odam, qisqa bosish — slayd
+  const onPointerDown = (e) => {
+    skipClick.current = false;
+    if (!e.isPrimary || e.target.closest?.('.story-reply')) return;
+    press.current = { x: e.clientX, y: e.clientY, at: performance.now() };
+    setHeld(true);
   };
-  const onTouchEnd = (e) => {
-    if (e.target.closest?.('.story-reply')) return;
-    setPaused(false);
-    const start = touch.current;
-    touch.current = null;
-    if (!start) return;
-    const p = e.changedTouches[0];
-    const dy = p.clientY - start.y;
-    const dx = p.clientX - start.x;
-    if (dy > 80 && Math.abs(dy) > Math.abs(dx)) {
-      e.preventDefault();
-      onClose();
-    }
+  const onPointerEnd = (e) => {
+    const start = press.current;
+    if (!start || !e.isPrimary) return;
+    press.current = null;
+    setHeld(false);
+    if (e.type !== 'pointerup') return;
+    const dx = e.clientX - start.x;
+    const dy = e.clientY - start.y;
+    const moved = Math.max(Math.abs(dx), Math.abs(dy));
+    // Bosib turib qo'yib yuborilganda yoki surilganda tugma bosilgan hisoblanmasin
+    skipClick.current = moved > 12 || performance.now() - start.at > HOLD_MS;
+    if (dy > 80 && dy > Math.abs(dx)) onClose();
+    else if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) goStory(storyIdx + (dx < 0 ? 1 : -1));
+  };
+  const onTap = (go) => () => {
+    if (skipClick.current) skipClick.current = false;
+    else go();
   };
 
   const remove = async () => {
@@ -535,7 +520,6 @@ export function StoryViewer({ stories, startIndex, onSeen, onClose, onGo, onDele
   };
 
   const avatar = story.avatar || story.slides[0].image || '/images/user-default.svg';
-  const media = slide.video || slide.image;
 
   return (
     <div
@@ -543,33 +527,50 @@ export function StoryViewer({ stories, startIndex, onSeen, onClose, onGo, onDele
       role="dialog"
       aria-modal="true"
       aria-label={story.label}
-      onTouchStart={onTouchStart}
-      onTouchEnd={onTouchEnd}
-      onMouseDown={() => setPaused(true)}
-      onMouseUp={() => setPaused(false)}
+      onPointerDown={onPointerDown}
+      onPointerUp={onPointerEnd}
+      onPointerCancel={onPointerEnd}
+      onPointerLeave={onPointerEnd}
+      onContextMenu={(e) => { if (!e.target.closest?.('.story-reply')) e.preventDefault(); }}
     >
-      {slide.image && <img key={`b-${media}`} className="story-viewer__bg" src={slide.image} alt="" aria-hidden="true" />}
+      {slide.image && <img key={`b-${posKey}`} className="story-viewer__bg" src={slide.image} alt="" aria-hidden="true" />}
       {slide.video ? (
         <video
-          key={media}
+          key={posKey}
           ref={videoRef}
           className="story-viewer__img story-viewer__video"
           src={slide.video}
           autoPlay
           playsInline
           preload="auto"
-          onLoadedMetadata={(e) => {
+          onPlaying={(e) => {
             const d = e.currentTarget.duration;
-            if (Number.isFinite(d) && d > 0) setDuration(Math.min(d, 60) * 1000);
+            setStatus('ready', Number.isFinite(d) && d > 0 ? Math.min(d, VIDEO_MAX_S) * 1000 : VIDEO_MAX_S * 1000);
           }}
+          onWaiting={() => setStatus('loading')}
           onTimeUpdate={(e) => {
-            if (e.currentTarget.currentTime >= 60) next();
+            if (e.currentTarget.currentTime >= VIDEO_MAX_S) next();
           }}
           onEnded={next}
-          onError={next}
+          // Katta video serverda 1–2 daqiqa tayyorlanadi: hozirgina qo'yilgan bo'lsa shuni aytamiz
+          onError={() => setMedia({ key: posKey, status: 'failed', ms: SLIDE_MS, preparing: Date.now() - (slide.at || 0) < 10 * 60 * 1000 })}
         />
       ) : (
-        <img key={media} className="story-viewer__img" src={slide.image} alt="" />
+        <img
+          key={posKey}
+          className="story-viewer__img"
+          src={slide.image}
+          alt=""
+          draggable={false}
+          onLoad={() => setStatus('ready')}
+          onError={() => setStatus('failed')}
+        />
+      )}
+      {status === 'loading' && <Loader2 size={34} className="story-viewer__wait story-composer__spin" />}
+      {status === 'failed' && (
+        <p className="story-viewer__failed">
+          {media.preparing ? T('Video tayyorlanmoqda, 1–2 daqiqadan keyin qayta oching') : T('Yuklanmadi. Internetni tekshiring')}
+        </p>
       )}
 
       <div className="story-viewer__top">
@@ -577,9 +578,9 @@ export function StoryViewer({ stories, startIndex, onSeen, onClose, onGo, onDele
           {story.slides.map((_, i) => (
             <span key={i} className="story-viewer__bar">
               <span
-                key={`${storyIdx}-${slideIdx}-${duration}`}
+                key={`${posKey}-${duration}`}
                 className={
-                  i < slideIdx ? 'is-done' : i === slideIdx ? `is-active${paused ? ' is-paused' : ''}` : ''
+                  i < slideIdx ? 'is-done' : i === slideIdx ? `is-active${running ? '' : ' is-paused'}` : ''
                 }
                 style={i === slideIdx ? { animationDuration: `${duration}ms` } : undefined}
               />
@@ -605,8 +606,8 @@ export function StoryViewer({ stories, startIndex, onSeen, onClose, onGo, onDele
         </div>
       </div>
 
-      <button type="button" className="story-viewer__tap story-viewer__tap--prev" onClick={prev} aria-label={T('Oldingi')} />
-      <button type="button" className="story-viewer__tap story-viewer__tap--next" onClick={next} aria-label={T('Keyingi')} />
+      <button type="button" className="story-viewer__tap story-viewer__tap--prev" onClick={onTap(prev)} aria-label={T('Oldingi')} />
+      <button type="button" className="story-viewer__tap story-viewer__tap--next" onClick={onTap(next)} aria-label={T('Keyingi')} />
 
       <div className="story-viewer__bottom">
         {slide.title && <h3>{slide.title}</h3>}
@@ -620,8 +621,6 @@ export function StoryViewer({ stories, startIndex, onSeen, onClose, onGo, onDele
           <form
             className="story-reply"
             onSubmit={(e) => { e.preventDefault(); sendReply(reply); }}
-            onMouseDown={(e) => e.stopPropagation()}
-            onMouseUp={(e) => e.stopPropagation()}
           >
             <input
               type="text"

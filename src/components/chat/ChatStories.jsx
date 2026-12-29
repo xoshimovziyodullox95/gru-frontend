@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import { T } from '../utils/T';
 import { useAuth } from '../context/AuthContext';
 import { useMyMongoId } from '../hooks/useMyMongoId';
-import { getStories } from '../services/stories';
+import useStoryGroups from '../hooks/useStoryGroups';
+import { isStorySeen, useStorySeen } from '../home/storySeen';
 import { StoryViewer, StoryComposer, toUserStory } from '../home/HomeStories.jsx';
 import '../../styles/homeStories.css';
 import '../../styles/chatStories.css';
@@ -18,40 +19,20 @@ import '../../styles/chatStories.css';
  *  - hikoyaga javob yozilsa, xabar o'sha odam bilan chatga tushadi
  */
 
-const SEEN_KEY = 'zumo_stories_seen_v1';
 const MAX_FILE_MB = 100;
-
-function readSeen() {
-  try {
-    return JSON.parse(localStorage.getItem(SEEN_KEY) || '{}') || {};
-  } catch {
-    return {};
-  }
-}
 
 export function useStoryFeed() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const myId = useMyMongoId();
-  const [groups, setGroups] = useState([]);
-  const [seen, setSeen] = useState(readSeen);
+  const [groups, reload] = useStoryGroups(user);
+  const seen = useStorySeen();
   const [open, setOpen] = useState(null);
   const [draft, setDraft] = useState(null);
   const fileRef = useRef(null);
 
-  const reload = useCallback(() => {
-    if (!user) return setGroups([]);
-    getStories()
-      .then((res) => setGroups(Array.isArray(res.data?.data) ? res.data.data : []))
-      .catch(() => setGroups([]));
-  }, [user]);
-
-  useEffect(() => { reload(); }, [reload]);
-
   const stories = useMemo(
-    () => groups
-      .map((g) => toUserStory(g, myId))
-      .map((s) => ({ ...s, version: s.slides.map((x) => x.storyId).join('|') })),
+    () => groups.map((g) => toUserStory(g, myId)),
     [groups, myId]
   );
 
@@ -59,18 +40,9 @@ export function useStoryFeed() {
     const own = stories.filter((s) => s.own);
     const rest = stories
       .filter((s) => !s.own)
-      .sort((a, b) => Number(seen[a.id] === a.version) - Number(seen[b.id] === b.version));
+      .sort((a, b) => Number(isStorySeen(a, seen)) - Number(isStorySeen(b, seen)));
     return [...own, ...rest];
   }, [stories, seen]);
-
-  const markSeen = useCallback((story) => {
-    setSeen((prev) => {
-      if (prev[story.id] === story.version) return prev;
-      const next = { ...prev, [story.id]: story.version };
-      try { localStorage.setItem(SEEN_KEY, JSON.stringify(next)); } catch { /* xotira to'la */ }
-      return next;
-    });
-  }, []);
 
   const pickFile = () => {
     if (!user) return navigate('/login');
@@ -88,10 +60,10 @@ export function useStoryFeed() {
     setDraft(file);
   };
 
-  const isSeen = (s) => seen[s.id] === s.version;
+  const isSeen = (s) => isStorySeen(s, seen);
 
   return {
-    user, ordered, isSeen, markSeen, reload, open, setOpen, draft, setDraft, fileRef, pickFile, onFile, navigate,
+    user, ordered, isSeen, reload, open, setOpen, draft, setDraft, fileRef, pickFile, onFile, navigate,
     ownStory: ordered.find((s) => s.own),
   };
 }
@@ -157,7 +129,7 @@ export function StoryStack({ feed }) {
 
 /** Ko'rish oynasi + yangi hikoya oynasi + fayl tanlash */
 export function StoryLayer({ feed }) {
-  const { user, ordered, markSeen, reload, open, setOpen, draft, setDraft, fileRef, onFile, navigate } = feed;
+  const { user, ordered, reload, open, setOpen, draft, setDraft, fileRef, onFile, navigate } = feed;
   return (
     <>
       <input
@@ -179,7 +151,6 @@ export function StoryLayer({ feed }) {
         <StoryViewer
           stories={ordered}
           startIndex={open.index}
-          onSeen={markSeen}
           onClose={() => setOpen(null)}
           onGo={(link) => { setOpen(null); navigate(link); }}
           onDeleted={() => { setOpen(null); reload(); }}

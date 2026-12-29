@@ -7,7 +7,7 @@
 
 import { onAvatarError } from '../utils/avatar.js';
 import { StoryViewer, toUserStory } from '../home/HomeStories.jsx';
-import { isStorySeen, markStorySeen } from '../home/storySeen.js';
+import { isStorySeen, useStorySeen } from '../home/storySeen.js';
 import { getUserStories } from '../services/stories';
 import { createPortal } from 'react-dom';
 import { useEffect, useRef, useState } from 'react';
@@ -213,7 +213,7 @@ export default function ProfilePage() {
   const [cropFile, setCropFile] = useState(null);
   const [avatarViewer, setAvatarViewer] = useState(false);
   const [profileStory, setProfileStory] = useState(null);
-  const [storySeenTick, setStorySeenTick] = useState(0);
+  const storySeen = useStorySeen();
   const [storyOpen, setStoryOpen] = useState(false);
   const [confirm, setConfirm] = useState(null);
   const [videoMenu, setVideoMenu] = useState(null);
@@ -778,7 +778,7 @@ export default function ProfilePage() {
           <div className="pf-hero__cover" aria-hidden="true" />
           <div className="pf-hero__avatar">
             <button type="button" className="pf-hero__avatar-btn" onClick={onAvatarClick} aria-label={isOwnProfile ? t('profile.changePhoto', 'Rasmni o‘zgartirish') : T('Rasmni ko‘rish')}>
-              {profileStory && <span className={`pf-hero__story-ring${storySeenTick >= 0 && isStorySeen(profileStory) ? ' is-seen' : ''}`} aria-hidden="true" />}
+              {profileStory && <span className={`pf-hero__story-ring${isStorySeen(profileStory, storySeen) ? ' is-seen' : ''}`} aria-hidden="true" />}
               <Avatar key={profile.avatar_url || 'none'} src={avatarPreview || profile.avatar_url} name={name} />
               {avatarUploading && <span className="pf-hero__avatar-busy"><Loader2 size={26} className="pf-spin" /></span>}
             </button>
@@ -1183,7 +1183,6 @@ export default function ProfilePage() {
           <StoryViewer
             stories={[profileStory]}
             startIndex={0}
-            onSeen={(st) => { markStorySeen(st); setStorySeenTick((n) => n + 1); }}
             onClose={() => setStoryOpen(false)}
             onGo={(link) => {
               setStoryOpen(false);
