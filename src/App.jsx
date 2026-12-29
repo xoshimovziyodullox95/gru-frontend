@@ -327,14 +327,13 @@ function MainRoutes() {
   const open = (page) => <Layout>{lazyPage(page)}</Layout>;
 
   /* Marketplace uchun yordamchi */
-  // Each marketplace URL owns a fresh shell so its entrance animation/state
-  // cannot stay attached to the previous page after client-side navigation.
+  // Qobiq (tepa va pastki menyu) sahifalar orasida bitta bo'lib turadi; kontentni o'zi almashtiradi (usePageSlide)
   const mkt = (page) => (
-    <MarketplaceLayout key={location.pathname}>{lazyPage(page)}</MarketplaceLayout>
+    <MarketplaceLayout>{lazyPage(page)}</MarketplaceLayout>
   );
   const marketplaceBrowse = mkt;
   // E'lon qo'shish sahifalari — marketplace navbar'i bilan, faqat tizimga kirganlar uchun
-  const mktPriv = (page) => <ProtectedRoute>{mkt(page)}</ProtectedRoute>;
+  const mktPriv = (page) => mkt(<ProtectedRoute>{page}</ProtectedRoute>);
 
   return (
     <Suspense fallback={<PageLoader />}>

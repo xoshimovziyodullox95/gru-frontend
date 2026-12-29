@@ -177,6 +177,36 @@
   -webkit-overflow-scrolling: touch;
 }
 
+/* Kontent sahnasi: sahifalar shu yerda suriladi, tepa va pastki menyu qimirlamaydi (hooks/usePageSlide.js) */
+.mkt-stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.mkt-stage > .mkt-content { min-height: 0; }
+.mkt-page--old { position: absolute; inset: 0; pointer-events: none; }
+.mkt-page--top,
+.mkt-page--under { background: var(--bg, var(--surface)); will-change: transform; }
+.mkt-page--under { z-index: 1; }
+.mkt-page--top { z-index: 2; box-shadow: -10px 0 30px rgba(0, 0, 0, 0.16); }
+.mkt-page--top:not(.mkt-page--old),
+.mkt-page--under:not(.mkt-page--old) { position: relative; }
+/* Barmoq bilan surilayotgan qo'shni e'lon ko'rinishi (utils/listingSwipe.js) */
+.mkt-peek {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  padding: 18px 16px;
+  background: var(--bg, var(--surface));
+  color: var(--text);
+  pointer-events: none;
+}
+.mkt-peek img { display: block; width: 100%; height: 46%; object-fit: cover; border-radius: 18px; }
+.mkt-peek strong { display: block; margin-top: 18px; font-size: 1.25rem; line-height: 1.3; }
+
 /* Detail sahifalar marketplace shell ichida o'z viewport balandligini
    qo'shib yubormasin; yagona scroll konteyner mkt-content bo'lib qoladi. */
 .mkt-content > .EquipmentPageWrapper,

@@ -6,6 +6,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useScrollRestore } from '../hooks/useUrlState';
 import { useTranslation } from 'react-i18next';
 import {
   Search,
@@ -386,6 +387,7 @@ export default function MarketplaceHome() {
   const { categories } = useProductCategories();
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  useScrollRestore(!loading);
   const [searchTerm, setSearchTerm] = useState('');
   const [isSearchOpen, setIsSearchOpen] = useState(false);
 

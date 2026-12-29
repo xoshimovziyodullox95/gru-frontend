@@ -97,7 +97,7 @@ export default function MarketplaceTabbar({ homePath = '/marketplace', floating 
     : isActive('/marketplace/profile') ? 4
     : -1;
   const [pressIdx, setPressIdx] = useState(null);
-  useEffect(() => { setPressIdx(null); }, [location.pathname]);
+  useEffect(() => { setPressIdx(null); setAddMenuOpen(false); }, [location.pathname]);
   const lensIdx = pressIdx ?? routeIdx;
   // Bosilgan zahoti linza siljiydi; o'tish bo'lmasa (bekor qilinsa) joyiga qaytadi
   const lensPress = (i) => () => { setPressIdx(i); setTimeout(() => setPressIdx(null), 900); };

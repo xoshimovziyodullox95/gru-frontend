@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useScrollRestore } from '../hooks/useUrlState';
 import { ArrowLeft, SearchX, Send, Wrench } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { getServiceProviders } from '../services/serviceProviders';
@@ -17,6 +18,7 @@ export default function MarketplaceServiceList() {
   const [state, setState] = useState({ slug: null, items: [], error: false });
   const [attempt, setAttempt] = useState(0);
   const loading = state.slug !== slug;
+  useScrollRestore(!loading);
 
   useEffect(() => {
     let alive = true;

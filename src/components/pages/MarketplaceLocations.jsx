@@ -2,6 +2,7 @@
 // src/components/pages/MarketplaceLocations.jsx
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useScrollRestore } from '../hooks/useUrlState';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, MapPin } from 'lucide-react';
 import { getLocations } from '../services/locations';
@@ -15,6 +16,7 @@ export default function MarketplaceLocations() {
   const navigate = useNavigate();
   const [locations, setLocations] = useState([]);
   const [loading, setLoading] = useState(true);
+  useScrollRestore(!loading);
 
   useEffect(() => {
     getLocations({ limit: 200 })

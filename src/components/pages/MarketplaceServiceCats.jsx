@@ -3,6 +3,7 @@ import { T } from '../utils/T';
 // src/components/pages/MarketplaceServiceCats.jsx
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useScrollRestore } from '../hooks/useUrlState';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft, LoaderCircle } from 'lucide-react';
 import { serviceStyle, DIRECTION_STYLE } from '../utils/serviceIcons';
@@ -16,6 +17,7 @@ export default function MarketplaceServiceCats() {
   const { t } = useTranslation();
   const [taxonomy, setTaxonomy] = useState({});
   const [loading, setLoading] = useState(true);
+  useScrollRestore(!loading);
 
   useEffect(() => {
     let active = true;

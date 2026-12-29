@@ -1,6 +1,7 @@
 // src/components/pages/MarketplaceCatalogItems.jsx
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { useScrollRestore } from '../hooks/useUrlState';
 import { useTranslation } from 'react-i18next';
 import { ArrowLeft } from 'lucide-react';
 import { getEquipment } from '../services/equipment';
@@ -15,6 +16,7 @@ export default function MarketplaceCatalogItems() {
   const [allItems, setAllItems] = useState([]);
   const [subFilter, setSubFilter] = useState('');
   const [loading, setLoading] = useState(true);
+  useScrollRestore(!loading);
 
   const catalogInfo = CATEGORY_CATALOGS[catalog];
 

@@ -4,7 +4,7 @@
    - mode="layout" → oddiy layout (butun ilova uchun)
    ============================================================ */
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { pollEvery } from '../utils/pollEvery';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -15,6 +15,7 @@ import { getUnreadCount as getNotifUnreadCount } from '../services/notifications
 import '../../styles/marketplaceLayout.css';
 
 import MarketplaceTabbar from './MarketplaceTabbar';
+import usePageSlide from '../hooks/usePageSlide';
 import { getHomeRoot, goHomeRoot, rememberHomeRoot } from '../utils/homeRoot';
 const formatBadge = (n) => (n > 99 ? '99+' : n);
 
@@ -40,6 +41,10 @@ export default function MarketplaceLayout({ children, mode = 'shell', homePath =
   const [mounted, setMounted] = useState(false);
   const [notifUnread, setNotifUnread] = useState(0);
 
+  const stageRef = useRef(null);
+  const pageRef = useRef(null);
+  const rememberScroll = usePageSlide(stageRef, pageRef);
+
   /* ---------- Kirish animatsiyasi ---------- */
   useEffect(() => {
     const id = requestAnimationFrame(() => setMounted(true));
@@ -62,6 +67,8 @@ export default function MarketplaceLayout({ children, mode = 'shell', homePath =
   /* ---------- Chiqish (faqat shell rejimida) ---------- */
   const handleClose = () => {
     if (isLayout) return;
+    // Marketplace ichida qolsak — oyna yopilmaydi, faqat kontent suriladi
+    if (closeTarget.startsWith('/marketplace')) { goHomeRoot(navigate, closeTarget); return; }
     setClosing(true);
     window.setTimeout(() => {
       if (closeTarget === resolvedHomePath) goHomeRoot(navigate, closeTarget);
@@ -127,7 +134,9 @@ export default function MarketplaceLayout({ children, mode = 'shell', homePath =
       </header>
 
       {/* ==================== CONTENT ==================== */}
-      <main className="mkt-content">{children}</main>
+      <div className="mkt-stage" ref={stageRef}>
+        <main className="mkt-content" key={location.pathname} ref={pageRef} onScrollCapture={rememberScroll}>{children}</main>
+      </div>
 
       {/* ==================== BOTTOM NAV ==================== */}
       <MarketplaceTabbar homePath={resolvedHomePath} />
