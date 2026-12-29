@@ -7,7 +7,7 @@ import { useCart } from '../hooks/useCart';
 import CartStepper from '../CartStepper';
 import '../../styles/universalCard.css';
 import { formatPrice } from '../utils/formatPrice';
-import { getImageUrl, resolveMediaUrl } from '../utils/imageUrl';
+import { getCardImageUrl, resolveMediaUrl } from '../utils/imageUrl';
 export default function UniversalCard({
   id,
   type = 'location',
@@ -59,7 +59,7 @@ export default function UniversalCard({
     <Link to={link} className="uc-card">
       <div className="uc-image-wrap">
         <img
-          src={getImageUrl(image)}
+          src={getCardImageUrl(image)}
           alt={title}
           className="uc-image"
           loading="lazy"

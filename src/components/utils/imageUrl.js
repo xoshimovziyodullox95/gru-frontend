@@ -13,3 +13,8 @@ export function resolveMediaUrl(path, fallback = '/images/zumo-placeholder.svg')
   if (/^(https?:|data:|blob:)/.test(path)) return path;
   return getImageUrl(path);
 }
+
+// Kartochka uchun yengil nusxa: server yangi rasmlarni hq-….webp (katta) va hq-…-sm.webp (kichik) qilib saqlaydi
+export function getCardImageUrl(path) {
+  return getImageUrl(path).replace(/(\/hq-[^/]+)\.webp$/, '$1-sm.webp');
+}

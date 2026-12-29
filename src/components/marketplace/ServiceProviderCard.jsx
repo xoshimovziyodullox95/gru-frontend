@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Building2, ArrowUpRight } from 'lucide-react';
 
 import { T } from '../utils/T';
-import { getImageUrl } from '../utils/imageUrl';
+import { getCardImageUrl } from '../utils/imageUrl';
 export default function ServiceProviderCard({
   id,
   name,
@@ -23,7 +23,7 @@ export default function ServiceProviderCard({
         <div className="bsc-chip-logo-badge">
           {!errored && image ? (
             <img
-              src={getImageUrl(image)}
+              src={getCardImageUrl(image)}
               alt={company}
               className="bsc-chip-logo-img"
               onError={() => setErrored(true)}

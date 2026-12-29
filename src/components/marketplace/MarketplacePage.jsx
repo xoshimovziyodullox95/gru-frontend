@@ -2,7 +2,7 @@ import { createPortal } from 'react-dom';
 // src/pages/MarketplacePage.jsx
 import { rankForYou } from '../utils/interests';
 import { useEffect, useRef, useState, useMemo } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { useUrlParam, useUrlSet, useScrollRestore } from '../hooks/useUrlState';
 import { useTranslation } from 'react-i18next';
 import { getLocations } from '../services/locations';
@@ -32,6 +32,21 @@ const priceNumber = (value) => {
   const match = String(value || '').replace(/\s/g, '').match(/\d+(?:[.,]\d+)?/);
   return match ? parseFloat(match[0].replace(',', '.')) : null;
 };
+// Bir martada chiziladigan kartalar; pastga tushgan sari yana shuncha qo'shiladi
+const CHUNK = 60;
+
+// Hamma e'lonlarni sahifalab olamiz (server bitta javobda cheklangan sonda beradi). Birinchi ikki sahifa birga so'raladi.
+async function fetchAllPages(get, limit) {
+  const seen = new Map();
+  for (let page = 1; page < 40; page += 2) {
+    const lists = (await Promise.all([get({ limit, page }), get({ limit, page: page + 1 })])).map((r) => (Array.isArray(r?.data) ? r.data : []));
+    const before = seen.size;
+    lists.flat().forEach((x) => { if (!seen.has(x._id)) seen.set(x._id, x); });
+    if (lists[1].length < limit || seen.size === before) break;
+  }
+  return { data: [...seen.values()] };
+}
+
 const SORTS = ['foryou', 'new', 'cheap', 'expensive'];
 
 export default function MarketplacePage() {
@@ -71,8 +86,8 @@ export default function MarketplacePage() {
       try {
         const [locRes, eqRes, servRes] = await Promise.all([
           getLocations(),
-          getEquipment(),
-          getServiceProviders(),
+          fetchAllPages(getEquipment, 500),
+          fetchAllPages(getServiceProviders, 100),
         ]);
 
         const asArray = (response) => {
@@ -306,6 +321,25 @@ const services = asArray(servRes).map(item => ({
   const pageTitle = activeCategory?.name
     || (singleType ? typeChips.find((c) => c.value === singleType)?.label : null)
     || t('marketplacePage.title');
+
+  // Nechta karta chizilgani tarix yozuviga bog'lanadi: e'londan qaytganda ro'yxat avvalgi uzunligida turadi
+  const { key: historyKey } = useLocation();
+  const shownKey = `zumo:shown:${historyKey}`;
+  const [grown, setGrown] = useState({ key: '', count: CHUNK });
+  const shown = grown.key === shownKey ? grown.count : Number(sessionStorage.getItem(shownKey)) || CHUNK;
+  const hasMore = !loading && filteredItems.length > shown;
+  const moreRef = useRef(null);
+  useEffect(() => {
+    if (!hasMore) return undefined;
+    const io = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      const count = shown + CHUNK;
+      try { sessionStorage.setItem(shownKey, String(count)); } catch { /* xotira yopiq */ }
+      setGrown({ key: shownKey, count });
+    }, { root: moreRef.current.closest('.mkt-content'), rootMargin: '900px 0px' });
+    io.observe(moreRef.current);
+    return () => io.disconnect();
+  }, [hasMore, shown, shownKey]);
 
   useScrollRestore(!loading);
 
@@ -548,7 +582,7 @@ const services = asArray(servRes).map(item => ({
             </div>
           ) : (
             <div className="uc-grid">
-              {filteredItems.map((item) => (
+              {filteredItems.slice(0, shown).map((item) => (
                 <UniversalCard
                   key={`${item.type}-${item.id}`}
                   id={item.id}
@@ -568,6 +602,7 @@ const services = asArray(servRes).map(item => ({
               ))}
             </div>
           )}
+          {hasMore && <div ref={moreRef} className="mpx-more"><Loader2 size={24} className="marketplace-spinner" /></div>}
         </div>
       </div>
 
